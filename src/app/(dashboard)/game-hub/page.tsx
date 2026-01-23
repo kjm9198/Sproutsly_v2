@@ -115,17 +115,17 @@ export default function GameHubPage() {
       />
 
       {/* Main Content Area */}
-      <main className="flex-1 flex flex-col pt-4 pb-20 px-6 w-full overflow-hidden z-10">
+      <main className="flex-1 flex flex-col pt-6 px-6 w-full overflow-hidden z-10">
         
         {/* Header Section */}
-        <div className="flex items-center justify-between mb-4 max-w-[1400px] mx-auto w-full">
+        <div className="flex items-center justify-between mb-2 max-w-[1400px] mx-auto w-full shrink-0">
             <div className="flex items-center gap-4">
                 <div className="w-10 h-10 bg-indigo-500/10 border border-indigo-500/30 rounded-sm flex items-center justify-center">
                     <Trophy className="w-5 h-5 text-indigo-400" />
                 </div>
                 <div>
                    <h1 className="text-3xl font-black tracking-tight text-white uppercase leading-none">GAME HUB</h1>
-                   <p className="text-slate-500 font-mono text-[10px] tracking-widest hidden md:block mt-1">
+                   <p className="text-slate-500 font-mono text-[10px] tracking-widest hidden md:block mt-2">
                       SECTOR: {SECTORS[selectedSector].name} // {SECTORS[selectedSector].title}
                    </p>
                 </div>
@@ -134,26 +134,26 @@ export default function GameHubPage() {
             {/* Stats */}
             <div className="flex items-center gap-6">
                 <div className="hidden lg:flex flex-col items-end">
-                    <span className="text-[10px] text-slate-500 font-bold tracking-widest uppercase">Global Rank</span>
-                    <span className="text-lg white font-black italic">TOP 4%</span>
+                   <span className="text-[10px] text-slate-500 font-bold tracking-widest uppercase">Global Rank</span>
+                   <span className="text-lg text-white font-black italic">TOP 4%</span>
                 </div>
                 <div className="h-8 w-px bg-white/10 hidden lg:block" />
                 <div className="flex items-center gap-3">
-                    <Zap className="w-5 h-5 text-amber-400" />
-                    <span className="text-xl font-black text-white">{user?.progress?.totalXP || 0} <span className="text-xs text-slate-500 font-normal ml-1">XP</span></span>
+                   <Zap className="w-5 h-5 text-amber-400" />
+                   <span className="text-xl font-black text-white">{user?.progress?.totalXP || 0} <span className="text-xs text-slate-500 font-normal ml-1">XP</span></span>
                 </div>
             </div>
         </div>
 
         {/* Level Grid Section - Centered */}
-        <section className="flex-1 flex items-center justify-center p-4">
+        <div className="flex-1 flex items-center justify-center overflow-hidden">
             <AnimatePresence mode="wait">
                 <motion.div 
                     key={selectedSector}
                     initial={{ opacity: 0, scale: 0.98, y: 10 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 1.02, y: -10 }}
-                    className="grid grid-cols-5 gap-3 lg:gap-4 w-fit mx-auto"
+                    className="grid grid-cols-5 gap-3 lg:gap-5 w-fit mx-auto p-4"
                 >
                     {levels.map((level, idx) => (
                         <motion.button
@@ -163,7 +163,7 @@ export default function GameHubPage() {
                             transition={{ delay: (idx % 10) * 0.02 }}
                             onClick={() => !level.isLocked && handleSelectLevel(level.id)}
                             className={`
-                                w-[140px] h-[160px] lg:w-[160px] lg:h-[180px] rounded-sm bg-slate-900/60 border border-white/10 
+                                w-[130px] h-[150px] lg:w-[150px] lg:h-[180px] rounded-sm bg-slate-900/60 border border-white/10 
                                 flex flex-col items-center justify-center group relative
                                 transition-all duration-300 backdrop-blur-md shrink-0
                                 ${level.isLocked 
@@ -193,6 +193,26 @@ export default function GameHubPage() {
                                     <Target className="w-8 h-8 lg:w-10 lg:h-10 text-indigo-400 drop-shadow-[0_0_10px_rgba(99,102,241,0.5)]" />
                                 )}
                             </div>
+
+                            {/* Status Dots */}
+                            {!level.isLocked && (
+                                <div className="absolute top-2 right-2 w-1 h-1 lg:w-1.5 lg:h-1.5 rounded-full bg-indigo-500 shadow-[0_0_8px_rgba(99,102,241,0.8)]" />
+                            )}
+                            {isCompleted(level.id) && (
+                                <div className="absolute top-2 left-2 flex gap-0.5">
+                                    <div className="w-1 h-1 rounded-full bg-emerald-500 shadow-[0_0_5px_rgba(16,185,129,0.8)]" />
+                                </div>
+                            )}
+                        </motion.button>
+                    ))}
+                </motion.div>
+            </AnimatePresence>
+        </div>
+      </main>
+
+      {/* Sector Selector Footer */}
+      <footer className="h-24 border-t border-white/5 flex items-center justify-center gap-4 lg:gap-8 z-40 bg-black/60 backdrop-blur-2xl px-6 shadow-[0_-20px_40px_rgba(0,0,0,0.5)] overflow-x-auto no-scrollbar shrink-0">
+          {SECTORS.map((sector) => (
 
                             {/* Status Dots */}
                             {!level.isLocked && (
