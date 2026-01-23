@@ -98,16 +98,18 @@ export default function Sidebar() {
         />
       )}
 
-      {/* 2. Main Sidebar - Off-Canvas Logic */}
+      {/* 2. Main Sidebar - Flex Logic */}
       <motion.aside
-        initial={{ x: -280 }}
+        initial={false}
         animate={{ 
-          x: isVisible ? 0 : -280,
+          width: isPinned ? (isSidebarCollapsed ? 80 : 280) : 0,
+          opacity: isPinned ? 1 : 0,
+          scale: isPinned ? 1 : 0.98,
         }}
         onMouseLeave={() => setIsHovered(false)}
         transition={{ type: "spring", stiffness: 300, damping: 30 }}
-        className={`fixed left-0 top-0 bottom-0 w-[280px] z-50 flex flex-col border-r border-white/5 shadow-2xl overflow-hidden
-          ${isPinned ? "bg-slate-950" : "bg-slate-950/80 backdrop-blur-2xl"}`}
+        className={`relative flex flex-col border border-white/5 shadow-2xl overflow-hidden shrink-0 h-full rounded-2xl transition-colors duration-500
+          ${isPinned ? "bg-slate-900/40 backdrop-blur-md" : "bg-slate-950/20 backdrop-blur-2xl"}`}
       >
         {/* Brand & Pin Toggle */}
         <div className="flex items-center justify-between h-20 px-6 border-b border-white/5 shrink-0">

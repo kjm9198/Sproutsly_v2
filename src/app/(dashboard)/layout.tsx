@@ -27,17 +27,18 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
     : "0px";
 
   return (
-    <div className="flex min-h-screen w-full bg-slate-950">
-      <Sidebar />
-      <main
-        className="flex-1 w-full transition-all duration-300 ease-in-out relative"
-        style={{ paddingLeft: sidebarWidth }}
-      >
-        {children}
-        {showBot && (
-          <SproutBot missionId={missionId || 'general'} context={context} />
-        )}
-      </main>
+    <div className="min-h-screen w-full bg-[#020617] p-4 lg:p-8 overflow-hidden flex flex-col">
+      <div className={`flex-1 w-full max-w-[1920px] mx-auto flex ${isPinned ? 'gap-6' : 'gap-0'} relative h-full transition-all duration-300`}>
+        <Sidebar />
+        <main
+          className="flex-1 w-full transition-all duration-300 ease-in-out relative flex flex-col h-full bg-slate-900/20 rounded-2xl border border-white/5 backdrop-blur-sm overflow-hidden"
+        >
+          {children}
+          {showBot && (
+            <SproutBot missionId={missionId || 'general'} context={context} />
+          )}
+        </main>
+      </div>
     </div>
   );
 }

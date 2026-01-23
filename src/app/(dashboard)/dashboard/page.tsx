@@ -198,10 +198,10 @@ export default function CommandDashboard() {
   ];
 
   return (
-    <div className="min-h-screen w-full p-6 lg:p-10 flex flex-col gap-8 bg-slate-950">
+    <div className="flex-1 w-full p-4 lg:p-10 flex flex-col gap-8">
       
       {/* 1. System Header */}
-      <header className="flex flex-col items-center pt-4 pb-2">
+      <header className="flex flex-col items-center pt-8 pb-4">
         <div className="flex items-center gap-3 mb-3">
           <div className="w-3 h-3 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_10px_#10b981]" />
           <span className="text-sm font-mono text-emerald-400 tracking-[0.3em] uppercase">{t.commandCenter.systemsOnline}</span>

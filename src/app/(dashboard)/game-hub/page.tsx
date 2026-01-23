@@ -105,10 +105,10 @@ export default function GameHubPage() {
   };
 
   return (
-    <div className="flex flex-col h-screen overflow-hidden relative bg-[#020617]">
+    <div className="flex-1 flex flex-col relative">
       {/* Blueprint Grid Background */}
       <motion.div 
-        className="fixed inset-0 pointer-events-none opacity-[0.03] z-0"
+        className="absolute inset-0 pointer-events-none opacity-[0.03] z-0"
         animate={{
           backgroundPositionX: `${-selectedSector * 50}px`,
           backgroundPositionY: `${-selectedSector * 30}px`
@@ -120,11 +120,24 @@ export default function GameHubPage() {
         }}
       />
 
+      {/* Stats - Floating Top Right */}
+      <div className="absolute top-8 right-8 flex items-center gap-6 z-20">
+          <div className="hidden lg:flex flex-col items-end">
+             <span className="text-[10px] text-slate-500 font-bold tracking-widest uppercase">Global Rank</span>
+             <span className="text-lg text-white font-black italic">TOP 4%</span>
+          </div>
+          <div className="h-8 w-px bg-white/10 hidden lg:block" />
+          <div className="flex items-center gap-3">
+             <Zap className="w-5 h-5 text-amber-400" />
+             <span className="text-xl font-black text-white">{user?.progress?.totalXP || 0} <span className="text-xs text-slate-500 font-normal ml-1">XP</span></span>
+          </div>
+      </div>
+
       {/* Main Content Area */}
-      <main className="flex-1 flex flex-col pt-6 px-6 w-full overflow-hidden z-10">
+      <main className="flex-1 flex flex-col pt-8 px-8 w-full overflow-hidden z-10">
         
         {/* Header Section */}
-        <div className="flex items-center justify-between mb-2 max-w-[1400px] mx-auto w-full shrink-0">
+        <div className="flex items-center justify-between mb-2 w-full shrink-0">
             <div className="flex items-center gap-4">
                 <div className="w-10 h-10 bg-indigo-500/10 border border-indigo-500/30 rounded-sm flex items-center justify-center">
                     <Trophy className="w-5 h-5 text-indigo-400" />
@@ -136,23 +149,12 @@ export default function GameHubPage() {
                    </p>
                 </div>
             </div>
-
-            {/* Stats */}
-            <div className="flex items-center gap-6">
-                <div className="hidden lg:flex flex-col items-end">
-                   <span className="text-[10px] text-slate-500 font-bold tracking-widest uppercase">Global Rank</span>
-                   <span className="text-lg text-white font-black italic">TOP 4%</span>
-                </div>
-                <div className="h-8 w-px bg-white/10 hidden lg:block" />
-                <div className="flex items-center gap-3">
-                   <Zap className="w-5 h-5 text-amber-400" />
-                   <span className="text-xl font-black text-white">{user?.progress?.totalXP || 0} <span className="text-xs text-slate-500 font-normal ml-1">XP</span></span>
-                </div>
-            </div>
+            {/* Empty div to keep spacing since stats moved */}
+            <div />
         </div>
 
         {/* Level Grid Section - Centered */}
-        <div className="flex-1 flex items-center justify-center overflow-hidden">
+        <div className="flex-1 flex items-center justify-center overflow-hidden py-4">
             <AnimatePresence mode="wait">
                 <motion.div 
                     key={selectedSector}
@@ -217,7 +219,7 @@ export default function GameHubPage() {
       </main>
 
       {/* Sector Selector Footer */}
-      <footer className="h-24 border-t border-white/5 flex items-center justify-center gap-4 lg:gap-8 z-40 bg-black/60 backdrop-blur-2xl px-6 shadow-[0_-20px_40px_rgba(0,0,0,0.5)] overflow-x-auto no-scrollbar shrink-0">
+      <footer className="h-28 border-t border-white/5 flex items-center justify-center gap-4 lg:gap-8 z-40 bg-white/[0.02] backdrop-blur-xl px-6 shrink-0 mt-auto">
           {SECTORS.map((sector) => (
              <button
                 key={sector.id}
