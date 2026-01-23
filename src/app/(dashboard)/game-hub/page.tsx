@@ -35,16 +35,22 @@ const SECTORS = [
 
 const LEVELS_PER_SECTOR = 20;
 
+const useGameProgression = () => useQuery(api.functions.getGameProgression) || [];
+
 export default function GameHubPage() {
   const { user } = useCurrentUser();
-  const gameProgression = useQuery(api.functions.getGameProgression) || [];
   const router = useRouter();
   const [selectedSector, setSelectedSector] = useState(0);
 
+  // Get game progression data
+  const gameProgression = useGameProgression();
+
   // Helper to check if a specific level is completed
-  const isCompleted = (levelId: string) => {
-    return gameProgression.some(p => p.gameId === "basic-movement" && p.levelId === levelId && p.completed);
-  };
+  const isCompleted = useMemo(() => {
+    return (levelId: string) => {
+      return gameProgression.some(p => p.gameId === "basic-movement" && p.levelId === levelId && p.completed);
+    };
+  }, [gameProgression]);
 
   // Generate levels for the selected sector
   const levels = useMemo(() => {
@@ -92,7 +98,7 @@ export default function GameHubPage() {
         isPremium: premiumLock
       };
     });
-  }, [selectedSector, user, gameProgression]);
+  }, [selectedSector, user, isCompleted]);
 
   const handleSelectLevel = (levelId: string) => {
     router.push(`/game-hub/${levelId}`);
@@ -126,7 +132,7 @@ export default function GameHubPage() {
                 <div>
                    <h1 className="text-3xl font-black tracking-tight text-white uppercase leading-none">GAME HUB</h1>
                    <p className="text-slate-500 font-mono text-[10px] tracking-widest hidden md:block mt-2">
-                      SECTOR: {SECTORS[selectedSector].name} // {SECTORS[selectedSector].title}
+                      SECTOR: {SECTORS[selectedSector].name} {/* {SECTORS[selectedSector].title} */}
                    </p>
                 </div>
             </div>
@@ -212,26 +218,6 @@ export default function GameHubPage() {
 
       {/* Sector Selector Footer */}
       <footer className="h-24 border-t border-white/5 flex items-center justify-center gap-4 lg:gap-8 z-40 bg-black/60 backdrop-blur-2xl px-6 shadow-[0_-20px_40px_rgba(0,0,0,0.5)] overflow-x-auto no-scrollbar shrink-0">
-          {SECTORS.map((sector) => (
-
-                            {/* Status Dots */}
-                            {!level.isLocked && (
-                                <div className="absolute top-2 right-2 w-1 h-1 lg:w-1.5 lg:h-1.5 rounded-full bg-indigo-500 shadow-[0_0_8px_rgba(99,102,241,0.8)]" />
-                            )}
-                            {isCompleted(level.id) && (
-                                <div className="absolute top-2 left-2 flex gap-0.5">
-                                    <div className="w-1 h-1 rounded-full bg-emerald-500 shadow-[0_0_5px_rgba(16,185,129,0.8)]" />
-                                </div>
-                            )}
-                        </motion.button>
-                    ))}
-                </motion.div>
-            </AnimatePresence>
-        </section>
-      </main>
-
-      {/* Sector Selector Footer */}
-      <footer className="fixed bottom-0 left-0 right-0 h-24 border-t border-white/5 flex items-center justify-center gap-4 lg:gap-8 z-40 bg-black/60 backdrop-blur-2xl px-6 shadow-[0_-20px_40px_rgba(0,0,0,0.5)] overflow-x-auto no-scrollbar">
           {SECTORS.map((sector) => (
              <button
                 key={sector.id}
