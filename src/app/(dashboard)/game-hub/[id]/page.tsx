@@ -40,7 +40,7 @@ export default function LevelPage() {
   const levelId = params.id as string;
   const { user, isLoading: userLoading } = useCurrentUser();
   const gameProgressionQuery = useQuery(api.functions.getGameProgression);
-  const gameProgression = gameProgressionQuery || [];
+  const gameProgression = useMemo(() => gameProgressionQuery || [], [gameProgressionQuery]);
   
   const [isPlaying, setIsPlaying] = useState(false);
 
@@ -87,7 +87,7 @@ export default function LevelPage() {
       isPremiumRequired: premiumLock,
       isLoading: false 
     };
-  }, [user, userLoading, levelId, gameProgressionQuery]);
+  }, [user, userLoading, levelId, gameProgressionQuery, gameProgression]);
 
   // Handle unauthorized access redirect
   useEffect(() => {
@@ -147,14 +147,17 @@ export default function LevelPage() {
   }
 
   // Get mission data for this level
-  const missionData = LEVEL_DATA[levelId] || {
-    title: `MISSION ${levelId.toUpperCase()}`,
-    sector: "Tactical Training",
-    xp: 50,
-    difficulty: "TRAINING",
-    optimalMoves: 5,
-    levelNumber: 0, // Default level number
-  };
+  const missionData = LEVEL_DATA[levelId]
+    ? { id: levelId, ...LEVEL_DATA[levelId] }
+    : {
+        id: levelId,
+        title: `MISSION ${levelId.toUpperCase()}`,
+        sector: "Tactical Training",
+        xp: 50,
+        difficulty: "TRAINING",
+        optimalMoves: 5,
+        levelNumber: 0, // Default level number
+      };
 
   if (isPlaying) {
     return <CommandCenter levelId={levelId} />;
