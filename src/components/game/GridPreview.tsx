@@ -53,9 +53,14 @@ export default function GridPreview({ levelId, config: propConfig }: GridPreview
             <div 
               key={`${x}-${y}`}
               className={`
-                relative flex items-center justify-center rounded-xl border border-white/5
-                ${isWall ? "bg-[#1e293b]/80" : "bg-[#0f172a]/60"}
+                relative flex items-center justify-center rounded-lg border border-white/5 transition-all
+                ${isWall ? "bg-slate-800/80" : "bg-slate-900/40"}
               `}
+              style={{
+                background: isWall ? "rgba(30, 41, 59, 0.8)" : "rgba(15, 23, 42, 0.4)",
+                border: "1px solid rgba(255, 255, 255, 0.05)",
+                borderRadius: "8px"
+              }}
             >
               {isStart && (
                 <motion.div 

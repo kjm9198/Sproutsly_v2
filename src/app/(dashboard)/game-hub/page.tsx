@@ -115,45 +115,46 @@ export default function GameHubPage() {
       />
 
       {/* Main Content Area */}
-      <main className="flex-1 flex flex-col pt-8 pb-24 px-8 max-w-[1600px] mx-auto w-full overflow-y-auto z-10">
+      <main className="flex-1 flex flex-col pt-4 pb-20 px-6 max-w-[1400px] mx-auto w-full overflow-hidden z-10">
         
         {/* Header Section */}
-        <div className="flex items-center justify-between mb-12">
-            <div className="flex items-center gap-6">
-                <div className="w-12 h-12 bg-indigo-500/10 border border-indigo-500/30 rounded-sm flex items-center justify-center">
-                    <Trophy className="w-6 h-6 text-indigo-400" />
+        <div className="flex items-center justify-between mb-8">
+            <div className="flex items-center gap-4">
+                <div className="w-10 h-10 bg-indigo-500/10 border border-indigo-500/30 rounded-sm flex items-center justify-center">
+                    <Trophy className="w-5 h-5 text-indigo-400" />
                 </div>
                 <div>
-                   <h1 className="text-4xl font-black tracking-tight text-white uppercase">GAME HUB</h1>
-                   <p className="text-slate-500 font-mono text-sm tracking-widest hidden md:block">
+                   <h1 className="text-3xl font-black tracking-tight text-white uppercase">GAME HUB</h1>
+                   <p className="text-slate-500 font-mono text-[10px] tracking-widest hidden md:block">
                       SECTOR: {SECTORS[selectedSector].name} // {SECTORS[selectedSector].title}
                    </p>
                 </div>
             </div>
 
             {/* Stats */}
-            <div className="flex items-center gap-8">
+            <div className="flex items-center gap-6">
                 <div className="hidden lg:flex flex-col items-end">
-                    <span className="text-xs text-slate-500 font-bold tracking-widest uppercase">Global Rank</span>
-                    <span className="text-xl white font-black italic">TOP 4%</span>
+                    <span className="text-[10px] text-slate-500 font-bold tracking-widest uppercase">Global Rank</span>
+                    <span className="text-lg white font-black italic">TOP 4%</span>
                 </div>
-                <div className="h-10 w-px bg-white/10 hidden lg:block" />
+                <div className="h-8 w-px bg-white/10 hidden lg:block" />
                 <div className="flex items-center gap-3">
-                    <Zap className="w-6 h-6 text-amber-400" />
-                    <span className="text-2xl font-black text-white">{user?.progress?.totalXP || 0} <span className="text-sm text-slate-500 font-normal ml-1">XP</span></span>
+                    <Zap className="w-5 h-5 text-amber-400" />
+                    <span className="text-xl font-black text-white">{user?.progress?.totalXP || 0} <span className="text-xs text-slate-500 font-normal ml-1">XP</span></span>
                 </div>
             </div>
         </div>
 
         {/* Level Grid Section - Centered */}
-        <section className="flex-1 flex flex-col items-center justify-center py-4">
+        <section className="flex-1 flex flex-col items-center justify-center py-2 max-h-[80vh]">
             <AnimatePresence mode="wait">
                 <motion.div 
                     key={selectedSector}
                     initial={{ opacity: 0, scale: 0.98, y: 10 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 1.02, y: -10 }}
-                    className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 lg:gap-6"
+                    className="grid gap-3 lg:gap-4 w-full overflow-y-auto no-scrollbar pb-10 px-2"
+                    style={{ gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))" }}
                 >
                     {levels.map((level, idx) => (
                         <motion.button
@@ -163,7 +164,7 @@ export default function GameHubPage() {
                             transition={{ delay: (idx % 10) * 0.03 }}
                             onClick={() => !level.isLocked && handleSelectLevel(level.id)}
                             className={`
-                                w-40 h-52 lg:w-48 lg:h-64 rounded-sm bg-slate-900/60 border border-white/10 
+                                w-full aspect-[4/5] rounded-sm bg-slate-900/60 border border-white/10 
                                 flex flex-col items-center justify-center group relative
                                 transition-all duration-300 backdrop-blur-md
                                 ${level.isLocked 
@@ -173,8 +174,8 @@ export default function GameHubPage() {
                             `}
                         >
                             {/* Node Header */}
-                            <div className="absolute top-0 inset-x-0 h-10 lg:h-12 border-b border-white/5 bg-white/5 flex items-center justify-center">
-                                <span className="text-xs lg:text-sm text-slate-400 font-mono font-bold tracking-[0.2em]">
+                            <div className="absolute top-0 inset-x-0 h-8 lg:h-10 border-b border-white/5 bg-white/5 flex items-center justify-center">
+                                <span className="text-[10px] lg:text-xs text-slate-400 font-mono font-bold tracking-[0.2em]">
                                   NODE {selectedSector+1}-{level.level}
                                 </span>
                             </div>
@@ -184,13 +185,13 @@ export default function GameHubPage() {
                                 <div className={`absolute inset-0 bg-radial-gradient from-indigo-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500`} />
                                 {level.isPremium ? (
                                     <div className="flex flex-col items-center gap-1">
-                                        <Crown className="w-8 h-8 lg:w-10 lg:h-10 text-amber-500 shadow-[0_0_15px_rgba(245,158,11,0.5)]" />
-                                        <span className="text-xs font-bold text-amber-500 uppercase tracking-tighter">Premium</span>
+                                        <Crown className="w-6 h-6 lg:w-8 lg:h-8 text-amber-500 shadow-[0_0_15px_rgba(245,158,11,0.5)]" />
+                                        <span className="text-[10px] font-bold text-amber-500 uppercase tracking-tighter">Premium</span>
                                     </div>
                                 ) : level.isLocked ? (
-                                    <Lock className="w-8 h-8 lg:w-10 lg:h-10 text-slate-600" />
+                                    <Lock className="w-6 h-6 lg:w-8 lg:h-8 text-slate-600" />
                                 ) : (
-                                    <Target className="w-12 h-12 lg:w-16 lg:h-16 text-indigo-400 drop-shadow-[0_0_10px_rgba(99,102,241,0.5)]" />
+                                    <Target className="w-10 h-10 lg:w-12 lg:h-12 text-indigo-400 drop-shadow-[0_0_10px_rgba(99,102,241,0.5)]" />
                                 )}
                             </div>
 

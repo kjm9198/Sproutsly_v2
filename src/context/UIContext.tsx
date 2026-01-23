@@ -4,16 +4,23 @@ import React, { createContext, useContext, useState } from "react";
 const UIContext = createContext({
   isPinned: false,
   setIsPinned: (val: boolean) => {},
+  isSidebarCollapsed: false,
+  setIsSidebarCollapsed: (val: boolean) => {},
 });
 
 export const UIProvider = ({ children }: { children: React.ReactNode }) => {
   const [isPinned, setIsPinned] = useState(true);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   
   // Persist pinned state
   React.useEffect(() => {
-    const saved = localStorage.getItem("sidebar-pinned");
-    if (saved !== null) {
-      setIsPinned(saved === "true");
+    const savedPin = localStorage.getItem("sidebar-pinned");
+    if (savedPin !== null) {
+      setIsPinned(savedPin === "true");
+    }
+    const savedCollapse = localStorage.getItem("sidebar-collapsed");
+    if (savedCollapse !== null) {
+      setIsSidebarCollapsed(savedCollapse === "true");
     }
   }, []);
 
@@ -22,8 +29,18 @@ export const UIProvider = ({ children }: { children: React.ReactNode }) => {
     localStorage.setItem("sidebar-pinned", String(val));
   };
 
+  const setCollapsed = (val: boolean) => {
+    setIsSidebarCollapsed(val);
+    localStorage.setItem("sidebar-collapsed", String(val));
+  };
+
   return (
-    <UIContext.Provider value={{ isPinned, setIsPinned: setPinned }}>
+    <UIContext.Provider value={{ 
+      isPinned, 
+      setIsPinned: setPinned,
+      isSidebarCollapsed,
+      setIsSidebarCollapsed: setCollapsed
+    }}>
       {children}
     </UIContext.Provider>
   );
