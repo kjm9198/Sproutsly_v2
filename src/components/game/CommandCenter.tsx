@@ -28,7 +28,7 @@ interface LogMessage {
 
 type Direction = "N" | "E" | "S" | "W";
 
-interface LevelConfig {
+export interface LevelConfig {
   gridWidth: number;
   gridHeight: number;
   start: { x: number; y: number; dir: Direction };
@@ -43,7 +43,7 @@ interface LevelConfig {
   starterCode: string;
 }
 
-const LEVEL_CONFIGS: Record<string, LevelConfig> = {
+export const LEVEL_CONFIGS: Record<string, LevelConfig> = {
   "a-1": {
     gridWidth: 3,
     gridHeight: 3,
@@ -922,9 +922,7 @@ export default function CommandCenter({ levelId }: CommandCenterProps) {
   return (
     // Game Container (Relative to Dashboard Main Area)
     <div className={`relative h-screen w-full bg-[#020617] text-slate-100 font-sans overflow-hidden flex flex-col ${isRecordMode ? "record-mode-active" : ""}`}>
-       {/* Background Grid */}
-       <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-5 pointer-events-none" />
-
+      
       {/* Main Grid Content */}
       <motion.div 
         animate={isShaking ? { x: [-5, 5, -5, 5, 0] } : {}}
@@ -948,7 +946,7 @@ export default function CommandCenter({ levelId }: CommandCenterProps) {
                 )}
 
                 {/* 2D Grid */}
-                <div className={`absolute inset-0 flex items-center justify-center bg-[url('/grid.svg')] bg-repeat opacity-100 ${isScreenShaking ? 'screen-shake-heavy' : ''}`}>
+                <div className={`absolute inset-0 flex items-center justify-center ${isScreenShaking ? 'screen-shake-heavy' : ''}`}>
                     <div
                       className="relative grid gap-px border-2 border-indigo-500/40 bg-slate-950 shadow-[0_0_50px_rgba(2,6,23,0.8)]"
                       style={{
@@ -1009,22 +1007,40 @@ export default function CommandCenter({ levelId }: CommandCenterProps) {
                           const isBoss = levelConfig.boss?.x === cell.x && levelConfig.boss?.y === cell.y;
                           const isSword = levelConfig.sword?.x === cell.x && levelConfig.sword?.y === cell.y;
 
+                          const starIdx = levelConfig.stars?.findIndex((s, idx) => 
+                            s.x === cell.x && s.y === cell.y && !collectedStarIndices.includes(idx)
+                          );
+                          const hasStar = starIdx !== undefined && starIdx !== -1;
+
                           return (
                             <div
                               key={cell.key}
-                              className={`relative border border-indigo-500/30 bg-[#081131]/90 flex items-center justify-center ${wall ? 'tile-wall' : ''}`}
+                              className={`
+                                relative flex items-center justify-center rounded-xl border border-white/5 transition-colors duration-500
+                                ${wall ? 'bg-[#1e293b]/80 border-indigo-500/30' : 'bg-[#0f172a]/60'}
+                              `}
                             >
-                              {isTarget && !bossDefeated && levelConfig.boss && (
-                                <div className="absolute inset-0 bg-red-900/20 backdrop-blur-[1px] flex items-center justify-center">
-                                   <Lock className="text-red-500/40" size={24} />
+                              {/* Wall Entities */}
+                              {wall && (
+                                <div className="relative flex items-center justify-center">
+                                  <div className="w-2.5 h-2.5 bg-red-500 rounded-full shadow-[0_0_10px_#ef4444]" />
+                                  <div className="absolute w-[3px] h-8 bg-red-500 shadow-[0_0_12px_red]" />
                                 </div>
                               )}
 
-                              {isTarget && (!levelConfig.boss || bossDefeated) && (
-                                <div className="relative flex items-center justify-center w-8 h-8 bg-emerald-500/20 rounded-full border border-emerald-500/80 shadow-[0_0_15px_rgba(16,185,129,0.3)]">
-                                  <div className="sonar-pulse" />
-                                  <div className="sonar-pulse [animation-delay:0.5s]" />
-                                  <Target className="text-emerald-400 z-10" size={16} />
+                              {isTarget && (
+                                <div className="relative flex items-center justify-center w-full h-full">
+                                  {levelConfig.boss && !bossDefeated ? (
+                                    <div className="absolute inset-0 flex items-center justify-center bg-slate-900/40 rounded-xl">
+                                       <Lock className="text-red-500/40" size={24} />
+                                    </div>
+                                  ) : (
+                                    <div className="relative flex items-center justify-center">
+                                      <div className="w-8 h-8 rounded-full border-2 border-emerald-500/40" />
+                                      <div className="absolute w-4 h-4 rounded-full bg-emerald-500 shadow-[0_0_15px_#10b981]" />
+                                      <div className="sonar-pulse bg-emerald-500/30 absolute inset-0 rounded-full scale-[2]" />
+                                    </div>
+                                  )}
                                 </div>
                               )}
 
@@ -1033,11 +1049,11 @@ export default function CommandCenter({ levelId }: CommandCenterProps) {
                                 <AnimatePresence>
                                   {!bossDefeated && (
                                     <motion.div 
-                                      className="sprout-e-boss z-20"
+                                      className="sprout-e-boss z-20 filter hue-rotate-[140deg] saturate-[2] drop-shadow-[0_0_15px_red]"
                                       initial={{ opacity: 0, scale: 0.5 }}
                                       animate={{ 
                                         opacity: 1, 
-                                        scale: 1,
+                                        scale: 1.1,
                                         x: isBossHit ? [0, -10, 10, -10, 10, 0] : 0 
                                       }}
                                       exit={{ 
@@ -1060,34 +1076,26 @@ export default function CommandCenter({ levelId }: CommandCenterProps) {
                                 <motion.div 
                                   animate={{ y: [0, -5, 0] }}
                                   transition={{ duration: 2, repeat: Infinity }}
-                                  className="absolute inset-0 flex items-center justify-center pointer-events-none"
+                                  className="absolute inset-0 flex items-center justify-center pointer-events-none z-20"
                                 >
-                                  <div className="sword-container sword-mini scale-150">
-                                    <div className="sword">
-                                      <div className="blade" />
-                                      <div className="crossguard" />
-                                      <div className="hilt" />
-                                    </div>
-                                  </div>
+                                  <img src="/sword.png" alt="Sword" className="w-10 h-10 drop-shadow-[0_0_8px_rgba(255,255,255,0.6)]" />
                                 </motion.div>
                               )}
 
                               {/* Neural Node (Star) on Grid */}
-                            {levelConfig.stars?.some((s, idx) => 
-                              s.x === cell.x && s.y === cell.y && !collectedStarIndices.includes(idx)
-                            ) && (
+                              {hasStar && (
                                 <motion.div 
                                   animate={{ scale: [1, 1.2, 1], rotate: [45, 225, 405] }}
                                   transition={{ duration: 3, repeat: Infinity }}
-                                  className="w-4 h-4 border border-blue-400 bg-blue-500/20 flex items-center justify-center shadow-[0_0_10px_rgba(96,165,250,0.5)]"
+                                  className="w-5 h-5 border-2 border-sky-400 rotate-45 flex items-center justify-center shadow-[0_0_15px_rgba(56,189,248,0.3)]"
                                 >
-                                   <div className="w-1.5 h-1.5 bg-blue-400 blur-[1px]" />
+                                   <div className="w-1.5 h-1.5 bg-sky-400 blur-[1px]" />
                                 </motion.div>
-                            )}
+                              )}
 
-                            {hazard && (
-                              <div className="w-5 h-5 rounded-full bg-red-500/80 shadow-[0_0_15px_rgba(239,68,68,0.7)]" />
-                            )}
+                              {hazard && (
+                                <div className="w-6 h-6 rounded-full bg-red-600 shadow-[0_0_20px_#ef4444] animate-pulse" />
+                              )}
                           </div>
                         );
                       })}
@@ -1154,7 +1162,7 @@ export default function CommandCenter({ levelId }: CommandCenterProps) {
                                                 <div className={`w-28 h-28 md:w-36 md:h-36 rotate-45 border-2 flex items-center justify-center transition-all duration-1000 ${earned ? 'border-indigo-400 bg-indigo-500/20 shadow-[0_0_40px_rgba(99,102,241,0.3)]' : 'border-white/5 bg-black/40'}`}>
                                                     <div className={`w-12 h-12 md:w-16 md:h-16 -rotate-45 transition-all duration-1000 ${earned ? 'bg-indigo-400 shadow-[0_0_50px_rgba(99,102,241,0.8)]' : 'bg-slate-800'}`} />
                                                 </div>
-                                                <div className="absolute -bottom-10 left-1/2 -translate-x-1/2 w-max text-[10px] uppercase tracking-widest text-slate-500 font-bold opacity-0 group-hover:opacity-100 transition-opacity">
+                                                <div className="absolute -bottom-12 left-1/2 -translate-x-1/2 w-max text-xs uppercase tracking-[0.2em] text-slate-400 font-black opacity-0 group-hover:opacity-100 transition-opacity">
                                                     {i === 1 ? "Mission Sync" : i === 2 ? "Data Retrieval" : "Maximum Efficiency"}
                                                 </div>
                                                 {earned && (
@@ -1162,9 +1170,9 @@ export default function CommandCenter({ levelId }: CommandCenterProps) {
                                                         initial={{ opacity: 0, scale: 0 }}
                                                         animate={{ opacity: 1, scale: 1 }}
                                                         transition={{ delay: 0.5 + i * 0.15 }}
-                                                        className="absolute -top-3 -right-3 bg-indigo-500 rounded-full p-2 z-10 shadow-lg shadow-indigo-500/50"
+                                                        className="absolute -top-3 -right-3 bg-indigo-500 rounded-full p-2.5 z-10 shadow-lg shadow-indigo-500/50"
                                                     >
-                                                        <Zap className="w-5 h-5 text-white" />
+                                                        <Zap className="w-6 h-6 text-white" />
                                                     </motion.div>
                                                 )}
                                             </div>
@@ -1173,10 +1181,10 @@ export default function CommandCenter({ levelId }: CommandCenterProps) {
                                 </div>
                             </div>
 
-                            <div className="grid md:grid-cols-2 gap-8 max-w-xl mx-auto">
+                            <div className="grid md:grid-cols-2 gap-8 max-w-2xl mx-auto">
                                 <button 
                                     onClick={handleFullRestart}
-                                    className="group relative py-6 px-10 bg-white/5 border border-white/10 hover:bg-white/10 hover:border-white/20 text-white font-black uppercase tracking-[0.3em] text-[12px] transition-all rounded-sm flex items-center justify-center gap-3 overflow-hidden"
+                                    className="group relative py-8 px-12 bg-white/5 border-2 border-white/10 hover:bg-white/10 hover:border-white/20 text-white font-black uppercase tracking-[0.4em] text-sm transition-all rounded-sm flex items-center justify-center gap-4 overflow-hidden"
                                 >
                                     <div className="absolute inset-0 bg-white/5 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-500" />
                                     <span>Try Again</span>
@@ -1209,7 +1217,7 @@ export default function CommandCenter({ levelId }: CommandCenterProps) {
                                             router.push('/game-hub');
                                         }
                                     }}
-                                    className="py-6 px-10 bg-indigo-600 hover:bg-indigo-500 text-white font-black uppercase tracking-[0.3em] text-[12px] shadow-[0_0_40px_rgba(79,70,229,0.4)] transition-all rounded-sm flex items-center justify-center gap-3 active:scale-95"
+                                    className="py-8 px-12 bg-indigo-600 hover:bg-indigo-500 text-white font-black uppercase tracking-[0.4em] text-sm shadow-[0_0_50px_rgba(79,70,229,0.5)] transition-all rounded-sm flex items-center justify-center gap-4 active:scale-95"
                                 >
                                     <span>Next Mission</span>
                                 </button>
@@ -1231,22 +1239,22 @@ export default function CommandCenter({ levelId }: CommandCenterProps) {
                             <motion.div 
                                 initial={{ scale: 0.8 }}
                                 animate={{ scale: 1 }}
-                                className="max-w-md w-full bg-black border-2 border-red-500 p-10 text-center shadow-[0_0_100px_rgba(239,68,68,0.5)]"
+                                className="max-w-xl w-full bg-black border-2 border-red-500 p-16 text-center shadow-[0_0_150px_rgba(239,68,68,0.6)]"
                             >
-                                <div className="mb-6 flex justify-center">
-                                    <Activity className="w-16 h-16 text-red-500 animate-pulse" />
+                                <div className="mb-8 flex justify-center">
+                                    <Activity className="w-20 h-20 text-red-500 animate-pulse" />
                                 </div>
 
-                                <h2 className="text-3xl font-black uppercase tracking-[0.2em] mb-4 text-red-500">System Shutdown</h2>
-                                <p className="text-red-400/80 text-sm font-mono mb-10 leading-relaxed">
+                                <h2 className="text-4xl lg:text-5xl font-black uppercase tracking-[0.3em] mb-6 text-red-500">System Shutdown</h2>
+                                <p className="text-red-400/80 text-base font-mono mb-12 leading-relaxed">
                                     CRITICAL INTEGRITY FAILURE. ALL NEURAL LINKS SEVERED. UNIT REBOOT REQUIRED.
                                 </p>
                                 
                                 <button 
                                     onClick={handleFullRestart}
-                                    className="w-full py-4 bg-red-600 hover:bg-red-500 text-white font-black uppercase tracking-[0.3em] text-xs transition-all shadow-[0_0_30px_rgba(239,68,68,0.4)]"
+                                    className="w-full py-6 bg-red-600 hover:bg-red-500 text-white font-black uppercase tracking-[0.4em] text-sm transition-all shadow-[0_0_40px_rgba(239,68,68,0.5)] border-2 border-red-400/50"
                                 >
-                                    Try Again
+                                    Initiate Reboot
                                 </button>
                             </motion.div>
                         </motion.div>
@@ -1259,39 +1267,44 @@ export default function CommandCenter({ levelId }: CommandCenterProps) {
               <div className="h-[40%] flex min-h-0 overflow-hidden">
                    {/* Code Editor */}
                   <div className="flex-1 bg-[#0a0f20] flex flex-col border-r-[0.5px] border-white/10 min-h-0">
-                       <div className="flex items-center justify-between px-6 py-2 bg-white/5 border-b-[0.5px] border-white/10 shrink-0">
-                          <div className="flex items-center gap-2">
-                               <Code className="w-4 h-4 text-emerald-400" />
-                               <span className="text-xs font-mono text-slate-400">script_v1.py</span>
+                       <div className="flex items-center justify-between px-6 py-3 bg-white/5 border-b-[0.5px] border-white/10 shrink-0">
+                          <div className="flex items-center gap-3">
+                               <Code className="w-5 h-5 text-emerald-400" />
+                               <span className="text-sm font-mono font-black text-slate-400 tracking-widest">NEURAL_SCRIPT.PY</span>
+                          </div>
+                          <div className="flex gap-1.5">
+                              <div className="w-2 h-2 rounded-full bg-red-500/50" />
+                              <div className="w-2 h-2 rounded-full bg-amber-500/50" />
+                              <div className="w-2 h-2 rounded-full bg-emerald-500/50" />
                           </div>
                        </div>
-                        <div className="flex-1 p-6 font-mono text-xs md:text-sm text-indigo-100/90 leading-relaxed overflow-y-auto min-h-0">
+                        <div className="flex-1 p-8 font-mono text-sm md:text-base text-indigo-100/90 leading-relaxed overflow-y-auto min-h-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')]">
                           <textarea
                             ref={textareaRef}
                             value={code}
                             onChange={(event) => setCode(event.target.value)}
                             spellCheck={false}
                             disabled={isExecuting || showShutdown || showVictory}
-                            className="w-full h-full bg-transparent outline-none resize-none disabled:opacity-50"
+                            className="w-full h-full bg-transparent outline-none resize-none disabled:opacity-50 caret-indigo-400"
                           />
                         </div>
                   </div>
                   
                   {/* Terminal Area - Reduced Width */}
                   <div className="w-1/3 bg-black/40 backdrop-blur-md flex flex-col min-h-0">
-                      <div className="flex items-center px-4 py-2 border-b-[0.5px] border-white/10 bg-white/5 shrink-0">
-                          <Terminal className="w-3 h-3 text-slate-500 mr-2" />
-                          <span className="text-[10px] uppercase tracking-widest text-slate-500 font-bold">System Output</span>
+                      <div className="flex items-center px-6 py-3 border-b-[0.5px] border-white/10 bg-white/5 shrink-0">
+                          <Terminal className="w-4 h-4 text-slate-500 mr-2" />
+                          <span className="text-xs uppercase tracking-[0.2em] text-slate-500 font-black">System Output</span>
                       </div>
-                      <div className="flex-1 p-4 font-mono text-[10px] space-y-1 overflow-y-auto custom-scrollbar min-h-0">
+                      <div className="flex-1 p-6 font-mono text-xs space-y-2 overflow-y-auto custom-scrollbar min-h-0">
                           {logs.map((log) => (
-                              <div key={log.id} className={`flex gap-2 ${
+                              <div key={log.id} className={`flex gap-3 ${
                                   log.type === 'error' ? 'text-red-400' : 
                                   log.type === 'success' ? 'text-emerald-400' : 
-                                  log.type === 'system' ? 'text-yellow-400' : 'text-slate-500'
+                                  log.type === 'system' ? 'text-yellow-400' : 'text-slate-400'
                               }`}>
-                                  <span className="opacity-40">[{log.timestamp}]</span>
-                                  <span>{log.text}</span>
+                                  <span className="opacity-40 font-bold">[{log.timestamp}]</span>
+                                  <span className="font-medium tracking-tight whitespace-pre-wrap">{log.text}</span>
                               </div>
                           ))}
                           <div ref={logsEndRef} />
@@ -1308,32 +1321,32 @@ export default function CommandCenter({ levelId }: CommandCenterProps) {
           <div className="col-span-2 bg-black/40 backdrop-blur-xl border-l-[0.5px] border-white/10 flex flex-col p-6 gap-6 min-h-0">
               
               {/* Neural Sync Heartbeat */}
-              <div className="bg-white/5 border-[0.5px] border-white/10 rounded-sm p-4 relative overflow-hidden">
+              <div className="bg-white/5 border-[0.5px] border-white/10 rounded-sm p-5 relative overflow-hidden">
                   <div className="flex items-center justify-between mb-4">
-                      <span className="text-[10px] uppercase tracking-widest text-slate-500 font-bold">Neural Sync</span>
-                      <Activity className="w-3 h-3 text-emerald-400 animate-pulse" />
+                      <span className="text-xs uppercase tracking-[0.2em] text-slate-500 font-black">Neural Sync</span>
+                      <Activity className="w-4 h-4 text-emerald-400 animate-pulse" />
                   </div>
-                  <div className="h-10 flex items-center justify-center gap-1">
+                  <div className="h-12 flex items-center justify-center gap-1.5">
                       {[1,2,3,4,5,6].map((i) => (
                           <motion.div 
                              key={i}
-                             animate={{ height: [10, 24, 10] }}
+                             animate={{ height: [12, 32, 12] }}
                              transition={{ duration: 1, repeat: Infinity, delay: i * 0.1 }}
-                             className="w-1 bg-indigo-500 rounded-full"
+                             className="w-1.5 bg-indigo-500 rounded-full shadow-[0_0_8px_#6366f1]"
                           />
                       ))}
                   </div>
-                  <div className="mt-2 text-center text-xs font-mono text-indigo-300">ONLINE_STABLE</div>
+                  <div className="mt-4 text-center text-sm font-mono font-black text-indigo-300 tracking-widest">ONLINE_STABLE</div>
               </div>
 
               {/* Health (Lives) */}
-              <div className="space-y-3">
-                   <div className="text-[10px] uppercase tracking-widest text-slate-500 font-bold">Health</div>
+              <div className="space-y-4">
+                   <div className="text-xs uppercase tracking-[0.2em] text-slate-500 font-black">Health Monitor</div>
                    <div className="flex justify-between px-2">
                       {[1, 2, 3].map(i => (
                         <div key={i} className="relative">
                           <Shield 
-                            className={`w-8 h-8 transition-all duration-500 ${lives >= i ? 'text-indigo-500 fill-indigo-500/10' : 'text-slate-800 fill-transparent'}`} 
+                            className={`w-10 h-10 transition-all duration-500 ${lives >= i ? 'text-indigo-500 fill-indigo-500/10' : 'text-slate-800 fill-transparent'}`} 
                             strokeWidth={1.5}
                           />
                           {lives >= i && <div className="absolute inset-0 bg-indigo-500/20 blur-md rounded-full" />}
@@ -1343,15 +1356,15 @@ export default function CommandCenter({ levelId }: CommandCenterProps) {
               </div>
 
               {/* Neural Nodes (Stars) */}
-              <div className="space-y-3">
-                   <div className="text-[10px] uppercase tracking-widest text-slate-500 font-bold">Neural Nodes</div>
-                   <div className="flex justify-start gap-4 px-1">
+              <div className="space-y-4">
+                   <div className="text-xs uppercase tracking-[0.2em] text-slate-500 font-black">Neural Nodes</div>
+                   <div className="flex justify-start gap-5 px-1">
                       {(levelConfig.stars?.length ? Array.from({ length: levelConfig.stars.length }, (_, i) => i + 1) : [1]).map(i => {
                         const earned = collectedStarIndices.length >= i;
                         return (
-                          <div key={i} className="relative group scale-75">
-                            <div className={`w-8 h-8 rotate-45 border transition-all duration-500 flex items-center justify-center ${earned ? 'border-blue-400 bg-blue-900/40 shadow-[0_0_10px_rgba(96,165,250,0.4)]' : 'border-slate-800 bg-transparent'}`}>
-                               <div className={`w-3 h-3 -rotate-45 ${earned ? 'bg-blue-400' : 'bg-slate-800'}`} />
+                          <div key={i} className="relative group scale-90">
+                            <div className={`w-10 h-10 rotate-45 border-2 transition-all duration-500 flex items-center justify-center ${earned ? 'border-sky-400 bg-sky-900/40 shadow-[0_0_15px_rgba(56,189,248,0.4)]' : 'border-slate-800 bg-transparent'}`}>
+                               <div className={`w-4 h-4 -rotate-45 ${earned ? 'bg-sky-400' : 'bg-slate-800'}`} />
                             </div>
                           </div>
                         );
@@ -1361,33 +1374,33 @@ export default function CommandCenter({ levelId }: CommandCenterProps) {
 
               {/* Recent Activity Feed */}
               <div className="flex-1 bg-white/5 border-[0.5px] border-white/10 rounded-sm relative overflow-hidden flex flex-col min-h-0">
-                   <div className="p-3 bg-white/5 border-b-[0.5px] border-white/10 shrink-0">
-                       <span className="text-[10px] uppercase tracking-widest text-slate-500 font-bold">Fleet Activity</span>
+                   <div className="p-4 bg-white/5 border-b-[0.5px] border-white/10 shrink-0">
+                       <span className="text-xs uppercase tracking-[0.2em] text-slate-500 font-black">Simulation Commands</span>
                    </div>
-                   <div className="flex-1 p-3 space-y-3 overflow-hidden min-h-0">
+                   <div className="flex-1 p-4 space-y-4 overflow-hidden min-h-0">
                      {levelConfig.allowedCommands.map((command) => (
                        <button
                          key={command}
                          onClick={() => insertCommand(command)}
                          disabled={isExecuting || showShutdown || showVictory}
-                         className="w-full text-left transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                         className="w-full text-left transition-colors disabled:opacity-30 disabled:cursor-not-allowed group"
                        >
-                         <ActivityItem user="Command" action={`${command}()`} time="ADD" />
+                         <ActivityItem user="Protocol" action={`${command}()`} time="ADD" />
                        </button>
                      ))}
                       <button 
                           onClick={handleFailAttempt} 
                           disabled={isExecuting || showShutdown || showVictory}
-                          className="w-full py-3 bg-red-500/10 text-red-500 hover:bg-red-500/20 hover:text-red-400 transition-all font-bold uppercase tracking-widest text-[10px] border border-red-500/30 rounded-sm disabled:opacity-30 disabled:cursor-not-allowed"
+                          className="w-full py-4 bg-red-500/10 text-red-500 hover:bg-red-500/20 hover:text-red-400 transition-all font-black uppercase tracking-[0.3em] text-xs border-2 border-red-500/30 rounded-sm disabled:opacity-30 disabled:cursor-not-allowed"
                       >
                           Emergency Reset
                       </button>
                       <button 
                           onClick={handleExecute} 
                           disabled={isExecuting || showShutdown || showVictory}
-                          className="w-full py-4 bg-indigo-600 text-white hover:bg-indigo-500 hover:shadow-[0_0_20px_rgba(79,70,229,0.4)] transition-all font-bold uppercase tracking-widest text-[11px] border border-indigo-400/50 rounded-sm disabled:opacity-30 disabled:cursor-not-allowed"
+                          className="w-full py-5 bg-indigo-600 text-white hover:bg-indigo-500 hover:shadow-[0_0_30px_rgba(79,70,229,0.5)] transition-all font-black uppercase tracking-[0.3em] text-sm border-2 border-indigo-400/50 rounded-sm disabled:opacity-30 disabled:cursor-not-allowed"
                       >
-                          {isExecuting ? 'Executing...' : 'Execute Protocol'}
+                          {isExecuting ? 'SYNCING...' : 'INITIATE PROTOCOL'}
                       </button>
                    </div>
 
@@ -1404,20 +1417,20 @@ export default function CommandCenter({ levelId }: CommandCenterProps) {
           FOOTER: System Ticker
          ============================================ */}
       {!isRecordMode && (
-        <div className="h-8 bg-[#020617] border-t-[0.5px] border-white/10 flex items-center px-4 gap-8 text-[10px] font-mono text-slate-500 uppercase tracking-widest">
-            <div className="flex items-center gap-2">
-                <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                <span>System Online</span>
+        <div className="h-10 bg-[#020617] border-t-[0.5px] border-white/10 flex items-center px-6 gap-8 text-xs font-mono text-slate-500 uppercase tracking-widest">
+            <div className="flex items-center gap-3">
+                <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_8px_#10b981]" />
+                <span className="font-black">System Online</span>
             </div>
             <div className="flex items-center gap-2">
-                 <Server className="w-3 h-3" />
+                 <Server className="w-4 h-4" />
                  <span>{typeof window !== 'undefined' ? (window.location.hostname === 'localhost' ? 'LOCAL_NODE' : 'REMOTE_NODE') : 'SEARCHING'}</span>
             </div>
             <div className="flex items-center gap-2">
-                 <Cpu className="w-3 h-3" />
+                 <Cpu className="w-4 h-4" />
                  <span>Latency: {ping}ms</span>
             </div>
-            <div className="flex-1 text-right text-indigo-500/50">
+            <div className="flex-1 text-right text-indigo-500/50 font-black">
                  SPROUTSLY_OS v2.4.0 // BUILD 2026.01.14
             </div>
         </div>
@@ -1439,9 +1452,9 @@ interface BadgeProps {
 
 function Badge({ icon: Icon, label, color }: BadgeProps) {
     return (
-        <div className="flex items-center gap-2 px-3 py-1 bg-black/80 backdrop-blur-md border border-white/10 rounded-sm">
-            <Icon className={`w-3 h-3 ${color}`} />
-            <span className={`text-[10px] font-bold tracking-wide uppercase ${color}`}>{label}</span>
+        <div className="flex items-center gap-2 px-4 py-2 bg-black/80 backdrop-blur-md border border-white/10 rounded-sm">
+            <Icon className={`w-4 h-4 ${color}`} />
+            <span className={`text-xs font-bold tracking-widest uppercase ${color}`}>{label}</span>
         </div>
     )
 }
@@ -1454,12 +1467,12 @@ interface ActivityItemProps {
 
 function ActivityItem({ user, action, time }: ActivityItemProps) {
     return (
-        <div className="flex flex-col gap-0.5 border-b border-white/5 pb-2 last:border-0">
-            <div className="flex justify-between items-center text-xs text-indigo-300">
+        <div className="flex flex-col gap-1 border-b border-white/5 pb-3 last:border-0 hover:bg-white/5 transition-colors p-2 rounded-sm">
+            <div className="flex justify-between items-center text-sm font-black text-indigo-300">
                 <span>{user}</span>
-                <span className="text-[9px] text-slate-600">{time}</span>
+                <span className="text-[10px] text-slate-600 font-mono tracking-tighter">{time}</span>
             </div>
-            <span className="text-[10px] text-slate-500">{action}</span>
+            <span className="text-xs text-slate-400 font-mono italic">{action}</span>
         </div>
     )
 }

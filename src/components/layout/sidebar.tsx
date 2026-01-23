@@ -13,9 +13,9 @@ import { useI18n } from "@/providers/i18n-provider";
 
 // Group Component for Hierarchy
 const SidebarGroup = ({ label, children }: { label?: string; children: React.ReactNode }) => (
-  <div className="space-y-2 pt-6 first:pt-2 flex flex-col gap-1">
+  <div className="space-y-4 pt-10 first:pt-6 flex flex-col gap-3">
     {label && (
-      <p className="px-4 text-xs font-bold uppercase tracking-widest text-slate-500 mb-2">
+      <p className="px-6 text-base font-black uppercase tracking-[0.3em] text-slate-500 mb-4">
         {label}
       </p>
     )}
@@ -31,7 +31,7 @@ const SidebarLink = ({ icon: Icon, label, href, active, sm = false }: { icon: Si
     <Link 
       href={href} 
       className={`
-        relative flex items-center gap-4 px-4 ${sm ? "py-1.5" : "py-3"} mx-2 rounded-xl transition-all group
+        relative flex items-center gap-5 px-5 ${sm ? "py-2.5" : "py-4"} mx-3 rounded-xl transition-all group
         ${active ? 'bg-purple-500/10 text-white' : 'text-slate-400 hover:text-white hover:bg-white/5'}
       `}
     >
@@ -39,17 +39,17 @@ const SidebarLink = ({ icon: Icon, label, href, active, sm = false }: { icon: Si
       {active && (
           <motion.div 
             layoutId="activeNav" 
-            className="absolute left-0 top-1/2 -translate-y-1/2 h-8 w-1 bg-purple-500 rounded-r-full shadow-[0_0_10px_#a855f7]" 
+            className="absolute left-0 top-1/2 -translate-y-1/2 h-10 w-1.5 bg-purple-500 rounded-r-full shadow-[0_0_15px_#a855f7]" 
           />
       )}
       
       {active && (
-        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+        <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
       )}
 
-      <Icon size={18} className={`transition-all ${active ? 'text-purple-400 drop-shadow-[0_0_8px_rgba(168,85,247,0.5)]' : 'group-hover:scale-110'}`} />
+      <Icon size={24} className={`transition-all ${active ? 'text-purple-400 drop-shadow-[0_0_8px_rgba(168,85,247,0.5)]' : 'group-hover:scale-110'}`} />
       
-      <span className={`text-xs font-bold uppercase tracking-widest transition-colors ${active ? 'text-white' : 'text-slate-400 group-hover:text-white'}`}>
+      <span className={`text-base font-bold uppercase tracking-widest transition-colors ${active ? 'text-white' : 'text-slate-400 group-hover:text-white'}`}>
         {label}
       </span>
     </Link>
@@ -190,7 +190,7 @@ export default function Sidebar() {
                  <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-5 pointer-events-none" />
 
                  <div className="flex justify-between items-end">
-                   <p className="text-xs font-bold uppercase tracking-widest text-indigo-400">Neural Sync</p>
+                   <p className="text-sm font-bold uppercase tracking-widest text-indigo-400">Neural Sync</p>
                    <p className="text-lg font-black text-white">{neuralSync}%</p>
                  </div>
 
@@ -202,12 +202,12 @@ export default function Sidebar() {
 
                  <div className="pt-2 border-t border-white/5 flex gap-4">
                    <div className="text-center">
-                     <p className="text-[9px] font-bold uppercase tracking-widest text-slate-500">Streak</p>
-                     <p className="text-xs font-bold text-orange-400">{user?.progress?.currentStreak ?? 0}D</p>
+                     <p className="text-xs font-bold uppercase tracking-widest text-slate-500">Streak</p>
+                     <p className="text-base font-bold text-orange-400">{user?.progress?.currentStreak ?? 0}D</p>
                    </div>
                    <div className="text-center">
-                     <p className="text-[9px] font-bold uppercase tracking-widest text-slate-500">Rank</p>
-                     <p className="text-xs font-bold text-blue-400">{globalRank}</p>
+                     <p className="text-xs font-bold uppercase tracking-widest text-slate-500">Rank</p>
+                     <p className="text-base font-bold text-blue-400">{globalRank}</p>
                    </div>
                  </div>
                </div>
@@ -215,19 +215,19 @@ export default function Sidebar() {
                {/* Profile Link */}
                <Link
                  href="/profile"
-                 className="w-full pt-4 border-t border-white/10 flex items-center justify-between hover:bg-white/5 transition-colors p-2 rounded-xl"
+                 className="w-full pt-4 border-t border-white/10 flex items-center justify-between hover:bg-white/5 transition-colors p-3 rounded-xl"
                >
-                 <div className="flex items-center gap-3">
+                 <div className="flex items-center gap-4">
                    {user?.avatar ? (
-                     <img src={user.avatar} alt="User Avatar" className="h-8 w-8 rounded-full border border-white/10" />
+                     <img src={user.avatar} alt="User Avatar" className="h-10 w-10 rounded-full border border-white/10" />
                    ) : (
-                     <div className="h-8 w-8 rounded-full bg-slate-800 border border-white/10 flex items-center justify-center text-xs text-white font-bold">
+                     <div className="h-10 w-10 rounded-full bg-slate-800 border border-white/10 flex items-center justify-center text-sm text-white font-bold">
                        {user?.displayName?.[0] || "U"}
                      </div>
                    )}
                    <div>
-                     <p className="text-xs font-bold uppercase tracking-widest text-white">{user?.displayName || "User"}</p>
-                     <p className="text-[9px] font-bold uppercase tracking-widest text-emerald-500 italic">View Cadet File</p>
+                     <p className="text-base font-bold uppercase tracking-widest text-white">{user?.displayName || "User"}</p>
+                     <p className="text-sm font-bold uppercase tracking-widest text-emerald-500 italic">View Cadet File</p>
                    </div>
                  </div>
                </Link>
@@ -235,15 +235,15 @@ export default function Sidebar() {
                {/* Disconnect */}
                <button 
                  onClick={() => signOut()}
-                 className="flex items-center gap-3 w-full rounded-xl transition-all hover:bg-red-500/10 hover:text-red-400 group p-2 px-3"
+                 className="flex items-center gap-4 w-full rounded-xl transition-all hover:bg-red-500/10 hover:text-red-400 group p-3"
                >
-                 <div className="h-8 w-8 rounded-full bg-slate-800 border border-white/10 flex items-center justify-center text-xs text-white font-bold">
-                   <LogOut size={12} />
+                 <div className="h-10 w-10 rounded-full bg-slate-800 border border-white/10 flex items-center justify-center text-sm text-white font-bold">
+                   <LogOut size={16} />
                  </div>
                
                  <div className="flex-1 text-left overflow-hidden">
-                   <div className="text-[10px] font-bold uppercase tracking-widest text-white truncate">{t.sidebar.disconnect.toUpperCase()}</div>
-                   <div className="text-[9px] font-bold uppercase tracking-widest text-slate-500">Session End</div>
+                   <div className="text-sm font-bold uppercase tracking-widest text-white truncate">{t.sidebar.disconnect.toUpperCase()}</div>
+                   <div className="text-xs font-bold uppercase tracking-widest text-slate-500">Session End</div>
                  </div>
                </button>
              </div>
@@ -266,13 +266,13 @@ export default function Sidebar() {
 }
 
 const SkillBar = ({ label, progress, color }: { label: string; progress: number; color: string }) => (
-  <div className="space-y-1">
-    <div className="flex justify-between text-[9px] font-bold uppercase tracking-widest text-slate-500">
+  <div className="space-y-1.5">
+    <div className="flex justify-between text-xs font-black uppercase tracking-[0.2em] text-slate-400">
       <span>{label}</span>
       <span>{progress}%</span>
     </div>
-    <div className="h-1 w-full bg-white/5 overflow-hidden">
-      <div className={`h-full ${color} transition-all duration-1000`} style={{ width: `${progress}%` }} />
+    <div className="h-2.5 w-full bg-white/5 overflow-hidden">
+      <div className={`h-full ${color} transition-all duration-1000 shadow-[0_0_8px_currentColor]`} style={{ width: `${progress}%` }} />
     </div>
   </div>
 );

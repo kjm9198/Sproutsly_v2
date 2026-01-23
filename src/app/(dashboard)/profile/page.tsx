@@ -178,7 +178,7 @@ export default function ProfilePage() {
       <div className="flex items-center justify-center min-h-screen bg-slate-950">
         <div className="text-center">
           <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-indigo-500 mx-auto mb-3"></div>
-          <p className="text-slate-400 text-sm">{t.common.loading}</p>
+          <p className="text-slate-400 text-base">{t.common.loading}</p>
         </div>
       </div>
     );
@@ -193,12 +193,12 @@ export default function ProfilePage() {
            <div>
              <h1 className="text-4xl lg:text-5xl font-black italic text-white tracking-tighter">{userStats.displayName}</h1>
              <div className="flex items-center gap-3 mt-1">
-                 <p className="text-purple-500 font-mono tracking-[0.2em] text-xs uppercase">Senior Developer • Level {userStats.currentLevel}</p>
-                 <Badge variant="outline" className="text-[10px] border-purple-500/30 text-purple-400 bg-purple-500/10">BETA</Badge>
+                 <p className="text-purple-500 font-mono tracking-[0.2em] text-sm uppercase">Senior Developer • Level {userStats.currentLevel}</p>
+                 <Badge variant="outline" className="text-xs border-purple-500/30 text-purple-400 bg-purple-500/10">BETA</Badge>
              </div>
            </div>
            <div className="text-right">
-             <div className="text-[10px] font-bold text-slate-500 uppercase">Global Rank</div>
+             <div className="text-sm font-bold text-slate-500 uppercase">Global Rank</div>
              <div className="text-3xl lg:text-4xl font-black text-yellow-500">#{globalRank || '-'}</div>
            </div>
         </div>

@@ -124,8 +124,8 @@ export default function GameHubPage() {
                     <Trophy className="w-6 h-6 text-indigo-400" />
                 </div>
                 <div>
-                   <h1 className="text-3xl font-black tracking-tight text-white uppercase">GAME HUB</h1>
-                   <p className="text-slate-500 font-mono text-xs tracking-widest hidden md:block">
+                   <h1 className="text-4xl font-black tracking-tight text-white uppercase">GAME HUB</h1>
+                   <p className="text-slate-500 font-mono text-sm tracking-widest hidden md:block">
                       SECTOR: {SECTORS[selectedSector].name} // {SECTORS[selectedSector].title}
                    </p>
                 </div>
@@ -134,13 +134,13 @@ export default function GameHubPage() {
             {/* Stats */}
             <div className="flex items-center gap-8">
                 <div className="hidden lg:flex flex-col items-end">
-                    <span className="text-[10px] text-slate-500 font-bold tracking-widest uppercase">Global Rank</span>
-                    <span className="text-white font-black italic">TOP 4%</span>
+                    <span className="text-xs text-slate-500 font-bold tracking-widest uppercase">Global Rank</span>
+                    <span className="text-xl white font-black italic">TOP 4%</span>
                 </div>
                 <div className="h-10 w-px bg-white/10 hidden lg:block" />
                 <div className="flex items-center gap-3">
-                    <Zap className="w-5 h-5 text-amber-400" />
-                    <span className="text-xl font-black text-white">{user?.progress?.totalXP || 0} <span className="text-xs text-slate-500 font-normal ml-1">XP</span></span>
+                    <Zap className="w-6 h-6 text-amber-400" />
+                    <span className="text-2xl font-black text-white">{user?.progress?.totalXP || 0} <span className="text-sm text-slate-500 font-normal ml-1">XP</span></span>
                 </div>
             </div>
         </div>
@@ -163,7 +163,7 @@ export default function GameHubPage() {
                             transition={{ delay: (idx % 10) * 0.03 }}
                             onClick={() => !level.isLocked && handleSelectLevel(level.id)}
                             className={`
-                                w-28 h-36 lg:w-32 lg:h-40 rounded-sm bg-slate-900/60 border border-white/10 
+                                w-40 h-52 lg:w-48 lg:h-64 rounded-sm bg-slate-900/60 border border-white/10 
                                 flex flex-col items-center justify-center group relative
                                 transition-all duration-300 backdrop-blur-md
                                 ${level.isLocked 
@@ -173,8 +173,8 @@ export default function GameHubPage() {
                             `}
                         >
                             {/* Node Header */}
-                            <div className="absolute top-0 inset-x-0 h-6 lg:h-8 border-b border-white/5 bg-white/5 flex items-center justify-center">
-                                <span className="text-[8px] lg:text-[9px] text-slate-400 font-mono font-bold tracking-[0.2em]">
+                            <div className="absolute top-0 inset-x-0 h-10 lg:h-12 border-b border-white/5 bg-white/5 flex items-center justify-center">
+                                <span className="text-xs lg:text-sm text-slate-400 font-mono font-bold tracking-[0.2em]">
                                   NODE {selectedSector+1}-{level.level}
                                 </span>
                             </div>
@@ -184,13 +184,13 @@ export default function GameHubPage() {
                                 <div className={`absolute inset-0 bg-radial-gradient from-indigo-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500`} />
                                 {level.isPremium ? (
                                     <div className="flex flex-col items-center gap-1">
-                                        <Crown className="w-5 h-5 lg:w-6 lg:h-6 text-amber-500 shadow-[0_0_15px_rgba(245,158,11,0.5)]" />
-                                        <span className="text-[8px] font-bold text-amber-500 uppercase tracking-tighter">Premium</span>
+                                        <Crown className="w-8 h-8 lg:w-10 lg:h-10 text-amber-500 shadow-[0_0_15px_rgba(245,158,11,0.5)]" />
+                                        <span className="text-xs font-bold text-amber-500 uppercase tracking-tighter">Premium</span>
                                     </div>
                                 ) : level.isLocked ? (
-                                    <Lock className="w-5 h-5 lg:w-6 lg:h-6 text-slate-600" />
+                                    <Lock className="w-8 h-8 lg:w-10 lg:h-10 text-slate-600" />
                                 ) : (
-                                    <Target className="w-6 h-6 lg:w-8 lg:h-8 text-indigo-400 drop-shadow-[0_0_10px_rgba(99,102,241,0.5)]" />
+                                    <Target className="w-12 h-12 lg:w-16 lg:h-16 text-indigo-400 drop-shadow-[0_0_10px_rgba(99,102,241,0.5)]" />
                                 )}
                             </div>
 
@@ -211,23 +211,23 @@ export default function GameHubPage() {
       </main>
 
       {/* Sector Selector Footer */}
-      <footer className="fixed bottom-0 left-0 right-0 h-20 border-t border-white/5 flex items-center justify-center gap-2 lg:gap-6 z-40 bg-black/60 backdrop-blur-2xl px-4 shadow-[0_-20px_40px_rgba(0,0,0,0.5)] overflow-x-auto no-scrollbar">
+      <footer className="fixed bottom-0 left-0 right-0 h-24 border-t border-white/5 flex items-center justify-center gap-4 lg:gap-8 z-40 bg-black/60 backdrop-blur-2xl px-6 shadow-[0_-20px_40px_rgba(0,0,0,0.5)] overflow-x-auto no-scrollbar">
           {SECTORS.map((sector) => (
              <button
                 key={sector.id}
                 onClick={() => setSelectedSector(sector.id)}
                 className={`
-                    flex items-center gap-2 lg:gap-3 px-3 lg:px-4 py-2 rounded-sm border transition-all shrink-0
+                    flex items-center gap-3 lg:gap-4 px-4 lg:px-6 py-3 rounded-sm border transition-all shrink-0
                     ${selectedSector === sector.id
                         ? 'bg-indigo-500/20 border-indigo-500/30 text-indigo-400 shadow-[0_0_20px_rgba(99,102,241,0.2)]'
                         : 'border-transparent text-slate-500 hover:text-slate-300 hover:bg-white/5'
                     }
                 `}
              >
-                <div className={`w-1.5 h-1.5 lg:w-2 lg:h-2 rounded-full ${selectedSector === sector.id ? 'bg-indigo-400 animate-pulse' : 'bg-slate-700'}`} />
+                <div className={`w-2 h-2 lg:w-3 lg:h-3 rounded-full ${selectedSector === sector.id ? 'bg-indigo-400 animate-pulse' : 'bg-slate-700'}`} />
                 <div className="flex flex-col items-start leading-none">
-                   <span className="text-[8px] lg:text-[9px] opacity-40 tracking-widest font-bold">SECTOR</span>
-                   <span className="text-[10px] lg:text-xs font-black tracking-wider">{sector.name}</span>
+                   <span className="text-[10px] lg:text-xs opacity-40 tracking-widest font-bold uppercase">Sector</span>
+                   <span className="text-sm lg:text-base font-black tracking-wider uppercase">{sector.name}</span>
                 </div>
              </button>
           ))}

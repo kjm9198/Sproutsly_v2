@@ -17,10 +17,10 @@ const StatPill = ({ icon: Icon, label, value, color = "purple" }: { icon: Lucide
     emerald: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
   };
   return (
-    <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full border ${colors[color]}`}>
-      <Icon size={12} />
-      <span className="text-[10px] font-mono uppercase tracking-wide">{label}:</span>
-      <span className="text-[10px] font-black text-white">{value}</span>
+    <div className={`flex items-center gap-3 px-6 py-3 rounded-full border ${colors[color]}`}>
+      <Icon size={20} />
+      <span className="text-base font-mono uppercase tracking-wide">{label}:</span>
+      <span className="text-lg font-black text-white">{value}</span>
     </div>
   );
 };
@@ -84,11 +84,11 @@ const HubTeaser = ({
         <div className="text-center z-10 w-full">
           <div className="flex items-center justify-center gap-2 mb-2">
             {liveIndicator && (
-              <span className={`w-2 h-2 rounded-full ${scheme.pulse} animate-pulse shadow-lg`} />
+              <span className={`w-2.5 h-2.5 rounded-full ${scheme.pulse} animate-pulse shadow-lg`} />
             )}
-            <p className="text-[10px] font-mono text-slate-500 tracking-[0.3em] uppercase">{subtitle}</p>
+            <p className="text-base font-mono text-slate-500 tracking-[0.3em] uppercase">{subtitle}</p>
           </div>
-          <h2 className="text-2xl lg:text-3xl font-black italic text-white uppercase tracking-tight">{title}</h2>
+          <h2 className="text-4xl lg:text-5xl font-black italic text-white uppercase tracking-tight">{title}</h2>
           <div className={`h-[2px] w-16 bg-gradient-to-r from-transparent ${scheme.accent} to-transparent mx-auto mt-3`} />
         </div>
 
@@ -98,11 +98,11 @@ const HubTeaser = ({
             whileHover={{ scale: 1.1, rotate: 3 }}
             className={`p-6 lg:p-8 rounded-3xl bg-white/5 border border-white/10 group-hover:border-${color}-500/30 transition-all shadow-2xl`}
           >
-            <Icon size={40} className={`${scheme.icon} drop-shadow-lg`} />
+            <Icon size={64} className={`${scheme.icon} drop-shadow-lg`} />
           </motion.div>
           
           {/* Live Stats Feed */}
-          <div className="flex flex-col items-center gap-2">
+          <div className="flex flex-col items-center gap-3">
             {stats.map((s, i) => (
               <motion.div
                 key={i}
@@ -111,16 +111,16 @@ const HubTeaser = ({
                 transition={{ delay: i * 0.1 }}
                 className="flex items-center gap-2 text-center"
               >
-                <span className={`text-[10px] font-mono ${scheme.icon} uppercase tracking-widest`}>{s.label}:</span>
-                <span className="text-[10px] font-black text-white">{s.value}</span>
+                <span className={`text-base font-mono ${scheme.icon} uppercase tracking-widest`}>{s.label}:</span>
+                <span className="text-lg font-black text-white">{s.value}</span>
               </motion.div>
             ))}
           </div>
         </div>
 
         {/* CTA Button */}
-        <button className={`w-full py-4 bg-white/5 border border-white/10 rounded-2xl text-[10px] font-black tracking-[0.2em] uppercase ${scheme.button} group-hover:text-white transition-all z-10 flex items-center justify-center gap-2`}>
-          <Play size={12} fill="currentColor" />
+        <button className={`w-full py-5 bg-white/5 border border-white/10 rounded-2xl text-base font-black tracking-[0.2em] uppercase ${scheme.button} group-hover:text-white transition-all z-10 flex items-center justify-center gap-3`}>
+          <Play size={18} fill="currentColor" />
           {ctaLabel}
         </button>
       </div>
@@ -130,17 +130,17 @@ const HubTeaser = ({
 
 // --- Mini Activity Card ---
 const ActivityCard = ({ icon: Icon, title, value, trend, color }: { icon: LucideIcon; title: string; value: string; trend?: string; color: string }) => (
-  <div className="bg-slate-900/60 border border-white/5 rounded-2xl p-4 flex items-center gap-4 hover:border-white/10 transition-all group">
-    <div className={`p-3 rounded-xl bg-${color}-500/10 border border-${color}-500/20 group-hover:scale-110 transition-transform`}>
-      <Icon size={18} className={`text-${color}-400`} />
+  <div className="bg-slate-900/60 border border-white/5 rounded-2xl p-5 flex items-center gap-4 hover:border-white/10 transition-all group">
+    <div className={`p-4 rounded-xl bg-${color}-500/10 border border-${color}-500/20 group-hover:scale-110 transition-transform`}>
+      <Icon size={32} className={`text-${color}-400`} />
     </div>
     <div className="flex-1">
-      <p className="text-[10px] font-mono text-slate-500 uppercase tracking-widest">{title}</p>
-      <p className="text-lg font-black text-white">{value}</p>
+      <p className="text-base font-mono text-slate-500 uppercase tracking-widest">{title}</p>
+      <p className="text-3xl font-black text-white">{value}</p>
     </div>
     {trend && (
-      <div className="flex items-center gap-1 text-emerald-400 text-[10px] font-bold">
-        <TrendingUp size={12} />
+      <div className="flex items-center gap-1 text-emerald-400 text-base font-bold">
+        <TrendingUp size={18} />
         {trend}
       </div>
     )}
@@ -177,8 +177,8 @@ export default function CommandDashboard() {
     return (
       <div className="min-h-screen w-full flex items-center justify-center bg-slate-950">
         <div className="flex items-center gap-3 text-slate-400">
-          <Activity className="animate-pulse" size={20} />
-          <span className="text-sm font-mono">{t.commandCenter.loading}</span>
+          <Activity className="animate-pulse" size={24} />
+          <span className="text-base font-mono">{t.commandCenter.loading}</span>
         </div>
       </div>
     );
@@ -204,9 +204,9 @@ export default function CommandDashboard() {
       <header className="flex flex-col items-center pt-4 pb-2">
         <div className="flex items-center gap-3 mb-3">
           <div className="w-3 h-3 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_10px_#10b981]" />
-          <span className="text-[10px] font-mono text-emerald-400 tracking-[0.3em] uppercase">{t.commandCenter.systemsOnline}</span>
+          <span className="text-sm font-mono text-emerald-400 tracking-[0.3em] uppercase">{t.commandCenter.systemsOnline}</span>
         </div>
-        <h1 className="text-4xl lg:text-6xl font-black italic tracking-tighter text-white uppercase leading-tight text-center">
+        <h1 className="text-4xl lg:text-7xl font-black italic tracking-tighter text-white uppercase leading-tight text-center">
           {t.commandCenter.title.split(' ')[0]} <span className="text-purple-500">{t.commandCenter.title.split(' ').slice(1).join(' ')}</span>
         </h1>
         
@@ -226,23 +226,23 @@ export default function CommandDashboard() {
         <div className="col-span-1 lg:col-span-4 flex flex-col gap-6">
           
           {/* Neural Health Overview */}
-          <div className="bg-slate-900/40 border border-white/5 rounded-[2rem] p-6 lg:p-8">
-            <div className="flex items-center justify-between mb-6">
+          <div className="bg-slate-900/40 border border-white/5 rounded-[2rem] p-6 lg:p-10">
+            <div className="flex items-center justify-between mb-8">
               <div>
-                <p className="text-[10px] font-mono text-purple-400 tracking-[0.3em] uppercase mb-1">{t.commandCenter.neuralSync}</p>
-                <h3 className="text-xl font-black italic text-white uppercase">{t.commandCenter.statusReport}</h3>
+                <p className="text-sm font-mono text-purple-400 tracking-[0.3em] uppercase mb-1">{t.commandCenter.neuralSync}</p>
+                <h3 className="text-2xl font-black italic text-white uppercase">{t.commandCenter.statusReport}</h3>
               </div>
               <div className="text-right">
-                <p className="text-3xl font-black text-purple-400">{overallProgress}%</p>
-                <p className="text-[10px] font-mono text-slate-500 uppercase">{t.commandCenter.overall}</p>
+                <p className="text-4xl font-black text-purple-400">{overallProgress}%</p>
+                <p className="text-sm font-mono text-slate-500 uppercase">{t.commandCenter.overall}</p>
               </div>
             </div>
             
             {/* Sector Progress Bars */}
-            <div className="space-y-5">
+            <div className="space-y-6">
               {sectors.map((sector, i) => (
                 <div key={sector.name} className="group">
-                  <div className="flex justify-between text-[10px] font-bold uppercase mb-2 tracking-widest">
+                  <div className="flex justify-between text-sm font-bold uppercase mb-2 tracking-widest">
                     <span className={sector.status === t.commandCenter.active ? 'text-white' : sector.status === t.commandCenter.inProgress ? 'text-slate-300' : 'text-slate-600'}>
                       {sector.name}
                     </span>
@@ -330,21 +330,21 @@ export default function CommandDashboard() {
             <div className="z-10">
               <div className="flex items-center gap-2 mb-2">
                 <span className="w-2 h-2 rounded-full bg-orange-500 animate-pulse" />
-                <p className="text-[10px] font-mono text-orange-400 tracking-[0.3em] uppercase">{t.commandCenter.priorityTask}</p>
+                <p className="text-xs font-mono text-orange-400 tracking-[0.3em] uppercase">{t.commandCenter.priorityTask}</p>
               </div>
-              <h4 className="text-xl lg:text-2xl font-black italic text-white uppercase leading-relaxed">{t.commandCenter.nextObjective}</h4>
-              <p className="text-sm font-mono text-slate-400 mt-1">{t.commandCenter.sectorBeta} Logic Nodes</p>
-              <div className="flex items-center gap-4 mt-3">
-                <span className="text-[10px] font-mono text-purple-400 uppercase">+200 XP</span>
-                <span className="text-[10px] font-mono text-slate-500 uppercase">{t.commandCenter.estTime} 15 min</span>
+              <h4 className="text-xl lg:text-3xl font-black italic text-white uppercase leading-relaxed">{t.commandCenter.nextObjective}</h4>
+              <p className="text-base font-mono text-slate-400 mt-1">{t.commandCenter.sectorBeta} Logic Nodes</p>
+              <div className="flex items-center gap-4 mt-4">
+                <span className="text-xs font-mono text-purple-400 uppercase tracking-widest">+200 XP</span>
+                <span className="text-xs font-mono text-slate-500 uppercase tracking-widest">{t.commandCenter.estTime} 15 min</span>
               </div>
             </div>
             
             <Link 
               href="/missions"
-              className="z-10 px-8 lg:px-12 py-4 bg-purple-600 rounded-2xl font-black text-white text-[10px] uppercase tracking-[0.25em] shadow-[0_0_25px_rgba(168,85,247,0.4)] hover:bg-purple-500 hover:scale-105 transition-all flex items-center gap-3 shrink-0"
+              className="z-10 px-8 lg:px-12 py-5 bg-purple-600 rounded-2xl font-black text-white text-sm uppercase tracking-[0.25em] shadow-[0_0_25px_rgba(168,85,247,0.4)] hover:bg-purple-500 hover:scale-105 transition-all flex items-center gap-3 shrink-0"
             >
-              {t.commandCenter.initialize} <ChevronRight size={14} />
+              {t.commandCenter.initialize} <ChevronRight size={16} />
             </Link>
           </motion.div>
         </div>

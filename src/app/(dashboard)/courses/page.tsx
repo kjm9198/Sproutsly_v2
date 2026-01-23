@@ -284,18 +284,18 @@ export default function CoursesPage() {
 
                   {/* Title & Description */}
                   <h2 className="text-3xl font-black text-white mb-3 tracking-tight">{activeCourse.name}</h2>
-                  <p className="text-slate-300 text-sm mb-6 line-clamp-2">{activeCourse.description}</p>
+                  <p className="text-slate-300 text-base mb-6 line-clamp-2">{activeCourse.description}</p>
 
                   {/* Stats */}
                   <div className="grid grid-cols-2 gap-4 mb-6">
                     <div className="bg-white/5 rounded-sm p-3 border border-white/10">
                       <Clock className="w-4 h-4 text-indigo-400 mb-1" />
-                      <p className="text-xs text-slate-400">Duration</p>
+                      <p className="text-sm text-slate-400">Duration</p>
                       <p className="text-white font-bold">{activeCourse.estimatedHours}h</p>
                     </div>
                     <div className="bg-white/5 rounded-sm p-3 border border-white/10">
                       <Target className="w-4 h-4 text-purple-400 mb-1" />
-                      <p className="text-xs text-slate-400">Lessons</p>
+                      <p className="text-sm text-slate-400">Lessons</p>
                       <p className="text-white font-bold">{activeCourse.totalLessons}</p>
                     </div>
                   </div>
@@ -303,7 +303,7 @@ export default function CoursesPage() {
                   {/* Progress Bar */}
                   {activeCourse.progress && (
                     <div className="mb-6">
-                      <div className="flex justify-between text-sm mb-2">
+                      <div className="flex justify-between text-base mb-2">
                         <span className="text-slate-400">Progress</span>
                         <span className="text-white font-bold">
                           {Math.round((activeCourse.progress.lessonsCompleted / activeCourse.totalLessons) * 100)}%
