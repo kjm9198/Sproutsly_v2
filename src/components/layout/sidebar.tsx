@@ -110,7 +110,7 @@ export default function Sidebar() {
         onMouseLeave={() => setIsHovered(false)}
         transition={{ type: "spring", stiffness: 300, damping: 30 }}
         className={`relative flex flex-col border border-white/5 shadow-2xl overflow-hidden shrink-0 h-full rounded-2xl transition-colors duration-500
-          ${isPinned ? "bg-slate-900/40 backdrop-blur-md" : "bg-slate-950/20 backdrop-blur-2xl"}`}
+          ${isPinned ? "bg-slate-900/40 backdrop-blur-md" : "bg-slate-950/80 backdrop-blur-md"}`}
       >
         {/* Brand & Pin Toggle */}
         <div className="flex items-center justify-between h-14 px-6 border-b border-white/5 shrink-0">
@@ -170,6 +170,9 @@ export default function Sidebar() {
                 )}
               </SidebarGroup>
             </div>
+
+            {/* SPACER TO PUSH BOTTOM CONTENT */}
+            <div className="flex-1" />
         </div>
 
         {/* Profile/Logout Section */}
@@ -252,18 +255,6 @@ export default function Sidebar() {
              </div>
         </div>
       </motion.aside>
-
-      {/* 3. Backdrop (Optional): Darkens screen slightly when sidebar is expanded but NOT pinned */}
-      <AnimatePresence>
-        {isVisible && !isPinned && (
-          <motion.div 
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/40 backdrop-blur-[2px] z-40 pointer-events-none"
-          />
-        )}
-      </AnimatePresence>
     </>
   );
 }
