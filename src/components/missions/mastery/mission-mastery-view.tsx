@@ -1,10 +1,27 @@
-import { useState, useRef, useEffect } from "react";
-import { motion, AnimatePresence, PanInfo } from "framer-motion";
+import React, { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { MissionIntel } from "@/data/friendly-missions";
 import { MISSION_REGISTRY, MissionLevel } from "@/lib/mission-registry";
 import { useI18n } from "@/providers/i18n-provider";
 import { useCurrentUser } from "@/hooks/use-current-user";
-import { ArrowLeft, BookOpen, CheckCircle2, ChevronRight, Code2, Puzzle, UserCircle, Scan, Fingerprint, AlertCircle, Save, LucideIcon, MoveRight, Brain, Sparkles, Loader2, RotateCcw } from "lucide-react";
+import { 
+  ArrowLeft,
+  BookOpen,
+  CheckCircle2, 
+  Code2, 
+  Puzzle, 
+  Fingerprint, 
+  LucideIcon, 
+  Loader2, 
+  RotateCcw, 
+  Terminal,
+  AlertTriangle,
+  Cpu,
+  ShieldAlert,
+  Brain,
+  MoveRight,
+  ChevronRight
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import confetti from 'canvas-confetti';
 
@@ -23,8 +40,6 @@ export function MissionMasteryView({ mission, onBack, onComplete }: MissionMaste
   const { t, locale } = useI18n();
   const { user } = useCurrentUser();
   const [stage, setStage] = useState<MasteryStage>("discovery");
-  const [isScanning, setIsScanning] = useState(false);
-  const [logicState, setLogicState] = useState<Record<string, any>>({});
   
   // Replay & Economy Logic
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -38,27 +53,21 @@ export function MissionMasteryView({ mission, onBack, onComplete }: MissionMaste
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
-        if (parsed.stage) setStage(parsed.stage);
-        if (parsed.logicState) setLogicState(parsed.logicState);
+        if (parsed.stage && parsed.stage !== stage) setStage(parsed.stage);
       } catch (e) {
         console.error("Failed to load mission progress", e);
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mission.id, progressKey]);
 
-  useEffect(() => {
-    localStorage.setItem(progressKey, JSON.stringify({ stage, logicState }));
-  }, [stage, logicState, mission.id, progressKey]);
-  
   // Resolve registry data
   const registryId = mission.registryId || mission.id;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const registryData = (MISSION_REGISTRY as any[]).find((m: any) => m.id === registryId) as MissionLevel;
   const mastery = registryData?.mastery;
 
-  const handleStageComplete = (currentStage: MasteryStage, data?: any) => {
-    if (data) setLogicState(prev => ({ ...prev, ...data }));
-    
+  const handleStageComplete = (currentStage: MasteryStage) => {
     // Immediate transition without scanner
     if (currentStage === "discovery") setStage("logic");
     if (currentStage === "logic") setStage("project");
@@ -82,7 +91,6 @@ export function MissionMasteryView({ mission, onBack, onComplete }: MissionMaste
     if (window.confirm(isReplay ? "Restart simulation?" : "Restart mission? Current progress will be reset.")) {
         localStorage.removeItem(progressKey);
         setStage("discovery");
-        setLogicState({});
     }
   };
 
@@ -112,7 +120,7 @@ export function MissionMasteryView({ mission, onBack, onComplete }: MissionMaste
                          <h2 className="text-2xl font-black text-white leading-tight uppercase tracking-tight">{registryData?.title[locale] || mission.id}</h2>
                          <div className="flex items-center gap-3 text-sm text-slate-400 font-mono mt-1">
                             <span className="uppercase tracking-widest text-indigo-400">{t.missions.tracks.python.title}</span>
-                            <span>//</span>
+                            <span>{"//"}</span>
                             <span>Level {mission.id.split('-')[2]}</span>
                             {isReplay && (
                                 <span className="ml-4 px-2 py-0.5 bg-yellow-500/10 border border-yellow-500/30 text-yellow-400 text-[10px] uppercase tracking-widest">
@@ -160,8 +168,8 @@ export function MissionMasteryView({ mission, onBack, onComplete }: MissionMaste
                     {stage === "logic" && (
                         <LogicLabStage 
                         key="logic" 
-                        content={mastery.quiz} 
-                        onNext={(data) => handleStageComplete("logic", data)} 
+                        content={registryData} 
+                        onNext={() => handleStageComplete("logic")} 
                         locale={locale} 
                         />
                     )}
@@ -169,9 +177,8 @@ export function MissionMasteryView({ mission, onBack, onComplete }: MissionMaste
                         <ProjectStage 
                         key="project" 
                         content={mastery.project} 
-                        data={logicState}
+                        locale={locale}
                         onFinish={() => handleStageComplete("project")} 
-                        locale={locale} 
                         />
                     )}
                     </AnimatePresence>
@@ -200,543 +207,404 @@ function StageTab({ active, completed, icon: Icon, label }: { active: boolean; c
 
 // --- STAGE COMPONENTS ---
 
-// Lesson Content Component (Briefing Refactor - SQUARE & ORGANIZED)
-function DiscoveryStage({ content, onNext, locale }: { content: any, onNext: () => void, locale: string }) {
-    const [activeSection, setActiveSection] = useState<'concept' | 'syntax' | 'errors'>('concept');
-    const [readSections, setReadSections] = useState<string[]>(['concept']);
+// DiscoveryStage Component - THE TACTICAL BRIEFING (DIGITAL LOCKER METAPHOR)
+function DiscoveryStage({ content, onNext, locale }: { content: NonNullable<MissionLevel['mastery']>['discovery']['lessonPlan'], onNext: () => void, locale: string }) {
+    const [step, setStep] = useState(0);
+    const steps = Object.keys(content || {});
+    const currentData = content?.[steps[step]];
 
-    if (!content) return null;
-
-    const handleSectionChange = (section: 'concept' | 'syntax' | 'errors') => {
-        setActiveSection(section);
-        if (!readSections.includes(section)) {
-            setReadSections(prev => [...prev, section]);
-        }
-    };
-
-    const canComplete = readSections.length >= 3;
-
-    // Mapping content to sections
-    const conceptData = content.concept;
-    // content.anatomy + content.rules -> Syntax
-    const syntaxData = content.anatomy || content.rules; 
-    // content.trap -> Common Errors
-    const errorsData = content.trap;
+    if (!currentData) return null;
 
     return (
-        <div className="h-full bg-slate-950 flex flex-col items-center justify-center p-6 md:p-12 relative overflow-hidden">
-             
-             <motion.div 
-                initial={{ opacity: 0, scale: 0.98 }}
-                animate={{ opacity: 1, scale: 1 }}
-                className="w-full max-w-6xl bg-slate-900 border border-white/10 shadow-[0_0_50px_rgba(0,0,0,0.5)] relative z-10 flex flex-col md:flex-row h-175"
-             >
-                {/* Sidebar Navigation - HARD EDGE */}
-                <div className="w-full md:w-64 bg-black/40 border-b md:border-b-0 md:border-r border-white/5 p-0 flex flex-col">
-                    <div className="p-6 border-b border-white/5">
-                        <div className="text-xs uppercase tracking-[0.2em] text-slate-500 font-bold mb-1">Briefing</div>
-                        <div className="text-xl font-bold text-white">Manual</div>
-                    </div>
-
-                    <div className="flex flex-col">
-                        <SectionButton 
-                            label="Concept" 
-                            active={activeSection === 'concept'} 
-                            completed={readSections.includes('concept')}
-                            onClick={() => handleSectionChange('concept')} 
-                            icon={Brain}
-                        />
-                        <SectionButton 
-                            label="Syntax" 
-                            active={activeSection === 'syntax'} 
-                            completed={readSections.includes('syntax')}
-                            onClick={() => handleSectionChange('syntax')} 
-                            icon={Code2}
-                        />
-                        <SectionButton 
-                            label="Common Errors" 
-                            active={activeSection === 'errors'} 
-                            completed={readSections.includes('errors')}
-                            onClick={() => handleSectionChange('errors')} 
-                            icon={AlertCircle}
-                        />
-                    </div>
-                    
-                    <div className="mt-auto p-6 border-t border-white/10">
-                         <button 
-                            onClick={onNext}
-                            disabled={!canComplete}
-                            className={cn(
-                                "w-full py-4 text-sm uppercase tracking-widest font-bold transition-all flex items-center justify-center gap-2 rounded-sm border",
-                                canComplete 
-                                    ? "bg-indigo-600 text-white border-indigo-500 hover:bg-indigo-500" 
-                                    : "bg-slate-800 text-slate-500 border-white/5 cursor-not-allowed"
-                            )}
-                        >
-                            {canComplete ? "Proceed" : "Read All"}
-                            {canComplete && <ChevronRight className="w-4 h-4" />}
-                        </button>
-                    </div>
+        <div className="h-full flex flex-col bg-[#020617] relative overflow-hidden">
+            {/* Top Navigation HUD */}
+            <div className="flex w-full px-12 py-6 border-b border-white/5 bg-slate-900/20 backdrop-blur-md justify-between items-center relative z-20">
+                <div className="flex gap-3">
+                    {steps.map((_, i) => (
+                        <div key={i} className={cn(
+                            "w-8 h-1 rounded-full transition-all duration-500",
+                            i <= step ? "bg-indigo-500 shadow-[0_0_10px_#6366f1]" : "bg-white/10"
+                        )} />
+                    ))}
                 </div>
-
-                {/* Main Content Area */}
-                <div className="flex-1 p-8 md:p-12 overflow-y-auto relative custom-scrollbar bg-slate-950/30">
-                     <AnimatePresence mode="wait">
-                        <motion.div
-                            key={activeSection}
-                            initial={{ opacity: 0, x: 10 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            exit={{ opacity: 0, x: -10 }}
-                            transition={{ duration: 0.2 }}
-                            className="space-y-8 max-w-3xl"
-                        >
-                            {activeSection === 'concept' && conceptData && (
-                                <>
-                                    <h2 className="text-3xl font-black text-white uppercase tracking-tight">
-                                        {conceptData.title[locale] || "Core Concept"}
-                                    </h2>
-                                    <div className="prose prose-invert prose-lg text-slate-300 font-light leading-relaxed">
-                                        {conceptData.text[locale]}
-                                    </div>
-                                    <div className="p-8 bg-slate-900 border border-white/5 mt-8">
-                                        <div className="text-xs uppercase tracking-widest text-indigo-400 mb-4">Visualization</div>
-                                        {/* Simple visualization placeholder or re-use existing logic */}
-                                        <div className="flex items-center justify-center gap-8 opacity-80">
-                                            <div className="w-20 h-20 border border-slate-700 flex items-center justify-center bg-black">
-                                                <span className="font-mono text-2xl text-slate-500">?</span>
-                                            </div>
-                                            <MoveRight className="w-8 h-8 text-slate-600" />
-                                            <div className="w-24 h-24 border-2 border-indigo-500 flex flex-col items-center justify-center bg-indigo-900/10 relative">
-                                                <div className="absolute -top-3 bg-indigo-500 text-white text-[10px] px-2 py-0.5 font-bold uppercase">Variable</div>
-                                                <span className="font-mono text-3xl text-indigo-400">5</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </>
-                            )}
-
-                            {activeSection === 'syntax' && syntaxData && (
-                                <>
-                                    <h2 className="text-3xl font-black text-white uppercase tracking-tight">
-                                        Syntax & Structure
-                                    </h2>
-                                    <div className="grid gap-6">
-                                        <div className="bg-black/50 border-l-4 border-emerald-500 p-6 font-mono text-sm leading-8 text-emerald-300">
-                                            <span className="text-slate-500"># Correct Assignment</span><br/>
-                                            <span className="text-purple-400">player_score</span> <span className="text-white">=</span> <span className="text-orange-400">0</span>
-                                        </div>
-                                        
-                                        <div className="bg-slate-900 p-6 border border-white/10">
-                                            <h4 className="text-white font-bold mb-4 uppercase text-sm tracking-widest">Key Anatomy</h4>
-                                            <div className="space-y-4">
-                                                <div className="flex items-center gap-4">
-                                                    <div className="font-mono text-purple-400 bg-purple-900/20 px-2 py-1">variable_name</div>
-                                                    <div className="text-sm text-slate-400">The label for the box</div>
-                                                </div>
-                                                <div className="flex items-center gap-4">
-                                                    <div className="font-mono text-white">=</div>
-                                                    <div className="text-sm text-slate-400">The assignment operator</div>
-                                                </div>
-                                                 <div className="flex items-center gap-4">
-                                                    <div className="font-mono text-orange-400 bg-orange-900/20 px-2 py-1">value</div>
-                                                    <div className="text-sm text-slate-400">The data being stored</div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </>
-                            )}
-
-                            {activeSection === 'errors' && errorsData && (
-                                <>
-                                    <h2 className="text-3xl font-black text-white uppercase tracking-tight">
-                                        Common Pitfalls
-                                    </h2>
-                                    <div className="bg-red-950/20 border border-red-500/20 p-8">
-                                        <div className="flex items-start gap-4 mb-6">
-                                            <AlertCircle className="w-6 h-6 text-red-500 shrink-0 mt-1" />
-                                            <div>
-                                                <h3 className="text-xl font-bold text-red-400 mb-2">
-                                                    {errorsData.title[locale] || "Type Mismatch"}
-                                                </h3>
-                                                <p className="text-red-200/80 leading-relaxed">
-                                                    {errorsData.text?.[locale] || "Be careful when mixing data types. Python is strict about adding numbers to text."}
-                                                </p>
-                                            </div>
-                                        </div>
-                                        
-                                        <div className="bg-black p-4 font-mono text-sm border border-red-900/30">
-                                            <div className="flex justify-between text-xs uppercase text-slate-600 mb-2 border-b border-white/5 pb-2">
-                                                <span>Console Output</span>
-                                                <span className="text-red-500">ERROR</span>
-                                            </div>
-                                            <span className="text-red-400">TypeError: can only concatenate str (not &quot;int&quot;) to str</span>
-                                        </div>
-                                    </div>
-                                </>
-                            )}
-
-                            {!activeSection && <div className="text-slate-500">Select a section from the manual.</div>}
-                        </motion.div>
-                     </AnimatePresence>
+                <div className="text-[10px] font-mono text-slate-500 uppercase tracking-[0.3em]">
+                    Subject: Variable_Logic_v1.0
                 </div>
-             </motion.div>
+            </div>
+
+            <div className="flex-1 flex items-center justify-center p-12 lg:p-24 relative overflow-hidden">
+                {/* Background Decoration */}
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-indigo-500/5 rounded-full blur-[120px] pointer-events-none" />
+                
+                <AnimatePresence mode="wait">
+                    <motion.div 
+                        key={step}
+                        initial={{ opacity: 0, x: 40, filter: "blur(10px)" }}
+                        animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
+                        exit={{ opacity: 0, x: -40, filter: "blur(10px)" }}
+                        className="max-w-5xl w-full grid grid-cols-1 lg:grid-cols-2 gap-20 items-center z-10"
+                    >
+                        <div className="space-y-8">
+                            <motion.div 
+                                initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+                                className="inline-block px-3 py-1 bg-indigo-500/10 border border-indigo-500/20 rounded-full text-indigo-400 font-mono text-[10px] uppercase tracking-widest"
+                            >
+                                Technical Briefing 0{step + 1}
+                            </motion.div>
+                            <h1 className="text-6xl lg:text-8xl font-black text-white tracking-tighter leading-[0.9] italic uppercase">
+                                {currentData.title[locale as keyof typeof currentData.title] || currentData.title["en"]}
+                            </h1>
+                            <p className="text-xl text-slate-400 leading-relaxed font-light max-w-lg">
+                                {currentData.text[locale as keyof typeof currentData.text] || currentData.text["en"]}
+                            </p>
+                        </div>
+
+                        <div className="relative group">
+                            {currentData.codeSnippet ? (
+                                <motion.div 
+                                    initial={{ scale: 0.95 }} animate={{ scale: 1 }}
+                                    className="bg-black/80 border border-white/10 p-10 rounded-2xl font-mono text-indigo-300 shadow-2xl relative group overflow-hidden"
+                                >
+                                    <div className="absolute top-0 right-0 p-3 text-[8px] text-white/20 uppercase tracking-[0.4em] font-bold">Live_Syntax_Monitor</div>
+                                    <pre className="text-lg leading-loose">
+                                        {currentData.codeSnippet.split('\n').map((line: string, i: number) => (
+                                            <div key={i} className="flex gap-6">
+                                                <span className="text-white/10 w-4">{i+1}</span>
+                                                <span className={cn(line.includes('Error') ? "text-red-400" : "text-indigo-300")}>{line}</span>
+                                            </div>
+                                        ))}
+                                    </pre>
+                                    <div className="mt-6 pt-6 border-t border-white/5 flex items-center gap-3 text-emerald-500/60 text-[10px] uppercase tracking-widest font-bold">
+                                        <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                                        System Ready for Injection
+                                    </div>
+                                </motion.div>
+                            ) : (
+                                <div className="aspect-square bg-slate-900/50 border border-white/5 rounded-full flex items-center justify-center relative">
+                                    <motion.div 
+                                        animate={{ rotate: 360 }}
+                                        transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
+                                        className="absolute inset-0 border-2 border-dashed border-indigo-500/10 rounded-full scale-110"
+                                    />
+                                    <Brain className="w-32 h-32 text-indigo-500/20" />
+                                </div>
+                            )}
+                        </div>
+                    </motion.div>
+                </AnimatePresence>
+            </div>
+
+            {/* Bottom Controls */}
+            <div className="p-12 border-t border-white/5 flex justify-between items-center bg-black/40 backdrop-blur-2xl relative z-20">
+                <button 
+                    onClick={() => setStep(s => Math.max(0, s - 1))}
+                    disabled={step === 0}
+                    className="flex items-center gap-2 text-slate-500 hover:text-white transition-all uppercase tracking-[0.3em] text-[10px] font-black disabled:opacity-0"
+                >
+                    <ArrowLeft className="w-4 h-4" /> Back
+                </button>
+                
+                <button 
+                    onClick={() => {
+                        if (step < steps.length - 1) {
+                            setStep(s => s + 1);
+                        } else {
+                            confetti({ 
+                                particleCount: 200, 
+                                spread: 90, 
+                                origin: { y: 0.8 },
+                                colors: ['#6366f1', '#10b881', '#ffffff'] 
+                            });
+                            onNext();
+                        }
+                    }}
+                    className="group flex items-center gap-6 px-12 py-5 bg-white text-black font-black uppercase tracking-[0.2em] text-xs hover:bg-indigo-400 transition-all active:scale-95 shadow-[0_0_40px_rgba(255,255,255,0.1)]"
+                >
+                    {step === steps.length - 1 ? "Start Logic Lab" : "Continue Protocol"}
+                    <MoveRight className="w-4 h-4 group-hover:translate-x-2 transition-transform" />
+                </button>
+            </div>
         </div>
     );
 }
 
-function SectionButton({ label, active, completed, onClick, icon: Icon }: { label: string, active: boolean, completed: boolean, onClick: () => void, icon: any }) {
-    return (
-        <button
-            onClick={onClick}
-            className={cn(
-                "w-full text-left px-6 py-4 text-sm font-bold uppercase tracking-wider transition-all flex items-center justify-between border-l-2",
-                active 
-                    ? "bg-indigo-600/10 border-indigo-500 text-white" 
-                    : "border-transparent text-slate-500 hover:text-slate-300 hover:bg-white/5"
-            )}
-        >
-            <div className="flex items-center gap-3">
-                <Icon className={cn("w-4 h-4", active ? "text-indigo-400" : "text-slate-600")} />
-                <span>{label}</span>
-            </div>
-            {completed && !active && <CheckCircle2 className="w-4 h-4 text-emerald-500/50" />}
-        </button>
-    );
-}
-
-// LogicLabStage Component - HARD EDGE & SECURITY HARDENED
-
-interface LogicItem {
-    id: string;
-    type: string;
-    value: string | number | boolean;
-}
-
-interface LogicLabel {
-    id: string;
-    name: string;
-    acceptedType: string;
-}
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function LogicLabStage({ content, onNext, locale }: { content: any, onNext: (data: any) => void, locale: string }) {
-  const tChallenge = content.challenge[locale] || content.challenge['en'];
-  const [items, setItems] = useState<LogicItem[]>(content.items || []);
-  const [filledSlots, setFilledSlots] = useState<Record<string, LogicItem>>({});
+// LogicLabStage Component - MULTI-STEP CALIBRATION HUD
+function LogicLabStage({ content, onNext, locale }: { content: MissionLevel; onNext: (data: Record<string, unknown>) => void; locale: string }) {
+  const [activeStep, setActiveStep] = useState(0);
+  const [selectedOption, setSelectedOption] = useState<string | null>(null);
+  const [assemblySlots, setAssemblySlots] = useState<string[]>([]);
+  const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  // Refs for checking drop targets
-  const slotRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  // CRITICAL GUARD - Support both multi-step and legacy single-question formats
+  if (!content || !content.mastery?.quiz) {
+    return (
+      <div className="h-full flex flex-col items-center justify-center bg-slate-950 text-slate-500 font-mono text-center p-8">
+        <Loader2 className="w-8 h-8 animate-spin mb-4 text-indigo-500 mx-auto" />
+        <p className="text-xs uppercase tracking-[0.3em]">Initializing Neural Link...</p>
+      </div>
+    );
+  }
 
-  const handleDragEnd = (event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo, item: LogicItem) => {
-    // Simple collision detection
-    const dropPoint = { x: info.point.x, y: info.point.y };
-    let droppedInSlotId: string | null = null;
+  const quiz = content.mastery.quiz;
+  const steps = quiz.steps || [];
 
-    Object.entries(slotRefs.current).forEach(([slotId, element]) => {
-        if (!element) return;
-        const rect = element.getBoundingClientRect();
-        if (dropPoint.x >= rect.left && dropPoint.x <= rect.right && dropPoint.y >= rect.top && dropPoint.y <= rect.bottom) {
-            droppedInSlotId = slotId;
-        }
-    });
+  if (steps.length === 0) {
+    return (
+      <div className="h-full flex flex-col items-center justify-center bg-slate-950 text-slate-400 font-mono">
+        <ShieldAlert className="w-8 h-8 mb-4 text-red-500" />
+        <p className="text-xs uppercase tracking-widest">Logic Manifest Corrupted</p>
+      </div>
+    );
+  }
 
-    if (droppedInSlotId) {
-        // High-Fidelity Validation
-        // Check if types match
-        const slot = content.labels?.find((l: LogicLabel) => l.id === droppedInSlotId);
-        if (slot) {
-             // SECURITY: Strict Type Checking
-            if (slot.acceptedType !== item.type) {
-                setError(`Security Alert: Expected ${slot.acceptedType.toUpperCase()} but got ${item.type.toUpperCase()}`);
-                // Auto-clear error after 3 seconds
-                setTimeout(() => setError(null), 3000);
-                return;
-            }
-            
-            // SECURITY: Deep Value Warning (Anti-Injection)
-            const actualType = typeof item.value;
-            const expectedActualType = slot.acceptedType === 'integer' ? 'number' : slot.acceptedType;
-            if (slot.acceptedType !== 'string' && actualType !== expectedActualType) { // Strings can be anything technically but logic types must match
-                 setError(`CRITICAL: Data corruption detected. Value type mismatch.`);
-                 setTimeout(() => setError(null), 3000);
-                 return;
-            }
-        }
+  const currentStepData = steps[activeStep];
+  const tQuestion = currentStepData.question?.[locale as keyof typeof currentStepData.question] || currentStepData.question?.["en"] || "No question available.";
 
-        setFilledSlots(prev => ({ ...prev, [droppedInSlotId as string]: item }));
-        setItems(prev => prev.filter(i => i.id !== item.id));
-        setError(null);
-    }
-  };
+  const handleVerify = () => {
+    if (!selectedOption || isCorrect) return;
 
-  const handleExecute = () => {
-    // Compiler Validation Logic!
-    const slots = content.labels as LogicLabel[];
-    let validationError = null;
+    if (selectedOption === currentStepData.correctAnswer) {
+      setIsCorrect(true);
+      setError(null);
 
-    for (const slot of slots) {
-      const item = filledSlots[slot.id];
-      if (!item) {
-        validationError = `Missing data for ${slot.name}!`;
-        break;
+      if (activeStep < steps.length - 1) {
+        setTimeout(() => {
+          setIsCorrect(null);
+          setSelectedOption(null);
+          setAssemblySlots([]); // Reset for next step
+          setActiveStep(prev => prev + 1);
+        }, 800);
+      } else {
+        confetti({
+          particleCount: 150,
+          spread: 70,
+          origin: { y: 0.6 },
+          colors: ['#6366f1', '#10b881', '#ffffff']
+        });
+        setTimeout(() => {
+          onNext({ verified: true });
+        }, 1500);
       }
-      if (item.type !== slot.acceptedType) {
-        validationError = `Type Error: '${slot.name}' expects ${slot.acceptedType}, but got ${item.type} (${item.value}).`;
-        break;
-      }
-    }
-
-    if (validationError) {
-      setError(validationError);
     } else {
-      // SUCCESS
-      onNext(filledSlots);
+      setIsCorrect(false);
+      setError(currentStepData.explanation?.[locale as keyof typeof currentStepData.explanation] || currentStepData.explanation?.["en"] || "Logical inconsistency detected. Syntax analysis failed.");
+      setTimeout(() => {
+        setIsCorrect(null);
+        setSelectedOption(null);
+      }, 2500);
     }
   };
 
-  const allFilled = content.labels.length === Object.keys(filledSlots).length;
-
-  // Derive preview data from slots (specific to Identity mission for now, but generic enough)
-  const pilotName = filledSlots['l1']?.value || "Unknown";
-  const powerLevel = filledSlots['l2']?.value || 0;
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const sysStatus = filledSlots['l3']?.value;
+  const handleAssemblyClick = (part: string) => {
+    if (isCorrect) return;
+    
+    if (assemblySlots.includes(part)) {
+      setAssemblySlots(prev => prev.filter(p => p !== part));
+    } else if (assemblySlots.length < (currentStepData.parts?.length || 0)) {
+      const newSlots = [...assemblySlots, part];
+      setAssemblySlots(newSlots);
+      
+      if (newSlots.length === (currentStepData.parts?.length || 0)) {
+        if (newSlots.every((val, index) => val === currentStepData.parts?.[index])) {
+          setIsCorrect(true);
+          setError(null);
+          confetti({ 
+            particleCount: 80, 
+            spread: 60,
+            origin: { y: 0.6 }
+          });
+          
+          if (activeStep < steps.length - 1) {
+            setTimeout(() => {
+              setIsCorrect(null);
+              setAssemblySlots([]);
+              setSelectedOption(null);
+              setActiveStep(prev => prev + 1);
+            }, 1200);
+          } else {
+            setTimeout(() => {
+              onNext({ verified: true });
+            }, 2000);
+          }
+        } else {
+          setIsCorrect(false);
+          setError("Sequence integrity failed. Recalibrating...");
+          setTimeout(() => {
+            setAssemblySlots([]);
+            setIsCorrect(null);
+            setError(null);
+          }, 1500);
+        }
+      }
+    }
+  };
 
   return (
-    <motion.div 
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0, scale: 0.95 }}
-        className="h-full flex flex-col md:flex-row bg-slate-950 relative overflow-hidden"
-    >
-        {/* Background Grid */}
-        <div className="absolute inset-0 bg-[linear-gradient(rgba(16,185,129,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(16,185,129,0.03)_1px,transparent_1px)] bg-size-[40px_40px]" />
-
-        {/* Left Panel: Logic Workspace */}
-        <div className="flex-1 flex flex-col p-10 relative z-10 border-r border-white/5">
-            <div className="mb-8">
-                <span className="text-cyan-400 font-mono text-xs uppercase tracking-widest mb-2 block">Phase 2: Logic Link</span>
-                <h2 className="text-3xl font-bold text-white max-w-xl">{tChallenge}</h2>
-                <div className="h-1 w-20 bg-cyan-500 mt-4" />
-            </div>
-            
-            <div className="flex-1 flex flex-col gap-8">
-                {/* Data Pool Area - SQUARED */}
-                <div className="bg-slate-900/50 border border-white/5 p-8 min-h-48 relative z-30 pointer-events-auto">
-                    <div className="text-xs uppercase text-slate-500 tracking-widest mb-4 flex justify-between">
-                        <span>Data Pool</span>
-                        <span className="text-slate-600">Drag to Assign</span>
+    <div className="h-full bg-slate-950 flex flex-col items-center justify-center p-12 relative overflow-hidden">
+        <div className="absolute inset-0 bg-[linear-gradient(rgba(99,102,241,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(99,102,241,0.03)_1px,transparent_1px)] bg-size-[40px_40px]" />
+        
+        <div className="w-full max-w-2xl relative z-10">
+            {/* Step Indicators - CYBER-HUD STYLE */}
+            <div className="flex justify-between mb-16 gap-3">
+                {steps.map((_, i) => (
+                    <div key={i} className="flex-1">
+                        <motion.div 
+                            className={cn(
+                                "h-1 rounded-full transition-all duration-700",
+                                i <= activeStep ? "bg-indigo-500 shadow-[0_0_15px_#6366f1]" : "bg-white/10"
+                            )}
+                            animate={{ scaleX: i === activeStep ? [1, 1.05, 1] : 1 }}
+                            transition={{ repeat: i === activeStep ? Infinity : 0, duration: 2 }}
+                        />
+                        <div className={cn(
+                            "text-[9px] font-mono mt-2 tracking-widest uppercase font-bold",
+                            i <= activeStep ? "text-indigo-400" : "text-slate-600"
+                        )}>GATE_0{i + 1}</div>
                     </div>
-                    <div className="flex flex-wrap gap-4 relative z-30">
+                ))}
+            </div>
+
+            <AnimatePresence mode="wait">
+                <motion.div
+                    key={activeStep}
+                    initial={{ opacity: 0, x: 20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -20 }}
+                    className="space-y-10"
+                >
+                    <div className="space-y-4">
+                        <div className="flex items-center gap-3">
+                            <span className="text-indigo-500 font-mono text-[10px] tracking-[0.3em] uppercase bg-indigo-500/10 px-3 py-1 border border-indigo-500/20">
+                                Neural Link Calibration
+                            </span>
+                            {currentStepData.type === "assembly" && (
+                                <span className="text-emerald-500 font-mono text-[10px] tracking-[0.3em] uppercase bg-emerald-500/10 px-3 py-1 border border-emerald-500/20">
+                                    Assembly Mode
+                                </span>
+                            )}
+                        </div>
+                        <h2 className="text-4xl font-bold text-white tracking-tight leading-tight">
+                            {tQuestion}
+                        </h2>
+                    </div>
+
+                    {currentStepData.type === "assembly" ? (
+                        <div className="space-y-12">
+                            {/* The Digital Slots */}
+                            <div className="flex gap-4 justify-center">
+                                {(currentStepData.parts || []).map((_: string, i: number) => (
+                                    <motion.div 
+                                        key={i} 
+                                        animate={assemblySlots[i] ? { scale: [1, 1.05, 1], borderColor: ["#1e293b", "#6366f1", "#1e293b"] } : {}}
+                                        className={cn(
+                                            "w-40 h-24 border-2 border-dashed rounded-2xl flex items-center justify-center bg-slate-900/50 font-mono text-xl transition-all duration-500",
+                                            assemblySlots[i] ? "border-indigo-500 text-indigo-400 shadow-[0_0_20px_rgba(99,102,241,0.2)]" : "border-white/10 text-slate-700"
+                                        )}
+                                    >
+                                        {assemblySlots[i] || "---"}
+                                    </motion.div>
+                                ))}
+                            </div>
+
+                            {/* The Component Pool */}
+                            <div className="flex flex-wrap gap-4 justify-center">
+                                {(currentStepData.pool || []).map((part: string) => (
+                                    <motion.button
+                                        whileHover={{ scale: 1.05 }}
+                                        whileTap={{ scale: 0.95 }}
+                                        key={part}
+                                        onClick={() => handleAssemblyClick(part)}
+                                        className={cn(
+                                            "px-8 py-5 rounded-xl font-mono text-lg transition-all border-2",
+                                            assemblySlots.includes(part)
+                                                ? "bg-indigo-600 border-indigo-400 text-white shadow-[0_0_25px_rgba(99,102,241,0.4)]"
+                                                : "bg-slate-900/40 border-white/10 text-slate-400 hover:border-indigo-500 hover:text-white"
+                                        )}
+                                    >
+                                        {part}
+                                    </motion.button>
+                                ))}
+                            </div>
+                        </div>
+                    ) : (
+                        <div className="grid grid-cols-1 gap-4">
+                            {(currentStepData.options || []).map((option: string) => (
+                                <button
+                                    key={option}
+                                    onClick={() => setSelectedOption(option)}
+                                    className={cn(
+                                        "group p-6 border-2 transition-all duration-300 relative overflow-hidden text-left",
+                                        selectedOption === option 
+                                            ? "bg-indigo-500 border-indigo-400 text-white shadow-[0_0_20px_rgba(99,102,241,0.3)]" 
+                                            : "bg-white/5 border-white/5 text-slate-400 hover:border-indigo-500/30 hover:bg-indigo-500/5 hover:text-white"
+                                    )}
+                                >
+                                    <div className="flex items-center justify-between relative z-10 font-mono text-xl">
+                                        <span>{option}</span>
+                                        <ChevronRight className={cn(
+                                            "w-5 h-5 transition-all",
+                                            selectedOption === option ? "translate-x-0 opacity-100" : "translate-x-[-10px] opacity-0 group-hover:translate-x-0 group-hover:opacity-100"
+                                        )} />
+                                    </div>
+                                </button>
+                            ))}
+                        </div>
+                    )}
+
+                    <div className="pt-8 space-y-4">
                         <AnimatePresence>
-                        {items.map((item) => (
-                            <motion.div 
-                                key={item.id}
-                                layoutId={item.id}
-                                drag
-                                dragSnapToOrigin
-                                onDragStart={() => setError(null)}
-                                onDragEnd={(e, info) => handleDragEnd(e, info, item)}
-                                whileDrag={{ scale: 1.15, zIndex: 200, cursor: "grabbing", rotate: 3 }}
-                                whileHover={{ scale: 1.08, cursor: "grab" }}
+                            {(error || (currentStepData.type === "assembly" && isCorrect)) && (
+                                <motion.div 
+                                    initial={{ opacity: 0, y: 10 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    exit={{ opacity: 0 }}
+                                    className={cn(
+                                        "p-4 border text-[10px] uppercase font-bold tracking-widest flex items-center gap-3",
+                                        isCorrect ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-500" : "bg-red-500/10 border-red-500/30 text-red-500"
+                                    )}
+                                >
+                                    {isCorrect ? <CheckCircle2 className="w-4 h-4" /> : <AlertTriangle className="w-4 h-4" />}
+                                    {isCorrect ? "Sequence Verified. Synchronizing..." : error}
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
+
+                        {currentStepData.type !== "assembly" && (
+                            <button 
+                                onClick={handleVerify}
+                                disabled={!selectedOption || isCorrect === true}
                                 className={cn(
-                                    "px-8 py-4 border-2 font-mono font-bold text-lg shadow-lg relative z-30 cursor-grab rounded-sm pointer-events-auto touch-none",
-                                    item.type === 'string' ? "bg-purple-900/20 border-purple-500/30 text-purple-300" : 
-                                    item.type === 'integer' ? "bg-green-900/20 border-green-500/30 text-green-300" :
-                                    "bg-cyan-900/20 border-cyan-500/30 text-cyan-300"
+                                    "w-full py-6 font-black uppercase tracking-widest text-sm transition-all border-2 rounded-sm flex items-center justify-center gap-3",
+                                    selectedOption && isCorrect === null
+                                        ? "bg-indigo-600 text-white border-indigo-400 shadow-[0_0_30px_rgba(99,102,241,0.4)] hover:scale-[1.02]" 
+                                        : isCorrect 
+                                            ? "bg-emerald-600 border-emerald-400 text-white shadow-[0_0_30px_rgba(16,185,129,0.3)]"
+                                            : "bg-slate-900 text-slate-500 border-white/5 opacity-50 cursor-not-allowed"
                                 )}
                             >
-                                {typeof item.value === 'string' ? `"${item.value}"` : item.value.toString()}
-                            </motion.div>
-                        ))}
-                        </AnimatePresence>
-                        {items.length === 0 && (
-                            <div className="w-full h-full flex items-center justify-center italic text-slate-600 font-mono text-sm">
-                                All variables assigned
+                                {isCorrect ? (
+                                    <><CheckCircle2 className="w-5 h-5" /> Calibration Verified</>
+                                ) : (
+                                    <><Code2 className="w-5 h-5" /> {selectedOption ? "Verify Calibration" : "Select Sequence"}</>
+                                )}
+                            </button>
+                        )}
+
+                        {/* AI Helper - Calibration Assistance */}
+                        {!isCorrect && (
+                            <div className="flex justify-center pt-2">
+                                <AIHelperButton 
+                                    missionUrl={content.id} 
+                                    onHintReceived={(hint) => console.log("Calibration Aid:", hint)} 
+                                />
                             </div>
                         )}
                     </div>
-                </div>
-
-                {/* Variable Slots Area */}
-                <div className="space-y-4 relative z-20">
-                    <div className="text-xs uppercase text-slate-500 tracking-widest pl-2">System Variables</div>
-                    <div className="grid gap-4">
-                    {content.labels?.map((label: LogicLabel) => {
-                        const filledItem = filledSlots[label.id];
-                        return (
-                            <motion.div 
-                                key={label.id} 
-                                ref={(el) => { slotRefs.current[label.id] = el; }}
-                                animate={filledItem ? {
-                                  borderColor: [
-                                    "rgba(6, 182, 212, 0.5)",
-                                    "rgba(6, 182, 212, 0.9)",
-                                    "rgba(6, 182, 212, 0.5)"
-                                  ]
-                                } : {}}
-                                transition={{ duration: 0.6, ease: "easeInOut" }}
-                                className={cn(
-                                    "relative h-24 border-2 transition-all flex items-center px-6 overflow-hidden rounded-sm",
-                                    filledItem ? "bg-slate-900/80 border-cyan-500/50 shadow-[0_0_30px_rgba(6,182,212,0.1)]" : "bg-slate-900/30 border-white/5 border-dashed"
-                                )}
-                                onClick={() => {
-                                    if (filledItem) {
-                                        setFilledSlots(prev => {
-                                            const next = { ...prev };
-                                            delete next[label.id];
-                                            return next;
-                                        });
-                                        setItems(prev => [...prev, filledItem]);
-                                        setError(null);
-                                    }
-                                }}
-                            >
-                                <div className="flex-1">
-                                     <span className="font-mono text-xs uppercase text-cyan-500 block mb-1">{label.name}</span>
-                                     {/* Placeholder line if empty */}
-                                     {!filledItem && <div className="h-1 w-full max-w-50 bg-slate-800" />}
-                                     
-                                     {filledItem && (
-                                         <motion.div 
-                                            layoutId={filledItem.id}
-                                            initial={{ scale: 0.8, opacity: 0, x: -20 }}
-                                            animate={{ 
-                                              scale: 1.05, 
-                                              opacity: 1, 
-                                              x: 0
-                                            }}
-                                            transition={{ 
-                                              type: "spring", 
-                                              stiffness: 300, 
-                                              damping: 25,
-                                              delay: 0.05
-                                            }}
-                                            className={cn(
-                                                "font-bold font-mono text-xl drop-shadow-[0_0_12px_currentColor]",
-                                                filledItem.type === 'string' ? "text-purple-300" :
-                                                filledItem.type === 'integer' ? "text-green-300" : "text-cyan-300"
-                                            )}
-                                        >
-                                            {typeof filledItem.value === 'string' ? `"${filledItem.value}"` : filledItem.value.toString()}
-                                        </motion.div>
-                                     )}
-                                </div>
-
-                                {/* Status Indicator */}
-                                <div className={cn(
-                                    "w-3 h-3 rounded-none border shadow-[0_0_10px_currentColor]",
-                                    filledItem ? "bg-emerald-500 border-emerald-400 text-emerald-500" : "bg-slate-800 border-slate-600 text-slate-800"
-                                )} />
-                            </motion.div>
-                        );
-                    })}
-                    </div>
-                </div>
-            </div>
-
-            {/* AI Helper - Left Panel */}
-            <AIHelperButton 
-              missionUrl={typeof window !== 'undefined' ? window.location.href : ''}
-              onHintReceived={(hint) => console.log('AI Hint:', hint)}
-            />
-
-            {/* Error Display Only */}
-            <div className="mt-8">
-                <AnimatePresence>
-                    {error && (
-                        <motion.div 
-                            initial={{ opacity: 0, x: -20 }}
-                            animate={{ 
-                                opacity: 1, 
-                                x: 0,
-                                rotate: [0, -2, 2, -2, 2, 0]
-                            }}
-                            exit={{ opacity: 0, x: -10 }}
-                            transition={{ 
-                                rotate: { duration: 0.5, times: [0, 0.2, 0.4, 0.6, 0.8, 1] }
-                            }}
-                            className="bg-red-500/10 border border-red-500/50 text-red-400 px-4 py-3 text-sm flex items-center gap-2 rounded-sm"
-                        >
-                            <AlertCircle className="w-4 h-4" /> {error}
-                        </motion.div>
-                    )}
-                </AnimatePresence>
-            </div>
+                </motion.div>
+            </AnimatePresence>
         </div>
-
-        {/* Right Panel: Live Preview - SQUARED */}
-        <div className="w-87.5 bg-slate-900 border-l border-white/5 relative flex flex-col items-center justify-center p-8">
-             <div className="absolute top-6 right-6 flex items-center gap-2">
-                 <div className="w-2 h-2 rounded-sm bg-emerald-500 animate-pulse" />
-                 <span className="text-[10px] font-mono text-emerald-500 uppercase tracking-widest">Live Preview</span>
-             </div>
-
-             {/* The Preview Card */}
-             <div className="w-full aspect-3/4 bg-slate-950 border border-white/10 p-6 relative overflow-hidden shadow-2xl rounded-sm">
-                 <div className="absolute inset-0 bg-[linear-gradient(rgba(16,185,129,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(16,185,129,0.03)_1px,transparent_1px)] bg-size-[20px_20px]" />
-                 
-                 <div className="relative z-10 flex flex-col h-full items-center text-center">
-                      <div className="w-full flex justify-between items-center mb-8 border-b border-white/5 pb-4">
-                          <span className="text-[10px] text-slate-500 font-mono">ID_CARD_V1</span>
-                          <span className="text-[10px] text-emerald-500 font-mono flex items-center gap-1">
-                              <div className="w-1.5 h-1.5 bg-emerald-500 rounded-sm" /> ONLINE
-                          </span>
-                      </div>
-
-                      <div className="w-32 h-32 border-2 border-indigo-500/50 p-1 mb-6 relative group rounded-sm">
-                            <div className="absolute inset-0 bg-indigo-500/20 blur-xl group-hover:blur-2xl transition-all" />
-                            <div className="w-full h-full bg-slate-900 flex items-center justify-center relative z-10 overflow-hidden rounded-sm">
-                                <UserCircle className="w-20 h-20 text-indigo-400" />
-                            </div>
-                      </div>
-
-                      <div className="mt-2">
-                          <div className="text-[10px] uppercase tracking-widest text-slate-500 mb-1">Pilot Name</div>
-                          <h3 className="text-2xl font-bold text-white transition-all duration-300">
-                             {pilotName}
-                          </h3>
-                      </div>
-
-                      <div className="mt-auto w-full grid grid-cols-2 gap-4">
-                          <div className="bg-slate-900/50 p-3 border border-white/5 rounded-sm">
-                              <div className="text-[10px] uppercase text-slate-500 mb-1">Power</div>
-                              <div className="text-xl font-mono text-orange-400">⚡ {powerLevel}</div>
-                          </div>
-                          <div className="bg-slate-900/50 p-3 border border-white/5 rounded-sm">
-                              <div className="text-[10px] uppercase text-slate-500 mb-1">Status</div>
-                              <div className="text-xl font-mono text-emerald-400">
-                                   {filledSlots['l3']?.value ? "OK" : "---"}
-                              </div>
-                          </div>
-                      </div>
-                 </div>
-             </div>
-
-             {/* Fill All Slots Button - Relocated to Sidebar */}
-             <button 
-                onClick={handleExecute}
-                className={cn(
-                    "w-full py-6 font-black transition-all flex items-center justify-center gap-3 shadow-2xl rounded-sm uppercase tracking-widest text-base mt-6 border-2",
-                    allFilled 
-                        ? "bg-linear-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white shadow-indigo-500/30 border-indigo-400/50 hover:border-indigo-300 hover:scale-[1.02]" 
-                        : "bg-slate-800 text-slate-500 cursor-not-allowed border-slate-700"
-                )}
-                disabled={!allFilled}
-             >
-                {allFilled ? (
-                    <>
-                        <CheckCircle2 className="w-6 h-6" />
-                        Verify & Deploy
-                    </>
-                ) : (
-                    "Fill All Slots"
-                )}
-             </button>
-        </div>
-    </motion.div>
+    </div>
   );
 }
 
@@ -746,7 +614,6 @@ function AIHelperButton({ missionUrl, onHintReceived }: { missionUrl: string; on
   const [usageCount, setUsageCount] = useState(0);
   const [hint, setHint] = useState<string | null>(null);
 
-  // Load usage count on mount
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem(AI_USAGE_KEY);
@@ -757,7 +624,6 @@ function AIHelperButton({ missionUrl, onHintReceived }: { missionUrl: string; on
           if (data.date === today) {
             setUsageCount(data.count);
           } else {
-            // Reset for new day
             localStorage.setItem(AI_USAGE_KEY, JSON.stringify({ date: today, count: 0 }));
           }
         } catch {
@@ -768,231 +634,316 @@ function AIHelperButton({ missionUrl, onHintReceived }: { missionUrl: string; on
   }, []);
 
   const handleAIHelp = async () => {
-    if (usageCount >= MAX_AI_USES_PER_DAY) {
-      setHint("Daily limit reached (3/3). Try again tomorrow!");
-      return;
-    }
-
+    if (isLoading || usageCount >= MAX_AI_USES_PER_DAY) return;
     setIsLoading(true);
+    setHint(null);
     try {
-      const response = await fetch('/api/ai/hint', {
+      const response = await fetch('/api/ai-helper', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ missionUrl })
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ missionUrl }),
       });
-
-            const data = await response.json();
-
-            if (response.status === 401) {
-                setHint("Please sign in to use Sprout-E.");
-                return;
-            }
-
-            if (response.status === 429) {
-                const limit = typeof data.limit === "number" ? data.limit : 3;
-                setHint(`Daily limit reached (${limit}/${limit}). Try again tomorrow!`);
-                return;
-            }
-
-            const hintText = data.hint || "Try matching the data types correctly!";
-      setHint(hintText);
-      onHintReceived(hintText);
-
-      // Increment usage
-      const newCount = usageCount + 1;
-      setUsageCount(newCount);
-      const today = new Date().toDateString();
-      localStorage.setItem(AI_USAGE_KEY, JSON.stringify({ date: today, count: newCount }));
+      if (response.ok) {
+        const data = await response.json();
+        setHint(data.hint);
+        onHintReceived(data.hint);
+        setUsageCount(prev => prev + 1);
+        localStorage.setItem(AI_USAGE_KEY, JSON.stringify({ date: new Date().toDateString(), count: usageCount + 1 }));
+      }
     } catch (error) {
-      console.error('AI hint error:', error);
-      setHint("Connection error. Please try again.");
+      console.error("AI Helper error:", error);
     } finally {
       setIsLoading(false);
     }
   };
 
-  const remainingUses = MAX_AI_USES_PER_DAY - usageCount;
-
   return (
-    <div className="mt-6 w-full space-y-3">
-      <button
-        onClick={handleAIHelp}
-        disabled={isLoading || usageCount >= MAX_AI_USES_PER_DAY}
-        className={cn(
-          "w-full py-3 px-4 rounded-sm border-2 font-bold text-sm uppercase tracking-wider transition-all flex items-center justify-center gap-2",
-          usageCount >= MAX_AI_USES_PER_DAY
-            ? "bg-slate-800 border-slate-700 text-slate-500 cursor-not-allowed"
-            : "bg-indigo-600/20 border-indigo-500/50 text-indigo-300 hover:bg-indigo-600/30 hover:border-indigo-400"
-        )}
-      >
-        {isLoading ? (
-          <>
-            <Loader2 className="w-4 h-4 animate-spin" />
-            Analyzing...
-          </>
-        ) : (
-          <>
-            <Sparkles className="w-4 h-4" />
-            AI Hint ({remainingUses}/3)
-          </>
-        )}
-      </button>
-
-      <AnimatePresence>
+    <div className="mt-4 pt-4 border-t border-white/5">
+        <button 
+            onClick={handleAIHelp}
+            disabled={isLoading || usageCount >= MAX_AI_USES_PER_DAY}
+            className={cn(
+                "w-[180px] py-2 rounded-xs font-black uppercase tracking-widest text-[9px] transition-all flex items-center justify-center gap-2 border border-indigo-500/30",
+                isLoading ? "bg-slate-800 text-slate-500 cursor-not-allowed" : 
+                usageCount >= MAX_AI_USES_PER_DAY ? "bg-red-950/20 text-red-700 cursor-not-allowed border-red-900/30" :
+                "bg-indigo-950/20 text-indigo-400 hover:bg-slate-900"
+            )}
+        >
+            {isLoading ? (
+                <><Loader2 className="w-3 h-3 animate-spin" /> Analyzing...</>
+            ) : (
+                <><Fingerprint className="w-3 h-3" /> {usageCount < MAX_AI_USES_PER_DAY ? "Neural Hint" : "Limit Reached"}</>
+            )}
+        </button>
         {hint && (
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-            className="bg-indigo-900/30 border border-indigo-500/30 rounded-sm p-3 text-xs text-indigo-200"
-          >
-            {hint}
-          </motion.div>
+            <motion.div 
+               initial={{ opacity: 0, x: -10 }}
+               animate={{ opacity: 1, x: 0 }}
+               className="mt-4 p-4 bg-indigo-500/5 border-l-2 border-indigo-500 text-[11px] font-mono text-indigo-300 leading-relaxed"
+            >
+                {hint}
+            </motion.div>
         )}
-      </AnimatePresence>
     </div>
   );
 }
 
-// ProjectStage Component - HARD EDGE & TERMINAL AESTHETIC
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function ProjectStage({ content, onFinish, locale, data }: { content: any, onFinish: () => void, locale: string, data?: any }) {
-    const tTitle = content.title[locale] || content.title['en'];
-    const [isExporting, setIsExporting] = useState(false);
+// ProjectStage Component - MULTI-SLOT KERNEL INJECTOR
+function ProjectStage({ content: project, onFinish, locale }: { content: NonNullable<MissionLevel['mastery']>['project']; onFinish: () => void; locale: string }) {
+  const [inputs, setInputs] = useState<string[]>(() => (project?.expectedCode?.split('\n') || []).map(() => ""));
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-    const handleDeploy = () => {
-        setIsExporting(true);
-        setTimeout(() => {
-            onFinish();
-        }, 2000);
-    };
+  // Safety Guard Utility
+  const checkMoralCode = (input: string): { safe: boolean; reason?: string } => {
+    // 1. Normalize: Remove special characters and convert to lowercase
+    const normalized = input.toLowerCase().replace(/[^a-zA-Z0-9]/g, '');
+    
+    // 2. Pattern Matching: Using abstract shapes to block toxic language
+    const toxicPatterns = [
+        /r[a4]c[1i]st/i, 
+        /h[a4]t[e3]/i,
+        /f[u4]ck/i,      // Added common blocks as per user request for "strictly blocked"
+        /sh[1i]t/i,
+        /n[1i]gg/i,
+        /sl[u4]r/i
+    ];
 
+    const isInvalid = toxicPatterns.some(pattern => pattern.test(normalized));
+    
+    if (isInvalid) {
+      return { safe: false, reason: "SAFETY_PROTOCOL_VIOLATION: Input violates the Moral Code. Injection Aborted." };
+    }
+    
+    return { safe: true };
+  };
+
+  // CRITICAL GUARD
+  if (!project) {
     return (
-        <motion.div 
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="h-full flex flex-col md:flex-row overflow-hidden bg-black"
-        >
-            {/* Terminal Side - Padded & Squared */}
-            <div className="flex-1 flex flex-col border-r border-white/10 relative order-2 md:order-1">
-                <div className="absolute inset-0 bg-[linear-gradient(rgba(16,185,129,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(16,185,129,0.03)_1px,transparent_1px)] bg-size-[20px_20px]" />
-                
-                <div className="p-8 border-b border-white/10 z-10 bg-black/80 backdrop-blur-md flex justify-between items-center">
-                    <div>
-                        <span className="text-emerald-500 font-mono text-xs uppercase tracking-widest block mb-1">Secure Terminal // {content.outputTemplate?.toUpperCase()}</span>
-                        <h2 className="text-xl font-bold text-white">{tTitle}</h2>
+      <div className="h-full flex flex-col items-center justify-center bg-black text-slate-500 font-mono">
+        <Loader2 className="w-8 h-8 animate-spin mb-4 text-emerald-500" />
+        <p className="text-xs uppercase tracking-widest">Preparing Deployment Terminal...</p>
+      </div>
+    );
+  }
+
+  const expectedLines = project.expectedCode?.split('\n') || [];
+  const tRequirement = project.requirement?.[locale as keyof typeof project.requirement] || project.requirement?.["en"] || "No requirements provided.";
+  
+  // Parse expected lines into { varName }
+  const fields = expectedLines.map(line => {
+    const [varName] = line.split(' = ');
+    return { varName: varName?.trim() || "" };
+  });
+
+  const handleInputChange = (index: number, value: string) => {
+    const newInputs = [...inputs];
+    newInputs[index] = value;
+    setInputs(newInputs);
+    setError(null);
+  };
+
+  const handleTerminalSubmit = async () => {
+    setIsSubmitting(true);
+    setError(null);
+
+    // Phase 1: Moral Check for all inputs
+    for (let i = 0; i < inputs.length; i++) {
+        const safetyStatus = checkMoralCode(inputs[i]);
+        if (!safetyStatus.safe) {
+            setError(safetyStatus.reason || "");
+            setIsSubmitting(false);
+            return;
+        }
+    }
+
+    // Phase 2: Logic Check (Quotes check)
+    const quotePattern = /^['"].*?['"]$/;
+    const allShielded = inputs.every(val => quotePattern.test(val.trim()));
+
+    if (allShielded) {
+      setIsSuccess(true);
+      confetti({
+        particleCount: 200,
+        spread: 100,
+        origin: { y: 0.5 },
+        colors: ['#10b881', '#ffffff']
+      });
+
+      setTimeout(() => {
+        onFinish();
+      }, 2500);
+    } else {
+      const missingIndex = inputs.findIndex(v => !quotePattern.test(v.trim()));
+      setError(`SHIELDING_ERROR: Field ${missingIndex + 1} is missing Data Shields (' ').`);
+      setIsSubmitting(false);
+      setTimeout(() => setError(null), 4000);
+    }
+  };
+
+  // Live Extraction and Shielding Warning
+  const getLiveInfo = (index: number) => {
+    const val = (inputs[index] || "").trim();
+    const hasQuotes = /^['"].*?['"]$/.test(val);
+    const extracted = val.match(/^['"](.*?)['"]$/)?.[1] || "---";
+    return { val: extracted, hasQuotes, raw: val };
+  };
+
+  const hudData = fields.map((f, i) => ({ label: f.varName, ...getLiveInfo(i) }));
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-2 h-full bg-[#050505] overflow-hidden">
+        {/* Left: Tactical Terminal */}
+        <div className="p-10 lg:p-16 flex flex-col justify-center border-r border-white/5 bg-black relative">
+            <div className="absolute inset-0 opacity-10 pointer-events-none bg-[radial-gradient(circle_at_20%_20%,_#6366f1_0%,_transparent_50%)]" />
+            
+            <div className="relative z-10 space-y-8">
+                <div className="space-y-4">
+                    <div className="flex items-center gap-3 text-emerald-500 font-mono text-[10px] tracking-[0.6em] mb-4 uppercase font-black">
+                        <Terminal className="w-4 h-4 shadow-[0_0_10px_currentColor]" /> Identity_Injection_Protocol
                     </div>
-                    <div className="flex items-center gap-2">
-                        <div className="w-2 h-2 rounded-sm bg-emerald-500 animate-pulse" />
-                        <span className="text-emerald-500 text-xs font-mono">ONLINE</span>
-                    </div>
-                </div>
-                
-                <div className="flex-1 p-10 font-mono text-sm relative z-10 overflow-y-auto">
-                    <div className="text-slate-500 mb-6"># System: Initializing Identity Protocol...</div>
-                    <div className="space-y-4">
-                        <div className="flex gap-4 items-center opacity-50">
-                            <span className="text-slate-600">01</span>
-                            <span className="text-purple-400">citizen_id</span>
-                            <span className="text-white">=</span>
-                            <span className="text-slate-500">...</span>
-                        </div>
-                        <div className="flex gap-4 items-center">
-                            <span className="text-slate-600">02</span>
-                            <span className="text-purple-400">codename</span>
-                            <span className="text-white">=</span>
-                            <span className="text-emerald-400">&quot;Specter&quot;</span>
-                            <span className="ml-4 text-slate-500 italic">{/* // Type your name */}</span>
-                        </div>
-                        <div className="flex gap-4 items-center">
-                            <span className="text-slate-600">03</span>
-                            <span className="text-purple-400">security_level</span>
-                            <span className="text-white">=</span>
-                            <span className="text-orange-400">5</span>
-                        </div>
-                        <div className="flex gap-4 items-center mt-6">
-                            <span className="text-slate-600">04</span>
-                            <span className="text-yellow-400">print</span>
-                            <span className="text-white">(</span>
-                            <span className="text-emerald-400">&quot;Identity Confirmed.&quot;</span>
-                            <span className="text-white">)</span>
-                        </div>
-                        
-                        {/* Blinking Cursor */}
-                        <div className="h-4 w-2 bg-emerald-500 animate-pulse mt-2" />
-                    </div>
+                    <h1 className="text-xl lg:text-2xl font-black text-white leading-tight uppercase italic tracking-tighter max-w-xl">
+                        {tRequirement}
+                    </h1>
                 </div>
 
-                <div className="p-8 border-t border-white/10 bg-black z-10">
+                <div className="space-y-4">
+                    {fields.map((field, idx) => (
+                        <div key={idx} className="bg-slate-900/40 p-6 rounded-2xl border border-white/10 shadow-xl relative group flex items-center gap-4 overflow-hidden">
+                             <div className="font-mono text-xl text-indigo-400 select-none shrink-0 italic">
+                                {field.varName} <span className="text-white/20 ml-2">=</span>
+                             </div>
+                             <input 
+                                autoFocus={idx === 0}
+                                spellCheck={false}
+                                className="flex-1 bg-transparent font-mono text-xl text-white focus:outline-none placeholder:text-white/5 selection:bg-indigo-500/30 w-full"
+                                value={inputs[idx]}
+                                onChange={(e) => handleInputChange(idx, e.target.value)}
+                                placeholder="'...'"
+                             />
+                             <div className="absolute bottom-1 right-4 text-[7px] text-slate-700 font-mono uppercase tracking-widest opacity-0 group-focus-within:opacity-100 transition-opacity">
+                                SLOT_{idx + 1} {'//'} ADDR_0x{idx * 16}
+                             </div>
+                        </div>
+                    ))}
+                </div>
+
+                <div className="space-y-4">
+                    <AnimatePresence>
+                        {error && (
+                            <motion.div 
+                                initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
+                                className="p-4 bg-red-500/10 border border-red-500/30 text-red-400 font-mono text-[10px] uppercase font-bold tracking-[0.2em] rounded-xl flex items-center gap-4"
+                            >
+                                <AlertTriangle className="w-4 h-4 shrink-0 shadow-[0_0_15px_currentColor]" />
+                                {error}
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
+
                     <button 
-                        onClick={handleDeploy}
-                        disabled={isExporting}
-                        className="w-full py-4 bg-emerald-900/30 border border-emerald-500/50 hover:bg-emerald-500/20 text-emerald-400 hover:text-emerald-300 rounded-sm font-mono uppercase tracking-widest transition-all flex items-center justify-center gap-3 disabled:opacity-50"
+                        onClick={handleTerminalSubmit}
+                        disabled={isSubmitting || isSuccess || inputs.some(v => !v.trim())}
+                        className={cn(
+                            "w-full py-8 rounded-[2rem] font-black uppercase tracking-[0.4em] text-xs transition-all border-b-[6px] active:border-b-0 active:translate-y-1 flex items-center justify-center gap-3",
+                            isSuccess 
+                                ? "bg-emerald-600 border-emerald-900 text-white shadow-[0_20px_50px_rgba(16,185,129,0.3)]" 
+                                : inputs.some(v => !v.trim())
+                                    ? "bg-slate-900 border-slate-800 text-slate-700 cursor-not-allowed opacity-50"
+                                    : "bg-indigo-600 border-indigo-900 text-white shadow-[0_20px_50px_rgba(99,102,241,0.2)] hover:scale-[1.01]"
+                        )}
                     >
-                        {isExporting ? <span className="animate-pulse">Exporting to Database...</span> : "[ Upload_Identity ]"}
+                        {isSuccess ? (
+                            <><CheckCircle2 className="w-5 h-5" /> Injection Confirmed</>
+                        ) : isSubmitting ? (
+                            <><Loader2 className="w-5 h-5 animate-spin" /> Analyzing Bitstream...</>
+                        ) : (
+                            <><Cpu className="w-5 h-5" /> Deploy Identity</>
+                        )}
                     </button>
+                    {!isSuccess && (
+                        <div className="flex justify-center">
+                            <AIHelperButton missionUrl={project.missionId} onHintReceived={(h) => console.log(h)} />
+                        </div>
+                    )}
                 </div>
             </div>
+        </div>
 
-            {/* Holographic Output Side */}
-            <div className="w-full md:w-112.5 bg-slate-950 p-12 flex flex-col items-center justify-center relative overflow-hidden order-1 md:order-2">
-                {/* Hologram Effect Background */}
-                <div className="absolute inset-x-0 top-0 h-32 bg-linear-to-b from-emerald-500/10 to-transparent pointer-events-none" />
-
-                <motion.div 
-                    initial={{ scale: 0.9, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    transition={{ delay: 0.5 }}
-                    className="relative z-10 w-full aspect-3/4 border-2 border-emerald-500/30 rounded-sm p-6 flex flex-col items-center bg-slate-900/80 backdrop-blur-sm shadow-[0_0_50px_rgba(16,185,129,0.1)]"
-                >
-                     {/* Scanline */}
-                     <div className="absolute inset-0 bg-[linear-gradient(transparent_50%,rgba(16,185,129,0.05)_50%)] bg-size-[100%_4px] pointer-events-none" />
-
-                    <div className="absolute top-4 right-4 animate-pulse">
-                        <Fingerprint className="w-8 h-8 text-emerald-500/50" />
+        {/* Right: The Live Neural Link HUD */}
+        <div className="hidden lg:flex flex-col items-center justify-center bg-[#020617] relative p-16 overflow-hidden">
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,_rgba(99,102,241,0.05)_0%,_transparent_70%)]" />
+            
+            <motion.div 
+                animate={{ y: [0, -10, 0] }}
+                transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+                className="w-full max-w-lg bg-indigo-500/[0.02] border border-white/5 p-12 rounded-[4rem] backdrop-blur-3xl shadow-2xl relative z-10 space-y-10"
+            >
+                <div className="flex justify-between items-start">
+                    <div className="w-16 h-16 bg-indigo-600 rounded-xl flex items-center justify-center shadow-[0_0_30px_rgba(99,102,241,0.4)]">
+                        <Cpu className="w-8 h-8 text-white" />
                     </div>
-
-                    <div className="w-32 h-32 rounded-sm border-2 border-emerald-500 p-1 mb-8 shadow-[0_0_30px_rgba(16,185,129,0.3)] bg-slate-900">
-                        <div className="w-full h-full rounded-sm bg-emerald-900/50 flex items-center justify-center overflow-hidden">
-                             <UserCircle className="w-24 h-24 text-emerald-400" />
-                        </div>
+                    <div className="text-right space-y-1">
+                        <div className="text-[9px] text-slate-500 font-mono tracking-widest uppercase font-bold">Neural_Link_Monitor</div>
+                        <div className="text-white font-mono text-[10px]">ANALYSIS: REALTIME</div>
                     </div>
-                    
-                    <div className="text-center w-full space-y-6">
-                        <div>
-                            <div className="text-[10px] uppercase tracking-[0.3em] text-slate-500 mb-2">Codename</div>
-                            <div className="text-3xl font-black text-white tracking-tight drop-shadow-[0_0_10px_rgba(255,255,255,0.5)]">SPECTER</div>
-                        </div>
-                        
-                        <div>
-                            <div className="text-[10px] uppercase tracking-[0.3em] text-slate-500 mb-2">Clearance</div>
-                            <div className="text-xl font-mono text-orange-400 drop-shadow-[0_0_8px_rgba(251,146,60,0.5)]">LEVEL 5 ACCESS</div>
-                        </div>
+                </div>
 
-                         <div className="mt-auto w-full border-t border-emerald-500/20 pt-6">
-                            <div className="flex justify-between items-center text-xs font-mono text-emerald-500/70">
-                                <span>ID: #882-991</span>
-                                <span>VALID</span>
+                <div className="space-y-6">
+                    {hudData.map((row, i) => (
+                        <div key={i} className="space-y-1">
+                            <div className="flex justify-between items-center pr-4">
+                                <div className="text-[8px] text-indigo-400 font-mono tracking-[0.4em] uppercase font-black">{row.label}</div>
+                                {!row.hasQuotes && row.raw.length > 0 && (
+                                    <motion.div 
+                                        initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+                                        className="text-[7px] text-amber-500 font-mono uppercase tracking-widest bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20 animate-pulse"
+                                    >
+                                        DATA_UNSHIELDED
+                                    </motion.div>
+                                )}
+                                {row.hasQuotes && (
+                                    <div className="text-[7px] text-emerald-500 font-mono uppercase tracking-widest">TYPE: STRING (SECURE)</div>
+                                )}
+                            </div>
+                            <div className={cn("text-4xl font-black italic uppercase tracking-tighter transition-all duration-500", 
+                                row.val !== "---" ? "text-white" : "text-white/5")}>
+                                {row.val}
                             </div>
                         </div>
-                    </div>
-                </motion.div>
+                    ))}
+                </div>
 
-                {/* Save Success Animation */}
-                <AnimatePresence>
-                {isExporting && (
+                <div className="pt-8 border-t border-white/5 flex justify-between items-center text-[9px] font-mono font-bold uppercase tracking-widest text-slate-600">
+                    <div className="flex items-center gap-2">
+                        <div className={cn("w-2 h-2 rounded-full", isSuccess ? "bg-emerald-500" : "bg-amber-500")} />
+                        {isSuccess ? "LINK_ESTABLISHED" : "AWAITING_CALIBRATION"}
+                    </div>
+                    <div>SYNC: {hudData.filter(d => d.hasQuotes).length}/{fields.length}</div>
+                </div>
+            </motion.div>
+
+            {/* Success Overlay Info */}
+            <AnimatePresence>
+                {isSuccess && (
                     <motion.div 
-                        initial={{ opacity: 0, y: 50 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="absolute bottom-10 px-6 py-3 bg-emerald-500 text-black font-bold rounded-sm flex items-center gap-2 shadow-[0_0_30px_rgba(16,185,129,0.5)] z-20"
+                        initial={{ opacity: 0, scale: 0.9, y: 20 }}
+                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                        className="mt-10 text-center space-y-2"
                     >
-                        <Save className="w-4 h-4" />
-                        Saving to Achievements...
+                        <p className="text-2xl font-mono text-emerald-400 font-black uppercase tracking-widest italic leading-tight">
+                            {project.successMessage?.[locale as keyof typeof project.successMessage] || project.successMessage?.["en"] || "Systems Online"}
+                        </p>
+                        <div className="text-slate-500 font-mono text-[8px] uppercase tracking-[0.6em] animate-pulse">Identity Verified by Kernel</div>
                     </motion.div>
                 )}
-                </AnimatePresence>
-            </div>
-        </motion.div>
-    );
+            </AnimatePresence>
+        </div>
+    </div>
+  );
 }
 

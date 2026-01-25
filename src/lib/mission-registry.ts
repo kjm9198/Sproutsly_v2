@@ -32,30 +32,44 @@ export interface MissionLevel {
       conceptDefinition: { en: string; pl: string; vi: string };
       careerIntel: { en: string; pl: string; vi: string };
       interactiveType?: "messy-brain" | "vacuum-tube";
-      lessonPlan?: {
-        concept: { title: { en: string; pl: string; vi: string }; text: { en: string; pl: string; vi: string } };
-        rules: { title: { en: string; pl: string; vi: string }; text: { en: string; pl: string; vi: string }; codeSnippet: string };
-        guide: { title: { en: string; pl: string; vi: string }; text: { en: string; pl: string; vi: string } };
-        anatomy?: {
-            title: { en: string; pl: string; vi: string };
-            syntax: string;
-            explanation: { en: string; pl: string; vi: string };
-        };
-        trap?: {
-            title: { en: string; pl: string; vi: string };
-            text: { en: string; pl: string; vi: string };
-        };
-      };
+      lessonPlan?: Record<string, {
+        title: { en: string; pl: string; vi: string };
+        text: { en: string; pl: string; vi: string };
+        syntax?: string;
+        codeSnippet?: string;
+        explanation?: { en: string; pl: string; vi: string };
+      }>;
     };
-    quiz: {
+    quiz?: {
       challenge: { en: string; pl: string; vi: string };
-      items?: Array<{ id: string; type: "string" | "integer" | "boolean"; value: string | number | boolean }>;
-      labels?: Array<{ id: string; acceptedType: "string" | "integer" | "boolean"; name: string; expectedItemId?: string }>;
+      correctAnswer?: string;
+      options?: string[];
+      steps?: {
+        id: string | number;
+        type?: "choice" | "assembly";
+        question: { en: string; pl: string; vi: string };
+        options?: string[];
+        correctAnswer?: string;
+        parts?: string[];
+        pool?: string[];
+        hint?: { en: string; pl: string; vi: string };
+        explanation?: { en: string; pl: string; vi: string };
+      }[];
     };
-    project: {
+    project?: {
       title: { en: string; pl: string; vi: string };
-      instructions: { en: string; pl: string; vi: string };
-      outputTemplate?: "hero-card" | "citizen-id";
+      instructions?: { en: string; pl: string; vi: string };
+      missionId: string;
+      outputTemplate?: string;
+      requirement?: { en: string; pl: string; vi: string };
+      template?: string;
+      expectedCode?: string;
+      successMessage?: { en: string; pl: string; vi: string };
+      hints?: {
+        en: string[];
+        pl: string[];
+        vi: string[];
+      };
     };
   };
 }
@@ -68,115 +82,138 @@ export const MISSION_REGISTRY: MissionLevel[] = [
     level: 1,
     trackId: "python",
     category: "core",
-    xpReward: 100,
-    title: { en: "The Data Box", pl: "Skrzynia Danych", vi: "Hộp Dữ Liệu" },
+    xpReward: 250,
+    title: {
+      en: "The Architect's Awakening",
+      pl: "Przebudzenie Architekta",
+      vi: "Sự Thức Tỉnh của Kiến Trúc Sư"
+    },
     description: {
-      en: "Variables are the computer's memory. Without them, it forgets everything instantly.",
-      pl: "Zmienne to pamięć komputera. Bez nich natychmiast o wszystkim zapomina.",
-      vi: "Biến là bộ nhớ của máy tính. Không có chúng, nó sẽ quên mọi thứ ngay lập tức."
+      en: "Initialize your core systems and master the art of digital creation.",
+      pl: "Zainicjuj swoje systemy podstawowe i opanuj sztukę cyfrowego tworzenia.",
+      vi: "Khởi tạo hệ thống cốt lõi của bạn và làm chủ nghệ thuật sáng tạo kỹ thuật số."
     },
     careerContext: {
-      en: "Netflix engineers use variables to remember where you paused your movie.",
-      pl: "Inżynierowie Netflixa używają zmiennych, by pamiętać, gdzie zatrzymałeś film.",
-      vi: "Kỹ sư Netflix dùng biến để nhớ bạn đã dừng phim ở đâu."
+      en: "Engineers at companies like SpaceX use these fundamentals to command rockets.",
+      pl: "Inżynierowie w firmach takich jak SpaceX używają tych podstaw do sterowania rakietami.",
+      vi: "Các kỹ sư tại các công ty như SpaceX sử dụng những kiến thức cơ bản này để điều khiển tên lửa."
     },
     objective: {
-      en: "Initialize the memory banks.",
-      pl: "Zainicjuj banki pamięci.",
-      vi: "Khởi tạo ngân hàng bộ nhớ."
+      en: "Initialize Core Memory.",
+      pl: "Zainicjuj pamięć podstawową.",
+      vi: "Khởi tạo Bộ Nhớ Cốt Lõi."
     },
     mastery: {
       discovery: {
-        metaphorTitle: { 
-          en: "The Forgetful Machine", 
-          pl: "Zapominalska Maszyna", 
-          vi: "Cỗ Máy Hay Quên" 
+        metaphorTitle: {
+          en: "THE ARCHITECTURE OF REALITY",
+          pl: "ARCHITEKTURA RZECZYWISTOŚCI",
+          vi: "KIẾN TRÚC CỦA THỰC TẾ"
         },
-        conceptDefinition: { 
-          en: "A computer is like a genius with a 1-second memory. It can solve complex math instantly, but it forgets the result as soon as it's done. To build anything—a game, an app, or a space station—we need to give the computer a Digital Memory.\n\nA Variable is a 'Smart Label' you stick on a piece of data. When you say player_score = 100, you are telling the computer: 'Hey, take this number 100 and put it in a slot labeled player_score!'", 
-          pl: "Komputer jest jak geniusz z 1-sekundową pamięcią. Potrafi błyskawicznie rozwiązać skomplikowane równania, ale zapomina wynik zaraz po zakończeniu. Aby zbudować cokolwiek — grę, aplikację czy stację kosmiczną — musimy dać komputerowi Cyfrową Pamięć.\n\nZmienna to 'Inteligentna Etykieta', którą przyklejasz do danych. Kiedy piszesz wynik_gracza = 100, mówisz komputerowi: 'Hej, weź tę liczbę 100 i włóż ją do gniazda o nazwie wynik_gracza!'", 
-          vi: "Máy tính giống như một thiên tài có trí nhớ chỉ kéo dài 1 giây. Nó có thể giải các phép toán phức tạp ngay lập tức, nhưng lại quên kết quả ngay khi vừa xong. Để xây dựng bất cứ thứ gì — một trò chơi, một ứng dụng hay một trạm vũ trụ — chúng ta cần cung cấp cho máy tính một Bộ nhớ Kỹ thuật số.\n\nBiến là một 'Nhãn dán Thông minh' mà bạn dán lên một phần dữ liệu. Khi bạn viết diem_nguoi_choi = 100, bạn đang nói với máy tính: 'Này, hãy lấy con số 100 này và đặt nó vào một ngăn có nhãn diem_nguoi_choi!'" 
+        conceptDefinition: {
+          en: "Code is the invisible thread that weaves our modern world together.",
+          pl: "Kod to niewidzialna nić, która splata nasz nowoczesny świat.",
+          vi: "Mã là sợi chỉ vô hình kết nối thế giới hiện đại của chúng ta."
         },
         careerIntel: {
-          en: "Software Engineers at Netflix use these 'Labels' to remember exactly which episode you are watching.",
-          pl: "Inżynierowie oprogramowania w Netflix używają tych 'Etykiet', aby dokładnie zapamiętać, który odcinek oglądasz.",
-          vi: "Kỹ sư phần mềm tại Netflix sử dụng những 'Nhãn' này để ghi nhớ chính xác tập phim bạn đang xem."
+          en: "NASA uses these protocols to prevent amnesia in deep space probes.",
+          pl: "NASA używa tych protokołów, aby zapobiec amnezji w sondach kosmicznych.",
+          vi: "NASA sử dụng các giao thức này để ngăn chặn mất trí nhớ trong các tàu thăm dò không gian sâu."
         },
-        interactiveType: "messy-brain",
         lessonPlan: {
-          concept: { 
-            title: { en: "What is Programming?", pl: "Co to jest Programowanie?", vi: "Lập trình là gì?" },
-            text: { 
-              en: "Programming is simply giving specific instructions to a computer. However, the computer is literal-minded.\n\nImagine a robot chef. If you say 'Make a sandwich', it fails. You must say:\n1. Open bag.\n2. Take slice.\n3. Apply spread.\n\nVariables are the ingredients we use in these recipes.",
-              pl: "Programowanie to po prostu wydawanie komputerowi konkretnych poleceń. Komputer jednak myśli bardzo dosłownie.\n\nWyobraź sobie robota-kucharza. Jeśli powiesz 'Zrób kanapkę', nie zrozumie. Musisz powiedzieć:\n1. Otwórz torebkę.\n2. Weź kromkę.\n3. Posmaruj.\n\nZmienne to składniki, których używamy w tych przepisach.",
-              vi: "Lập trình chỉ đơn giản là đưa ra các hướng dẫn cụ thể cho máy tính. Tuy nhiên, máy tính rất máy móc.\n\nHãy tưởng tượng một đầu bếp robot. Nếu bạn nói 'Làm bánh mì kẹp', nó sẽ thất bại. Bạn phải nói:\n1. Mở túi.\n2. Lấy lát bánh.\n3. Phết bơ.\n\nBiến là các thành phần chúng ta sử dụng trong các công thức này."
-            }
+          introduction: {
+            title: { en: "01. The Digital Locker", pl: "01. Cyfrowy Schowek", vi: "01. Ngăn Chứa Kỹ Thuật Số" },
+            text: { en: "A Variable is a named locker in the computer's memory. To keep data from vanishing, you must store it inside one. Think of 'ship_id' as a physical box where we put our data.", pl: "Zmienna to nazwany schowek w pamięci komputera. Aby dane nie zniknęły, musisz je w nim przechowywać.", vi: "Một Biến là một ngăn chứa được đặt tên trong bộ nhớ máy tính. Để dữ liệu không bị biến mất, bạn phải lưu trữ nó bên trong một ngăn chứa." }
           },
-          anatomy: {
-             title: { en: "Variables & Memory", pl: "Zmienne i Pamięć", vi: "Biến & Bộ nhớ" },
-             syntax: 'variable_name = "value"',
-             explanation: {
-                en: "A Variable is a named container in the computer's memory. It holds data so we can use it later.\n\nThink of it as a labeled box in a warehouse. The 'Name' is the label on the outside. The 'Value' is what's inside.",
-                pl: "Zmienna to nazwany pojemnik w pamięci komputera. Przechowuje dane, abyśmy mogli ich użyć później.\n\nPomyśl o tym jak o oznaczonym pudełku w magazynie. 'Nazwa' to etykieta na zewnątrz. 'Wartość' to to, co jest w środku.",
-                vi: "Biến là một vùng chứa có tên trong bộ nhớ máy tính. Nó chứa dữ liệu để chúng ta có thể sử dụng sau này.\n\nHãy nghĩ về nó như một chiếc hộp có nhãn trong kho. 'Tên' là nhãn bên ngoài. 'Giá trị' là những gì bên trong."
-             }
+          naming: {
+            title: { en: "02. The Naming Protocol", pl: "02. Protokół Nazewnictwa", vi: "02. Giao Thức Đặt Tên" },
+            text: { en: "We use 'snake_case': all lowercase with underscores for spaces. Rule 1: Never start with a number. Rule 2: No actual spaces allowed.", pl: "Używamy 'snake_case': małe litery z podkreślnikami zamiast spacji. Zasada 1: Nigdy nie zaczynaj od cyfry. Zasada 2: Brak spacji.", vi: "Chúng tôi sử dụng 'snake_case': tất cả viết thường với dấu gạch dưới cho khoảng trắng. Quy tắc 1: Không bao giờ bắt đầu bằng số. Quy tắc 2: Không cho phép khoảng trắng thực tế." },
+            codeSnippet: "pilot_name = 'Sprout' # Valid Protocol\n1_pilot = 'Sprout' # CRASH: Rule 1 broken\npilot name = 'Sprout' # CRASH: Rule 2 broken"
           },
-          trap: {
-             title: { en: "Data Type Security", pl: "Bezpieczeństwo Typów Danych", vi: "Bảo mật Kiểu Dữ liệu" },
-             text: {
-                en: "Computers are strict about Types. You cannot do math with text!\n\nString ('Hello'): Text, always in quotes.\nInteger (42): Whole numbers for math.\nBoolean (True): On/Off switches.\n\nMixing them up causes a 'TypeError' crash!",
-                pl: "Komputery są rygorystyczne w kwestii Typów. Nie możesz wykonywać działań matematycznych na tekście!\n\nString ('Cześć'): Tekst, zawsze w cudzysłowie.\nInteger (42): Liczby całkowite do obliczeń.\nBoolean (True/False): Przełączniki Wł./Wył.\n\nPomieszanie ich powoduje awarię 'TypeError'!",
-                vi: "Máy tính rất nghiêm ngặt về Kiểu. Bạn không thể làm toán với văn bản!\n\nChuỗi ('Xin chào'): Văn bản, luôn ở trong dấu ngoặc kép.\nSố nguyên (42): Số nguyên để làm toán.\nBoolean (True/False): Công tắc Bật/Tắt.\n\nTrộn lẫn chúng sẽ gây ra lỗi 'TypeError'!"
-             }
+          assignment: {
+            title: { en: "03. The Assignment Bridge", pl: "03. Most Przypisania", vi: "03. Cầu Nối Phép Gán" },
+            text: { en: "The '=' symbol is not 'equals'—it's an arrow. It takes the value on the RIGHT and injects it into the name on the LEFT.", pl: "Symbol '=' to nie 'równość' — to strzałka. Pobiera wartość z PRAWEJ i wstrzykuje ją do nazwy po LEWEJ.", vi: "Ký hiệu '=' không phải là 'bằng'—nó là một mũi tên. Nó lấy giá trị bên PHẢI và đưa nó vào tên bên TRÁI." }
           },
-          rules: {
-            title: { en: "The Assignment Rule", pl: "Zasada Przypisania", vi: "Quy tắc Gán" },
-            text: {
-              en: "In Python, we use the = sign. It’s not 'equals' like in math; it’s an assignment. Think of it as an arrow → pushing data into a box.\n\nPro-Tip: Always put your labels on the LEFT and your data on the RIGHT!",
-              pl: "W Pythonie używamy znaku =. To nie znaczy 'równa się' jak w matematyce; to przypisanie. Pomyśl o tym jak o strzałce → wpychającej dane do pudełka.\n\nWskazówka: Zawsze umieszczaj etykiety po LEWEJ, a dane po PRAWEJ stronie!",
-              vi: "Trong Python, chúng ta dùng dấu =. Nó không phải là 'bằng' như trong toán học; nó là phép gán. Hãy nghĩ về nó như một mũi tên → đẩy dữ liệu vào hộp.\n\nMẹo chuyên nghiệp: Luôn đặt nhãn bên TRÁI và dữ liệu bên PHẢI!"
-            },
-            codeSnippet: 'box_name = "Secret"'
-          },
-          guide: {
-            title: { en: "Logic Lab Briefing", pl: "Odprawa Laboratorium Logicznego", vi: "Tóm tắt Phòng thí nghiệm Logic" },
-            text: {
-              en: "In the next screen, you will see 'Memory Slots'. Your job is to connect the Raw Data (on the left) to the correct Slot (on the right) using the 'Vacuum Tube' (The Assignment Flow).",
-              pl: "Na następnym ekranie zobaczysz 'Gniazda Pamięci'. Twoim zadaniem jest połączenie Surowych Danych (po lewej) z odpowiednim Gniazdem (po prawej) za pomocą 'Rury Próżniowej' (Przepływu Przypisania).",
-              vi: "Ở màn hình tiếp theo, bạn sẽ thấy 'Khe Bộ Nhớ'. Nhiệm vụ của bạn là kết nối Dữ liệu Thô (bên trái) với Khe Chính xác (bên phải) bằng cách sử dụng 'Ống Chân Không' (Luồng Gán)."
-            }
+          strings: {
+            title: { en: "04. String Shielding", pl: "04. Ekranowanie Tekstu", vi: "04. Giáp Chuỗi" },
+            text: { en: "Text data (Strings) must be wrapped in 'quotes'. Without quotes, the computer thinks the text is a command or another variable, leading to a system error.", pl: "Dane tekstowe (Stringi) muszą być ujęte w cudzysłowy ' '. Bez nich komputer myśli, że tekst to komenda, co prowadzi do błędu.", vi: "Dữ liệu văn bản (Chuỗi) phải được bọc trong 'dấu ngoặc đơn'. Không có dấu ngoặc đơn, máy tính nghĩ rằng văn bản đó là một lệnh hoặc một biến khác, dẫn đến lỗi hệ thống." },
+            codeSnippet: "status = 'Active' # Shielded & Safe\nstatus = Active # ERROR: Unknown Identity"
           }
         }
       },
       quiz: {
-        challenge: {
-          en: "Initialize the Ship! Drag the data to the matching port.",
-          pl: "Zainicjuj Statek! Przeciągnij dane do odpowiedniego portu.",
-          vi: "Khởi tạo Tàu! Kéo dữ liệu đến cổng tương ứng."
-        },
-        items: [
-          { id: "v1", type: "string", value: "Sprout-E" },
-          { id: "v2", type: "integer", value: 100 },
-          { id: "v3", type: "boolean", value: true }
-        ],
-        labels: [
-          { id: "l1", acceptedType: "string", name: "pilot_name", expectedItemId: "v1" },
-          { id: "l2", acceptedType: "integer", name: "engine_power", expectedItemId: "v2" },
-          { id: "l3", acceptedType: "boolean", name: "system_status", expectedItemId: "v3" }
+        challenge: { en: "Neural Interface Calibration", pl: "Kalibracja Interfejsu", vi: "Hiệu Chỉnh Giao Diện" },
+        steps: [
+          { 
+            id: "g1", 
+            type: "choice", 
+            question: { en: "Which name follows the Snake Case protocol?", pl: "Która nazwa jest zgodna z protokołem Snake Case?", vi: "Tên nào tuân theo giao thức Snake Case?" }, 
+            options: ["ship name", "ship_name", "Ship-Name", "1ship"], 
+            correctAnswer: "ship_name",
+            explanation: { en: "Snake case uses underscores and no starting numbers.", pl: "Snake case używa podkreślników i nie zaczyna się od cyfr.", vi: "Snake case sử dụng dấu gạch dưới và không bắt đầu bằng số." }
+          },
+          { 
+            id: "g2", 
+            type: "choice", 
+            question: { en: "What does the '=' symbol represent in Python?", pl: "Co symbolizuje '=' w Pythonie?", vi: "Biểu tượng '=' đại diện cho điều gì trong Python?" }, 
+            options: ["Checks equality", "Deletes data", "Assigns right to left", "Starts a loop"], 
+            correctAnswer: "Assigns right to left",
+            explanation: { en: "It's an assignment operator, moving data from right to left.", pl: "To operator przypisania, przenoszący dane z prawej do lewej.", vi: "Đó là một toán tử gán, di chuyển dữ liệu từ phải sang trái." }
+          },
+          { 
+            id: "g3", 
+            type: "assembly", 
+            question: { en: "Assemble: Assign the number 100 to the variable 'fuel'", pl: "Złóż: Przypisz liczbę 100 do zmiennej 'fuel'", vi: "Lắp ráp: Gán số 100 cho biến 'fuel'" }, 
+            parts: ["fuel", "=", "100"], 
+            pool: ["fuel", "100", "=", "==", "'100'"] 
+          },
+          { 
+            id: "g4", 
+            type: "assembly", 
+            question: { en: "Assemble: Store text 'Online' in the variable 'status'", pl: "Złóż: Zapisz tekst 'Online' w zmiennej 'status'", vi: "Lắp ráp: Lưu văn bản 'Online' vào biến 'status'" }, 
+            parts: ["status", "=", "'Online'"], 
+            pool: ["'Online'", "status", "=", "Online", "=="] 
+          },
+          { 
+            id: "g5", 
+            type: "assembly", 
+            question: { en: "Assemble: Shield the ship name 'Voyager' correctly", pl: "Złóż: Poprawnie osłoń nazwę statku 'Voyager'", vi: "Lắp ráp: Bảo vệ tên tàu 'Voyager' một cách chính xác" }, 
+            parts: ["ship_id", "=", "'Voyager'"], 
+            pool: ["'Voyager'", "ship_id", "=", "Voyager", "id"] 
+          }
         ]
       },
       project: {
-        title: {
-          en: "Identity Protocol",
-          pl: "Protokół Tożsamości",
-          vi: "Giao Thức Danh Tính"
+        missionId: "PY-01-01-DEPLOY",
+        title: { en: "System Ignition", pl: "Zapłon Systemu", vi: "Kích Hoạt Hệ Thống" },
+        requirement: { 
+          en: "Initialize the Tri-Core System: You must define three separate sectors: Identity (ship_name), Authority (pilot_handle), and Purpose (system_motto). Remember: Quotes act as a 'Data Shield'!",
+          pl: "Zainicjuj system Tri-Core: Musisz zdefiniować trzy oddzielne sektory: Tożsamość (ship_name), Autorytet (pilot_handle) oraz Cel (system_motto). Pamiętaj: Cudzysłów działa jak 'Tarcza Danych'!",
+          vi: "Khởi tạo hệ thống Tri-Core: Bạn phải xác định ba lĩnh vực riêng biệt: Danh tính (ship_name), Thẩm quyền (pilot_handle) và Mục đích (system_motto). Hãy nhớ: Dấu ngoặc đơn hoạt động như một 'Lá chắn dữ liệu'!"
         },
-        instructions: {
-          en: "Initialize your Citizen ID. Assign your codename and security level.",
-          pl: "Zainicjuj swój identyfikator obywatela. Przypisz kryptonim i poziom bezpieczeństwa.",
-          vi: "Khởi tạo ID Công dân. Gán tên mã và cấp độ bảo mật."
+        expectedCode: "ship_name = '...'\npilot_handle = '...'\nsystem_motto = '...'",
+        successMessage: { 
+          en: "Kernel Synchronized. Mission Identity Confirmed.",
+          pl: "Jądro zsynchronizowane. Tożsamość misji potwierdzona.",
+          vi: "Nhân hệ thống đã được đồng bộ hóa. Danh tính nhiệm vụ đã được xác nhận."
         },
-        outputTemplate: "citizen-id"
+        hints: {
+          en: [
+            "Check your assignment: variable = 'value'",
+            "Strings require ' ' to be recognized by the Kernel",
+            "Moral code is active: keep names professional"
+          ],
+          pl: [
+            "Sprawdź przypisanie: zmienna = 'wartość'",
+            "Stringi wymagają ' ', aby zostały rozpoznane przez Jądro",
+            "Kodeks moralny jest aktywny: zachowaj profesjonalizm"
+          ],
+          vi: [
+            "Kiểm tra phép gán của bạn: biến = 'giá trị'",
+            "Chuỗi yêu cầu ' ' để được Nhân hệ thống công nhận",
+            "Quy tắc đạo đức đang hoạt động: hãy giữ tên chuyên nghiệp"
+          ]
+        }
       }
     }
   },
@@ -210,85 +247,46 @@ export const MISSION_REGISTRY: MissionLevel[] = [
           pl: "Mózg Kalkulatora", 
           vi: "Bộ Não Máy Tính" 
         },
-        conceptDefinition: { 
-          en: "A computer is a super-fast calculator. It can process billions of math operations per second. Math Operators (+, -, *, /) are the building blocks of every program.\n\nWhen you write total_fuel = 500 - 50, you're telling the computer: 'Take 500, subtract 50, and store the result in total_fuel.' This is how games calculate damage, health, and physics!", 
-          pl: "Komputer to super szybki kalkulator. Potrafi przetwarzać miliardy operacji matematycznych na sekundę. Operatory matematyczne (+, -, *, /) to fundamenty każdego programu.\n\nKiedy piszesz calkowite_paliwo = 500 - 50, mówisz komputerowi: 'Weź 500, odejmij 50 i zapisz wynik w calkowite_paliwo.' Tak gry obliczają obrażenia, zdrowie i fizykę!", 
-          vi: "Máy tính là một máy tính siêu nhanh. Nó có thể xử lý hàng tỷ phép toán mỗi giây. Các toán tử (+, -, *, /) là khối xây dựng của mọi chương trình.\n\nKhi bạn viết tong_nhien_lieu = 500 - 50, bạn đang nói với máy tính: 'Lấy 500, trừ đi 50, và lưu kết quả vào tong_nhien_lieu.' Đây là cách game tính sát thương, máu và vật lý!" 
+        conceptDefinition: {
+          en: "Computers excel at math. Operators (+, -, *, /) are their tools.",
+          pl: "Komputery są świetne w matematyce. Operatory (+, -, *, /) to ich narzędzia.",
+          vi: "Máy tính giỏi toán. Các toán tử (+, -, *, /) là công cụ của chúng."
         },
         careerIntel: {
-          en: "Game Developers at Epic Games use these operators to calculate Fortnite's building physics and storm damage.",
-          pl: "Twórcy gier w Epic Games używają tych operatorów do obliczania fizyki budowania i obrażeń od burzy w Fortnite.",
-          vi: "Nhà phát triển game tại Epic Games dùng các toán tử này để tính vật lý xây dựng và sát thương bão trong Fortnite."
-        },
-        lessonPlan: {
-          concept: { 
-            title: { en: "Math in Programming", pl: "Matematyka w Programowaniu", vi: "Toán trong Lập trình" },
-            text: { 
-              en: "Every video game, app, and website uses math constantly. When you jump in a game, the computer calculates your height using math. When you buy something online, it adds up the total using math.\n\nPython has 4 basic operators:\n+ Addition (5 + 3 = 8)\n- Subtraction (10 - 4 = 6)\n* Multiplication (6 * 2 = 12)\n/ Division (20 / 4 = 5)",
-              pl: "Każda gra wideo, aplikacja i strona internetowa ciągle używa matematyki. Kiedy skaczesz w grze, komputer oblicza twoją wysokość za pomocą matematyki. Kiedy coś kupujesz online, sumuje całość używając matematyki.\n\nPython ma 4 podstawowe operatory:\n+ Dodawanie (5 + 3 = 8)\n- Odejmowanie (10 - 4 = 6)\n* Mnożenie (6 * 2 = 12)\n/ Dzielenie (20 / 4 = 5)",
-              vi: "Mọi trò chơi điện tử, ứng dụng và trang web đều sử dụng toán học liên tục. Khi bạn nhảy trong game, máy tính tính chiều cao của bạn bằng toán. Khi bạn mua hàng trực tuyến, nó cộng tổng bằng toán.\n\nPython có 4 toán tử cơ bản:\n+ Cộng (5 + 3 = 8)\n- Trừ (10 - 4 = 6)\n* Nhân (6 * 2 = 12)\n/ Chia (20 / 4 = 5)"
-            }
-          },
-          anatomy: {
-             title: { en: "Math Operators", pl: "Operatory Matematyczne", vi: "Toán Tử Toán Học" },
-             syntax: 'result = 500 - 50',
-             explanation: {
-                en: "The computer reads math from left to right, just like you. First it sees 500, then the - sign, then 50. It calculates 450 and stores it in 'result'.\n\nOrder matters! 10 - 5 is NOT the same as 5 - 10.",
-                pl: "Komputer czyta matematykę od lewej do prawej, tak jak ty. Najpierw widzi 500, potem znak -, potem 50. Oblicza 450 i zapisuje w 'wynik'.\n\nKolejność ma znaczenie! 10 - 5 to NIE to samo co 5 - 10.",
-                vi: "Máy tính đọc toán từ trái sang phải, giống như bạn. Đầu tiên nó thấy 500, sau đó dấu -, rồi 50. Nó tính 450 và lưu vào 'ket_qua'.\n\nThứ tự quan trọng! 10 - 5 KHÔNG giống 5 - 10."
-             }
-          },
-          trap: {
-             title: { en: "Division by Zero", pl: "Dzielenie przez Zero", vi: "Chia cho Không" },
-             text: {
-                en: "NEVER divide by zero! It crashes programs instantly.\n\nWhy? Because mathematically, dividing by zero is undefined. If you try 10 / 0, Python will throw a 'ZeroDivisionError' and your program stops.\n\nAlways check if the divisor is zero before dividing!",
-                pl: "NIGDY nie dziel przez zero! Natychmiast zawiesza programy.\n\nDlaczego? Ponieważ matematycznie dzielenie przez zero jest niezdefiniowane. Jeśli spróbujesz 10 / 0, Python zgłosi 'ZeroDivisionError' i twój program się zatrzyma.\n\nZawsze sprawdzaj, czy dzielnik wynosi zero przed dzieleniem!",
-                vi: "KHÔNG BAO GIỜ chia cho không! Nó làm crash chương trình ngay lập tức.\n\nTại sao? Vì về mặt toán học, chia cho không là không xác định. Nếu bạn thử 10 / 0, Python sẽ báo lỗi 'ZeroDivisionError' và chương trình dừng.\n\nLuôn kiểm tra nếu số chia bằng không trước khi chia!"
-             }
-          },
-          rules: {
-            title: { en: "The PEMDAS Rule", pl: "Zasada PEMDAS", vi: "Quy tắc PEMDAS" },
-            text: {
-              en: "Python follows the same math rules you learned in school: PEMDAS (Parentheses, Exponents, Multiplication, Division, Addition, Subtraction).\n\n2 + 3 * 4 = 14 (NOT 20!)\n\nUse parentheses () to control order: (2 + 3) * 4 = 20",
-              pl: "Python przestrzega tych samych zasad matematycznych, których uczyłeś się w szkole: PEMDAS (Nawiasy, Potęgi, Mnożenie, Dzielenie, Dodawanie, Odejmowanie).\n\n2 + 3 * 4 = 14 (NIE 20!)\n\nUżyj nawiasów () by kontrolować kolejność: (2 + 3) * 4 = 20",
-              vi: "Python tuân theo các quy tắc toán bạn học ở trường: PEMDAS (Ngoặc, Mũ, Nhân, Chia, Cộng, Trừ).\n\n2 + 3 * 4 = 14 (KHÔNG phải 20!)\n\nDùng ngoặc () để kiểm soát thứ tự: (2 + 3) * 4 = 20"
-            },
-            codeSnippet: 'total = (initial_fuel - burn_rate) * 2'
-          },
-          guide: {
-            title: { en: "Logic Lab Briefing", pl: "Odprawa Laboratorium Logicznego", vi: "Tóm tắt Phòng thí nghiệm Logic" },
-            text: {
-              en: "In the next screen, you will calculate fuel consumption. You'll need to subtract the burn rate from the initial fuel to find how much remains for Sector B.",
-              pl: "Na następnym ekranie obliczysz zużycie paliwa. Będziesz musiał odjąć współczynnik spalania od początkowego paliwa, aby znaleźć, ile pozostaje na Sektor B.",
-              vi: "Ở màn hình tiếp theo, bạn sẽ tính tiêu thụ nhiên liệu. Bạn sẽ cần trừ tỷ lệ đốt từ nhiên liệu ban đầu để tìm ra còn bao nhiêu cho Khu vực B."
-            }
-          }
+          en: "Game developers use math to simulate physics in games.",
+          pl: "Twórcy gier używają matematyki do symulacji fizyki w grach.",
+          vi: "Nhà phát triển game dùng toán để mô phỏng vật lý trong game."
         }
       },
       quiz: {
-        challenge: { 
-          en: "Calculate the remaining fuel after one sector jump.", 
-          pl: "Oblicz pozostałe paliwo po jednym skoku sektorowym.", 
-          vi: "Tính nhiên liệu còn lại sau một lần nhảy khu vực." 
-        },
-        items: [
-          { id: 'v1', type: 'integer', value: 500 },
-          { id: 'v2', type: 'integer', value: 50 },
-          { id: 'v3', type: 'string', value: 'remaining' }
-        ],
-        labels: [
-          { id: 'l1', acceptedType: 'integer', name: 'INITIAL_FUEL', expectedItemId: 'v1' },
-          { id: 'l2', acceptedType: 'integer', name: 'BURN_RATE', expectedItemId: 'v2' },
-          { id: 'l3', acceptedType: 'string', name: 'RESULT_VAR', expectedItemId: 'v3' }
+        challenge: { en: "Computation Calibration", pl: "Kalibracja Obliczeń", vi: "Hiệu chuẩn Tính toán" },
+        steps: [
+          {
+            id: "m1",
+            question: { en: "Which operator is used for Multiplication?", pl: "Który operator służy do mnożenia?", vi: "Toán tử nào được dùng để Nhân?" },
+            options: ["x", "*", "^", "&"],
+            correctAnswer: "*",
+            hint: { en: "In programming, we use the asterisk symbol.", pl: "W programowaniu używamy symbolu gwiazdki.", vi: "Trong lập trình, chúng ta sử dụng ký hiệu dấu sao." }
+          },
+          {
+            id: "m2",
+            question: { en: "What is the result of 15 / 3?", pl: "Jaki jest wynik 15 / 3?", vi: "Kết quả của 15 / 3 là gì?" },
+            options: ["3", "5", "45", "12"],
+            correctAnswer: "5",
+            hint: { en: "How many times does 3 fit into 15?", pl: "Ile razy 3 mieści się w 15?", vi: "Số 3 nằm trong số 15 bao nhiêu lần?" }
+          }
         ]
       },
       project: {
-        title: { en: "Fuel Calculator", pl: "Kalkulator Paliwa", vi: "Máy Tính Nhiên Liệu" },
-        instructions: { 
-          en: "Write a program that calculates remaining fuel:\n\ninitial_fuel = 500\nburn_rate = 50\nremaining = initial_fuel - burn_rate\nprint(remaining)", 
-          pl: "Napisz program, który oblicza pozostałe paliwo:\n\npoczatkowe_paliwo = 500\nwspolczynnik_spalania = 50\npozostale = poczatkowe_paliwo - wspolczynnik_spalania\nprint(pozostale)", 
-          vi: "Viết chương trình tính nhiên liệu còn lại:\n\nnhien_lieu_ban_dau = 500\nty_le_dot = 50\ncon_lai = nhien_lieu_ban_dau - ty_le_dot\nprint(con_lai)" 
-        }
+        missionId: "PY-01-02-DEPLOY",
+        title: { en: "Fuel Calculation", pl: "Obliczanie Paliwa", vi: "Tính Toán Nhiên Liệu" },
+        requirement: { 
+          en: "Calculate total energy needed: multiply 100 by 5.",
+          pl: "Oblicz całkowitą potrzebną energię: pomnóż 100 przez 5.",
+          vi: "Tính tổng năng lượng cần thiết: nhân 100 với 5."
+        },
+        template: "total_energy = ________",
+        expectedCode: "total_energy = 100 * 5"
       }
     }
   },
@@ -346,72 +344,47 @@ export const MISSION_REGISTRY: MissionLevel[] = [
             }
           },
           anatomy: {
-             title: { en: "Math Syntax", pl: "Składnia Matematyczna", vi: "Cú pháp Toán học" },
-             syntax: 'result = start_value - consumption',
+             title: { en: "Math Operators", pl: "Operatory Matematyczne", vi: "Toán Tử Toán Học" },
+             text: { 
+               en: "The core of the Fuel Computer works by evaluating expressions. You provide the name, and Python provides the calculation.",
+               pl: "Rdzeń komputera paliwowego działa poprzez ocenę wyrażeń. Ty podajesz nazwę, a Python zapewnia obliczenia.",
+               vi: "Lõi của Máy tính Nhiên liệu hoạt động bằng cách đánh giá các biểu thức. Bạn cung cấp tên và Python cung cấp tính toán."
+             },
+             syntax: 'result = 500 - 50',
              explanation: {
-                en: "Left Side = Right Side\n\nPython evaluates the RIGHT side first (performs the math), then stores the answer in the LEFT variable.\n\nExample:\nfuel = 500 - 120\n1. Python sees '500 - 120'\n2. Calculates: 380\n3. Stores 380 in 'fuel'\n\nNow 'fuel' equals 380!",
-                pl: "Lewa Strona = Prawa Strona\n\nPython najpierw ocenia PRAWĄ stronę (wykonuje matematykę), a następnie zapisuje odpowiedź w LEWEJ zmiennej.\n\nPrzykład:\npaliwo = 500 - 120\n1. Python widzi '500 - 120'\n2. Oblicza: 380\n3. Zapisuje 380 w 'paliwo'\n\nTeraz 'paliwo' wynosi 380!",
-                vi: "Bên Trái = Bên Phải\n\nPython đánh giá bên PHẢI trước (thực hiện toán), sau đó lưu câu trả lời vào biến bên TRÁI.\n\nVí dụ:\nnhien_lieu = 500 - 120\n1. Python thấy '500 - 120'\n2. Tính: 380\n3. Lưu 380 vào 'nhien_lieu'\n\nBây giờ 'nhien_lieu' bằng 380!"
+                en: "The computer reads math from left to right, just like you. First it sees 500, then the - sign, then 50. It calculates 450 and stores it in 'result'.\n\nOrder matters! 10 - 5 is NOT the same as 5 - 10.",
+                pl: "Komputer czyta matematykę od lewej do prawej, tak jak ty. Najpierw widzi 500, potem znak -, potem 50. Oblicza 450 i zapisuje w 'wynik'.\n\nKolejność ma znaczenie! 10 - 5 to NIE to samo co 5 - 10.",
+                vi: "Máy tính đọc toán từ trái sang phải, giống như bạn. Đầu tiên nó thấy 500, sau đó dấu -, rồi 50. Nó tính 450 và lưu vào 'ket_qua'.\n\nThứ tự quan trọng! 10 - 5 KHÔNG giống 5 - 10."
              }
           },
           trap: {
-             title: { en: "Wrong Order", pl: "Zła Kolejność", vi: "Thứ tự Sai" },
+             title: { en: "Division by Zero", pl: "Dzielenie przez Zero", vi: "Chia cho Không" },
              text: {
-                en: "Order matters in subtraction!\n\n500 - 120 = 380 ✅\n120 - 500 = -380 ❌ (NEGATIVE!)\n\nNegative fuel means you ran out. Always subtract the smaller number from the larger number when tracking resources.",
-                pl: "Kolejność ma znaczenie w odejmowaniu!\n\n500 - 120 = 380 ✅\n120 - 500 = -380 ❌ (UJEMNE!)\n\nUjemne paliwo oznacza, że skończyło się. Zawsze odejmuj mniejszą liczbę od większej podczas śledzenia zasobów.",
-                vi: "Thứ tự quan trọng trong phép trừ!\n\n500 - 120 = 380 ✅\n120 - 500 = -380 ❌ (ÂM!)\n\nNhiên liệu âm có nghĩa là bạn đã hết. Luôn trừ số nhỏ hơn từ số lớn hơn khi theo dõi tài nguyên."
+                en: "NEVER divide by zero! It crashes programs instantly.\n\nWhy? Because mathematically, dividing by zero is undefined. If you try 10 / 0, Python will throw a 'ZeroDivisionError' and your program stops.\n\nAlways check if the divisor is zero before dividing!",
+                pl: "NIGDY nie dziel przez zero! Natychmiast zawiesza programy.\n\nDlaczego? Ponieważ matematycznie dzielenie przez zero jest niezdefiniowane. Jeśli spróbujesz 10 / 0, Python zgłosi 'ZeroDivisionError' i twój program się zatrzyma.\n\nZawsze sprawdzaj, czy dzielnik wynosi zero przed dzieleniem!",
+                vi: "KHÔNG BAO GIỜ chia cho không! Nó làm crash chương trình ngay lập tức.\n\nTại sao? Vì về mặt toán học, chia cho không là không xác định. Nếu bạn thử 10 / 0, Python sẽ báo lỗi 'ZeroDivisionError' và chương trình dừng.\n\nLuôn kiểm tra nếu số chia bằng không trước khi chia!"
              }
           },
           rules: {
-            title: { en: "Variable Updates", pl: "Aktualizacje Zmiennych", vi: "Cập nhật Biến" },
+            title: { en: "The PEMDAS Rule", pl: "Zasada PEMDAS", vi: "Quy tắc PEMDAS" },
             text: {
-              en: "You can update a variable using itself:\n\nfuel = 500\nfuel = fuel - 120  # Now fuel is 380\nfuel = fuel - 120  # Now fuel is 260\n\nThis is how games track health, ammo, and resources over time!",
-              pl: "Możesz zaktualizować zmienną używając jej samej:\n\npaliwo = 500\npaliwo = paliwo - 120  # Teraz paliwo to 380\npaliwo = paliwo - 120  # Teraz paliwo to 260\n\nTak gry śledzą zdrowie, amunicję i zasoby w czasie!",
-              vi: "Bạn có thể cập nhật biến bằng chính nó:\n\nnhien_lieu = 500\nnhien_lieu = nhien_lieu - 120  # Bây giờ nhiên liệu là 380\nnhien_lieu = nhien_lieu - 120  # Bây giờ nhiên liệu là 260\n\nĐây là cách game theo dõi máu, đạn và tài nguyên theo thời gian!"
+              en: "Python follows the same math rules you learned in school: PEMDAS (Parentheses, Exponents, Multiplication, Division, Addition, Subtraction).\n\n2 + 3 * 4 = 14 (NOT 20!)\n\nUse parentheses () to control order: (2 + 3) * 4 = 20",
+              pl: "Python przestrzega tych samych zasad matematycznych, których uczyłeś się w szkole: PEMDAS (Nawiasy, Potęgi, Mnożenie, Dzielenie, Dodawanie, Odejmowanie).\n\n2 + 3 * 4 = 14 (NIE 20!)\n\nUżyj nawiasów () by kontrolować kolejność: (2 + 3) * 4 = 20",
+              vi: "Python tuân theo các quy tắc toán bạn học ở trường: PEMDAS (Ngoặc, Mũ, Nhân, Chia, Cộng, Trừ).\n\n2 + 3 * 4 = 14 (KHÔNG phải 20!)\n\nDùng ngoặc () để kiểm soát thứ tự: (2 + 3) * 4 = 20"
             },
-            codeSnippet: 'fuel = fuel - burn_rate'
+            codeSnippet: 'total = (initial_fuel - burn_rate) * 2'
           },
           guide: {
-            title: { en: "Mission Briefing", pl: "Odprawa Misji", vi: "Tóm tắt Nhiệm vụ" },
+            title: { en: "Logic Lab Briefing", pl: "Odprawa Laboratorium Logicznego", vi: "Tóm tắt Phòng thí nghiệm Logic" },
             text: {
-              en: "You are about to calculate if your ship has enough fuel to reach Sector B.\n\nGiven:\n- Initial Fuel: 600 units\n- Burn Rate per Sector: 180 units\n- Sectors to Travel: 3\n\nYour task: Calculate 'remaining_fuel' after 3 sectors.\n\nHint: Multiply burn rate by number of sectors, then subtract from initial fuel!",
-              pl: "Zaraz obliczysz, czy twój statek ma wystarczająco paliwa, aby dotrzeć do Sektora B.\n\nDane:\n- Początkowe Paliwo: 600 jednostek\n- Współczynnik Spalania na Sektor: 180 jednostek\n- Sektory do Podróży: 3\n\nTwoje zadanie: Oblicz 'pozostale_paliwo' po 3 sektorach.\n\nWskazówka: Pomnóż współczynnik spalania przez liczbę sektorów, potem odejmij od początkowego paliwa!",
-              vi: "Bạn sắp tính xem tàu của bạn có đủ nhiên liệu để đến Khu vực B không.\n\nCho:\n- Nhiên liệu Ban đầu: 600 đơn vị\n- Tỷ lệ Đốt mỗi Khu vực: 180 đơn vị\n- Khu vực phải Di chuyển: 3\n\nNhiệm vụ của bạn: Tính 'nhien_lieu_con_lai' sau 3 khu vực.\n\nGợi ý: Nhân tỷ lệ đốt với số khu vực, sau đó trừ từ nhiên liệu ban đầu!"
+              en: "In the next screen, you will calculate fuel consumption. You'll need to subtract the burn rate from the initial fuel to find out how much fuel remains for Sector B.",
+              pl: "Na następnym ekranie obliczysz zużycie paliwa. Będziesz musiał odjąć współczynnik spalania od początkowego paliwa, aby znaleźć, ile paliwa pozostaje na Sektor B.",
+              vi: "Ở màn hình tiếp theo, bạn sẽ tính toán mức tiêu thụ nhiên liệu. Bạn sẽ cần trừ tỷ lệ đốt từ nhiên liệu ban đầu để tìm ra còn bao nhiêu nhiên liệu cho Khu vực B."
             }
           }
         }
       },
-      quiz: {
-        challenge: { 
-          en: "Calculate the remaining fuel after traveling 3 sectors.", 
-          pl: "Oblicz pozostałe paliwo po podróży przez 3 sektory.", 
-          vi: "Tính nhiên liệu còn lại sau khi đi qua 3 khu vực." 
-        },
-        items: [
-          { id: 'v1', type: 'integer', value: 600 },
-          { id: 'v2', type: 'integer', value: 180 },
-          { id: 'v3', type: 'integer', value: 3 }
-        ],
-        labels: [
-          { id: 'l1', acceptedType: 'integer', name: 'INITIAL_FUEL', expectedItemId: 'v1' },
-          { id: 'l2', acceptedType: 'integer', name: 'BURN_RATE_PER_SECTOR', expectedItemId: 'v2' },
-          { id: 'l3', acceptedType: 'integer', name: 'NUM_SECTORS', expectedItemId: 'v3' }
-        ]
-      },
-      project: {
-        title: { 
-          en: "Deep Space Fuel Calculator", 
-          pl: "Kalkulator Paliwa Głębokiej Przestrzeni", 
-          vi: "Máy Tính Nhiên Liệu Vũ trụ Sâu" 
-        },
-        instructions: { 
-          en: "Write a program that calculates if you can reach Sector B:\n\ninitial_fuel = 600\nburn_rate = 180\nsectors = 3\ntotal_consumption = burn_rate * sectors\nremaining = initial_fuel - total_consumption\nprint(remaining)", 
-          pl: "Napisz program, który oblicza, czy możesz dotrzeć do Sektora B:\n\npoczatkowe_paliwo = 600\nwspolczynnik_spalania = 180\nsektory = 3\ncalkowite_zuzycie = wspolczynnik_spalania * sektory\npozostale = poczatkowe_paliwo - calkowite_zuzycie\nprint(pozostale)", 
-          vi: "Viết chương trình tính xem bạn có thể đến Khu vực B không:\n\nnhien_lieu_ban_dau = 600\nty_le_dot = 180\nkhu_vuc = 3\ntieu_thu_tong = ty_le_dot * khu_vuc\ncon_lai = nhien_lieu_ban_dau - tieu_thu_tong\nprint(con_lai)" 
-        },
-        outputTemplate: "citizen-id"
-      }
-    }
+    },
   },
   {
     id: "py-01-boss",
@@ -436,7 +409,29 @@ export const MISSION_REGISTRY: MissionLevel[] = [
         en: "Pass validation logic.",
         pl: "Przejdź walidację logiczną.",
         vi: "Vượt qua logic xác thực."
-    }
+    },
+    mastery: {
+      discovery: {
+        metaphorTitle: { en: "The Final Gate", pl: "Ostateczna Brama", vi: "Cổng Cuối Cùng" },
+        conceptDefinition: { en: "Combine everything.", pl: "Połącz wszystko.", vi: "Kết hợp tất cả." },
+        careerIntel: { en: "...", pl: "...", vi: "..." }
+      },
+      quiz: {
+        challenge: { en: "Verify system integrity.", pl: "Zweryfikuj spójność.", vi: "Xác minh hệ thống." },
+        correctAnswer: 'system.integrityCheck()',
+        options: [
+          'system.integrityCheck()',
+          'integrityCheck.system()',
+          'check.systemIntegrity()',
+          'system.checkIntegrity()'
+        ]
+      },
+      project: {
+        missionId: "PY-01-01-DEPLOY",
+        title: { en: "Master Override", pl: "Nadrzędne Nadpisanie", vi: "Ghi đè Bậc thầy" },
+        instructions: { en: "Complete the sequence.", pl: "Uzupełnij sekwencję.", vi: "Hoàn thành trình tự." }
+      }
+    },
   },
 
   // --- MODULE 2: NAVIGATION (Logic) ---
@@ -622,6 +617,11 @@ export const getMission = (id: string, lang: 'en' | 'pl' | 'vi' = 'en') => {
         title: mission.title[lang],
         description: mission.description[lang],
         careerContext: mission.careerContext[lang],
-        objective: mission.objective[lang]
+        objective: mission.objective[lang],
+        // Ensure mastery is passed through if it exists
+        mastery: mission.mastery ? {
+            ...mission.mastery,
+            // You can add further language mapping for nested titles here if needed
+        } : undefined
     };
 };

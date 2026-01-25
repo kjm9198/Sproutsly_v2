@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useUI } from "@/context/UIContext";
 import { LayoutDashboard, Target, Settings, Pin, PinOff, LogOut, Gamepad2, ShieldAlert, Terminal, Zap } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useClerk } from "@clerk/nextjs";
 import { useCurrentUser } from "@/hooks/use-current-user";
@@ -112,14 +113,14 @@ export default function Sidebar() {
           ${isPinned ? "bg-slate-900/40 backdrop-blur-md" : "bg-slate-950/20 backdrop-blur-2xl"}`}
       >
         {/* Brand & Pin Toggle */}
-        <div className="flex items-center justify-between h-20 px-6 border-b border-white/5 shrink-0">
+        <div className="flex items-center justify-between h-14 px-6 border-b border-white/5 shrink-0">
            <h2 className="text-xl font-black italic tracking-tighter text-white">SPROUTSLY</h2>
           
            <button 
                 onClick={() => setIsPinned(!isPinned)}
-                className={`p-1.5 rounded-md border transition-colors ${isPinned ? "bg-purple-600/20 border-purple-500/50 text-purple-400" : "border-white/10 text-slate-500 hover:text-white"}`}
+                className={`p-2 rounded-md border transition-colors ${isPinned ? "bg-purple-600/20 border-purple-500/50 text-purple-400" : "border-white/10 text-slate-500 hover:text-white"}`}
             >
-                {isPinned ? <Pin size={14} /> : <PinOff size={14} />}
+                {isPinned ? <Pin size={20} /> : <PinOff size={20} />}
             </button>
         </div>
 
@@ -148,7 +149,7 @@ export default function Sidebar() {
                         ];
                         // Also include old IDs just in case
                         const legacyIds = ['a-3', 'a-4'];
-                        const progress: Record<string, any> = {};
+                        const progress: Record<string, unknown> = {};
                         [...allLevelIds, ...legacyIds].forEach(id => {
                           progress[id] = {
                             stars: 3,
@@ -160,10 +161,10 @@ export default function Sidebar() {
                         localStorage.setItem("sproutly-game-progress", JSON.stringify(progress));
                         window.location.reload();
                       }}
-                      className="w-full flex items-center gap-4 px-4 py-1.5 mx-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 transition-all text-left"
+                      className="w-full flex items-center gap-5 px-5 py-4 mx-3 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 transition-all text-left group"
                     >
-                      <Zap size={18} className="text-amber-400" />
-                      <span className="text-xs font-bold uppercase tracking-widest">Unlock Missions</span>
+                      <Zap size={24} className="text-amber-400 group-hover:scale-110 transition-transform" />
+                      <span className="text-base font-bold uppercase tracking-widest">Unlock Missions</span>
                     </button>
                   </>
                 )}
@@ -221,7 +222,7 @@ export default function Sidebar() {
                >
                  <div className="flex items-center gap-4">
                    {user?.avatar ? (
-                     <img src={user.avatar} alt="User Avatar" className="h-10 w-10 rounded-full border border-white/10" />
+                     <Image src={user.avatar} alt="User Avatar" width={40} height={40} className="h-10 w-10 rounded-full border border-white/10" />
                    ) : (
                      <div className="h-10 w-10 rounded-full bg-slate-800 border border-white/10 flex items-center justify-center text-sm text-white font-bold">
                        {user?.displayName?.[0] || "U"}

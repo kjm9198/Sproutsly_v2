@@ -23,16 +23,35 @@ export const FRIENDLY_MISSIONS: MissionIntel[] = [
     trackId: 'python',
     visualLogic: {
       nodes: [
-        { id: '1', label: 'Empty Box', position: { x: 100, y: 50 } },
-        { id: 'arrow', label: 'Assign', position: { x: 100, y: 150 } },
-        { id: '2', label: 'Box: user_id', position: { x: 100, y: 250 } }
+        { id: 'raw-data', label: '"Sprout-E"', type: 'string', position: { x: 50, y: 150 } },
+        { id: 'vacuum', label: 'ASSIGN (=)', type: 'process-node', position: { x: 225, y: 150 } },
+        { id: 'mem-slot', label: 'pilot_name', type: 'memory-slot', position: { x: 400, y: 150 } }
       ],
       edges: [
-        { id: 'e1', source: '1', target: 'arrow' },
-        { id: 'e2', source: 'arrow', target: '2' }
+        { 
+            id: 'e1', 
+            source: 'raw-data', 
+            target: 'vacuum', 
+            animated: true, 
+            label: 'Sucking Data',
+            style: { stroke: '#10b981', strokeWidth: '2' } 
+        },
+        { 
+            id: 'e2', 
+            source: 'vacuum', 
+            target: 'mem-slot', 
+            animated: true, 
+            style: { stroke: '#10b981', strokeDasharray: '5,5' } 
+        }
       ]
     },
-    liveDemo: { type: "playground-box", initialData: null }
+    liveDemo: { 
+        type: "playground-box", 
+        initialData: {
+            animation: "initialization-sequence",
+            duration: 3000
+        } 
+    }
   },
   {
     id: "py-01-02",
