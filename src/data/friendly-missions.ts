@@ -213,10 +213,10 @@ export const FRIENDLY_MISSIONS: MissionIntel[] = [
 ];
 
 export const getMissionWithIntel = (id: string, lang: 'en' | 'pl' | 'vi' = 'en') => {
-    // 1. Find registry data
-    const registryData = MISSION_REGISTRY.find(m => m.id === id);
+    // 1. Find registry data - Case Insensitive
+    const registryData = MISSION_REGISTRY.find(m => m.id.toLowerCase() === id.toLowerCase());
     // 2. Find visual logic (fallback to generic if not found)
-    const visualData = FRIENDLY_MISSIONS.find(m => m.id === id || m.registryId === id);
+    const visualData = FRIENDLY_MISSIONS.find(m => m.id.toLowerCase() === id.toLowerCase() || m.registryId?.toLowerCase() === id.toLowerCase());
 
     if (!registryData) return null;
 

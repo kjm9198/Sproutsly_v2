@@ -4,7 +4,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useUI } from "@/context/UIContext";
 import { LayoutDashboard, Target, Settings, Pin, PinOff, LogOut, Gamepad2, ShieldAlert, Terminal, Zap } from "lucide-react";
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useClerk } from "@clerk/nextjs";
 import { useCurrentUser } from "@/hooks/use-current-user";
@@ -103,14 +102,14 @@ export default function Sidebar() {
       <motion.aside
         initial={false}
         animate={{ 
-          width: isVisible ? (isSidebarCollapsed ? 80 : 280) : 0,
-          opacity: isVisible ? 1 : 0,
-          scale: isVisible ? 1 : 0.98,
+          width: isPinned ? (isSidebarCollapsed ? 80 : 280) : 0,
+          opacity: isPinned ? 1 : 0,
+          scale: isPinned ? 1 : 0.98,
         }}
         onMouseLeave={() => setIsHovered(false)}
         transition={{ type: "spring", stiffness: 300, damping: 30 }}
         className={`relative flex flex-col border border-white/5 shadow-2xl overflow-hidden shrink-0 h-full rounded-2xl transition-colors duration-500
-          ${isPinned ? "bg-slate-900/40 backdrop-blur-md" : "bg-slate-950/80 backdrop-blur-md"}`}
+          ${isPinned ? "bg-slate-900/40 backdrop-blur-md" : "bg-slate-950/20 backdrop-blur-2xl"}`}
       >
         {/* Brand & Pin Toggle */}
         <div className="flex items-center justify-between h-14 px-6 border-b border-white/5 shrink-0">
@@ -118,9 +117,9 @@ export default function Sidebar() {
           
            <button 
                 onClick={() => setIsPinned(!isPinned)}
-                className={`p-2 rounded-md border transition-colors ${isPinned ? "bg-purple-600/20 border-purple-500/50 text-purple-400" : "border-white/10 text-slate-500 hover:text-white"}`}
+                className={`p-3 rounded-xl border transition-all ${isPinned ? "bg-purple-600/20 border-purple-500/50 text-purple-400 shadow-[0_0_15px_rgba(168,85,247,0.2)]" : "border-white/10 text-slate-500 hover:text-white hover:bg-white/5"}`}
             >
-                {isPinned ? <Pin size={20} /> : <PinOff size={20} />}
+                {isPinned ? <Pin size={20} className="fill-current" /> : <PinOff size={20} />}
             </button>
         </div>
 
@@ -149,7 +148,7 @@ export default function Sidebar() {
                         ];
                         // Also include old IDs just in case
                         const legacyIds = ['a-3', 'a-4'];
-                        const progress: Record<string, unknown> = {};
+                        const progress: Record<string, any> = {};
                         [...allLevelIds, ...legacyIds].forEach(id => {
                           progress[id] = {
                             stars: 3,
@@ -170,9 +169,6 @@ export default function Sidebar() {
                 )}
               </SidebarGroup>
             </div>
-
-            {/* SPACER TO PUSH BOTTOM CONTENT */}
-            <div className="flex-1" />
         </div>
 
         {/* Profile/Logout Section */}
@@ -225,7 +221,7 @@ export default function Sidebar() {
                >
                  <div className="flex items-center gap-4">
                    {user?.avatar ? (
-                     <Image src={user.avatar} alt="User Avatar" width={40} height={40} className="h-10 w-10 rounded-full border border-white/10" />
+                     <img src={user.avatar} alt="User Avatar" className="h-10 w-10 rounded-full border border-white/10" />
                    ) : (
                      <div className="h-10 w-10 rounded-full bg-slate-800 border border-white/10 flex items-center justify-center text-sm text-white font-bold">
                        {user?.displayName?.[0] || "U"}
@@ -255,6 +251,18 @@ export default function Sidebar() {
              </div>
         </div>
       </motion.aside>
+
+      {/* 3. Backdrop (Optional): Darkens screen slightly when sidebar is expanded but NOT pinned */}
+      <AnimatePresence>
+        {isVisible && !isPinned && (
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black/40 backdrop-blur-[2px] z-40 pointer-events-none"
+          />
+        )}
+      </AnimatePresence>
     </>
   );
 }

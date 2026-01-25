@@ -394,14 +394,20 @@ function MissionsContent() {
                             {/* Node Header - Stage Number */}
                             <div className="absolute top-0 inset-x-0 h-10 border-b border-white/5 bg-white/5 flex items-center justify-center">
                                 <span className="text-xs text-slate-400 font-mono font-bold tracking-widest uppercase">
-                                  Node {stageNumber}
+                                  Level {stageNumber}
                                 </span>
                             </div>
 
                             {/* Center Icon */}
-                            <div className="flex-1 flex items-center justify-center relative w-full group-hover:scale-110 transition-transform duration-500">
+                            <div className="flex-1 flex flex-col items-center justify-center pt-8 relative w-full group-hover:scale-110 transition-transform duration-500">
                                 <div className={`absolute inset-0 bg-radial-gradient from-indigo-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500`} />
                                 <i className={`${getIconClass()} text-4xl lg:text-5xl relative z-10 drop-shadow-[0_0_15px_rgba(99,102,241,0.5)]`} />
+                                
+                                <div className="mt-4 px-4 text-center relative z-10">
+                                    <span className="text-[10px] font-black text-white/80 uppercase italic tracking-tighter leading-none group-hover:text-white transition-colors">
+                                        {mission.title || mission.id}
+                                    </span>
+                                </div>
                             </div>
 
                             {/* Stars indicator (Bottom) */}

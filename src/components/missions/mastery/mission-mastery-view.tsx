@@ -15,12 +15,8 @@ import {
   Loader2, 
   RotateCcw, 
   Terminal,
-  AlertTriangle,
-  Cpu,
-  ShieldAlert,
   Brain,
-  MoveRight,
-  ChevronRight
+  MoveRight
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import confetti from 'canvas-confetti';
@@ -39,76 +35,80 @@ type MasteryStage = "discovery" | "logic" | "project";
 export function MissionMasteryView({ mission, onBack, onComplete }: MissionMasteryViewProps) {
   const { t, locale } = useI18n();
   const { user } = useCurrentUser();
-  const [stage, setStage] = useState<MasteryStage>("discovery");
   
-  // Replay & Economy Logic
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const isReplay = (user as any)?.completedMissions?.includes(mission.id);
-
-  // Persistence
   const progressKey = `mission-progress-${mission.id}`;
-
-  useEffect(() => {
-    const saved = localStorage.getItem(progressKey);
-    if (saved) {
-      try {
+  
+  const [stage, setStage] = useState<MasteryStage>(() => {
+    if (typeof window === 'undefined') return "discovery";
+    try {
+      const saved = localStorage.getItem(`mission-progress-${mission.id}`);
+      if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed.stage && parsed.stage !== stage) setStage(parsed.stage);
-      } catch (e) {
-        console.error("Failed to load mission progress", e);
+        if (parsed.stage) return parsed.stage;
       }
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mission.id, progressKey]);
+    } catch (e) { console.error(e); }
+    return "discovery";
+  });
+  
+  // Replay logic
+  const userData = user as any; // Temporary bypass for standard user hook issues
+  const isReplay = userData?.completedMissions?.includes(mission.id);
 
-  // Resolve registry data
-  const registryId = mission.registryId || mission.id;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const registryData = (MISSION_REGISTRY as any[]).find((m: any) => m.id === registryId) as MissionLevel;
+  // Persistence of stage changes
+  useEffect(() => {
+    localStorage.setItem(progressKey, JSON.stringify({ stage }));
+  }, [stage, progressKey]);
+
+  const registryId = (mission.registryId || mission.id).toLowerCase();
+  const registryData = (MISSION_REGISTRY as MissionLevel[]).find((m) => m.id.toLowerCase() === registryId) as MissionLevel;
   const mastery = registryData?.mastery;
 
   const handleStageComplete = (currentStage: MasteryStage) => {
-    // Immediate transition without scanner
     if (currentStage === "discovery") setStage("logic");
-    if (currentStage === "logic") setStage("project");
-    if (currentStage === "project") {
-        // Clear progress so next playthrough is fresh
+    else if (currentStage === "logic") setStage("project");
+    else if (currentStage === "project") {
         localStorage.removeItem(progressKey);
-
         if (!isReplay) {
-            confetti({
-                particleCount: 150,
-                spread: 70,
-                origin: { y: 0.6 },
-                colors: ['#6366f1', '#a855f7', '#ec4899']
-            });
+            confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
         }
         onComplete();
     }
   };
 
   const handleReset = () => {
-    if (window.confirm(isReplay ? "Restart simulation?" : "Restart mission? Current progress will be reset.")) {
+    if (window.confirm("Restart simulation? progress will be reset.")) {
         localStorage.removeItem(progressKey);
         setStage("discovery");
     }
   };
 
-  if (!mastery) {
+  if (!registryData || !mastery) {
     return (
-      <div className="flex items-center justify-center h-full text-slate-400">
-        Mission content under construction...
+      <div className="absolute inset-0 z-[200] bg-slate-950 flex flex-col items-center justify-center p-20 text-center">
+        <Loader2 className="w-12 h-12 text-indigo-500 animate-spin mb-6" />
+        <h2 className="text-2xl font-black text-white italic uppercase tracking-tighter mb-2">Initializing System</h2>
+        <p className="text-slate-500 font-mono text-[10px] uppercase tracking-[0.3em]">Neural Link: {registryId || "Unknown"}</p>
+        <div className="mt-10 flex gap-4">
+            <button onClick={onBack} className="px-6 py-2 border border-white/10 text-slate-500 hover:text-white uppercase text-[10px] font-bold tracking-widest transition-colors">
+                Abort Protocol
+            </button>
+        </div>
       </div>
     );
   }
 
   return (
     <div className="relative w-full h-full flex flex-col z-0 overflow-hidden bg-slate-950">
+        {/* Background Layer */}
+        <div className="absolute inset-0 z-0 bg-slate-950 pointer-events-none">
+            <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[length:40px_40px]" />
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[1200px] h-[1200px] bg-indigo-500/5 rounded-full blur-[160px]" />
+        </div>
+
         {/* Main Floating Wrapper - HARD EDGE OVERHAUL */}
-        <main className="flex-grow flex flex-col w-full h-full max-w-7xl mx-auto p-10 z-10 relative">
-            
-             {/* Header */}
-            <header className="shrink-0 h-20 mb-8 flex items-center justify-between">
+        <main className="flex-grow flex flex-col w-full h-full max-w-7xl mx-auto p-6 lg:p-10 z-10 relative">
+            {/* HUD Header */}
+            <header className="shrink-0 h-20 mb-8 flex items-center justify-between border-b border-white/10 pb-8">
                 <div className="flex items-center gap-6">
                     <button 
                         onClick={onBack}
@@ -117,72 +117,60 @@ export function MissionMasteryView({ mission, onBack, onComplete }: MissionMaste
                         <ArrowLeft className="w-5 h-5 text-slate-400 group-hover:text-white" />
                     </button>
                     <div>
-                         <h2 className="text-2xl font-black text-white leading-tight uppercase tracking-tight">{registryData?.title[locale] || mission.id}</h2>
-                         <div className="flex items-center gap-3 text-sm text-slate-400 font-mono mt-1">
-                            <span className="uppercase tracking-widest text-indigo-400">{t.missions.tracks.python.title}</span>
+                         <h2 className="text-2xl font-black text-white uppercase italic tracking-tighter leading-none">
+                            {registryData?.title?.[locale as keyof typeof registryData.title] || mission.id}
+                         </h2>
+                         <div className="flex items-center gap-4 text-[9px] font-mono text-slate-500 uppercase tracking-[0.3em] mt-2">
+                            <span className="text-indigo-400">MOD {registryData?.module || "1"}</span>
                             <span>{"//"}</span>
-                            <span>Level {mission.id.split('-')[2]}</span>
-                            {isReplay && (
-                                <span className="ml-4 px-2 py-0.5 bg-yellow-500/10 border border-yellow-500/30 text-yellow-400 text-[10px] uppercase tracking-widest">
-                                    Simulation Mode: No XP Gain
-                                </span>
-                            )}
+                            <span className="text-white font-black">LEVEL {registryData?.level || "1"}</span>
+                            <span>{"//"}</span>
+                            <span>Sect {mission.id.split('-')[2] || "Alpha"}</span>
+                            {isReplay && <span className="text-amber-500 font-black ml-4">Simulation Replay</span>}
                         </div>
                     </div>
                 </div>
 
-                {/* Right Side: Progress + Controls */}
-                <div className="flex items-center gap-3">
-                     {/* Progress Tabs - SQUARED */}
+                <div className="flex items-center gap-4">
                      <div className="flex items-center gap-1 bg-slate-900 border border-white/10 p-1">
-                        <StageTab active={stage === "discovery"} completed={stage !== "discovery"} icon={BookOpen} label="Briefing" />
-                        <div className="w-4 h-px bg-white/10" />
+                        <StageTab active={stage === "discovery"} completed={stage !== "discovery"} icon={BookOpen} label="Discovery" />
                         <StageTab active={stage === "logic"} completed={stage === "project"} icon={Puzzle} label="Logic Lab" />
-                        <div className="w-4 h-px bg-white/10" />
-                        <StageTab active={stage === "project"} completed={false} icon={Code2} label="Deploy" />
+                        <StageTab active={stage === "project"} completed={false} icon={Code2} label="Project" />
                     </div>
-
-                    <button 
-                        onClick={handleReset}
-                        className="w-10 h-9.5 rounded-sm bg-slate-900 border border-white/10 flex items-center justify-center hover:bg-red-500/10 hover:border-red-500/30 hover:text-red-400 text-slate-600 transition-all"
-                        title="Restart Mission"
-                    >
+                    <button onClick={handleReset} title="Reset Protocol" className="w-10 h-10 bg-slate-900 border border-white/10 flex items-center justify-center hover:text-red-400 transition-all">
                         <RotateCcw className="w-4 h-4" />
                     </button>
                 </div>
             </header>
 
-            {/* Content Container - SQUARED & PADDED */}
-            <div className="flex-1 rounded-none overflow-hidden shadow-2xl bg-slate-900/40 backdrop-blur-xl border border-white/10 relative transition-all flex flex-col">
-                 
-                 <main className="flex-1 relative overflow-y-auto">
-                    <AnimatePresence mode="wait">
+            {/* Core Viewport - SQUARED & PADDED */}
+            <div className="flex-1 rounded-none border border-white/10 bg-black/40 backdrop-blur-3xl relative overflow-hidden flex flex-col shadow-2xl">
+                <AnimatePresence mode="wait">
                     {stage === "discovery" && (
                         <DiscoveryStage 
-                        key="discovery" 
-                        content={mastery.discovery.lessonPlan} 
-                        onNext={() => handleStageComplete("discovery")} 
-                        locale={locale}
+                            key="discovery" 
+                            content={mastery.discovery.lessonPlan} 
+                            onNext={() => handleStageComplete("discovery")} 
+                            locale={locale}
                         />
                     )}
                     {stage === "logic" && (
                         <LogicLabStage 
-                        key="logic" 
-                        content={registryData} 
-                        onNext={() => handleStageComplete("logic")} 
-                        locale={locale} 
+                            key="logic" 
+                            content={registryData} 
+                            onNext={() => handleStageComplete("logic")} 
+                            locale={locale} 
                         />
                     )}
                     {stage === "project" && (
                         <ProjectStage 
-                        key="project" 
-                        content={mastery.project} 
-                        locale={locale}
-                        onFinish={() => handleStageComplete("project")} 
+                            key="project" 
+                            content={mastery.project} 
+                            locale={locale}
+                            onFinish={() => handleStageComplete("project")} 
                         />
                     )}
-                    </AnimatePresence>
-                </main>
+                </AnimatePresence>
             </div>
         </main>
     </div>
@@ -207,7 +195,6 @@ function StageTab({ active, completed, icon: Icon, label }: { active: boolean; c
 
 // --- STAGE COMPONENTS ---
 
-// DiscoveryStage Component - THE TACTICAL BRIEFING (DIGITAL LOCKER METAPHOR)
 function DiscoveryStage({ content, onNext, locale }: { content: NonNullable<MissionLevel['mastery']>['discovery']['lessonPlan'], onNext: () => void, locale: string }) {
     const [step, setStep] = useState(0);
     const steps = Object.keys(content || {});
@@ -217,7 +204,6 @@ function DiscoveryStage({ content, onNext, locale }: { content: NonNullable<Miss
 
     return (
         <div className="h-full flex flex-col bg-[#020617] relative overflow-hidden">
-            {/* Top Navigation HUD */}
             <div className="flex w-full px-12 py-6 border-b border-white/5 bg-slate-900/20 backdrop-blur-md justify-between items-center relative z-20">
                 <div className="flex gap-3">
                     {steps.map((_, i) => (
@@ -233,7 +219,6 @@ function DiscoveryStage({ content, onNext, locale }: { content: NonNullable<Miss
             </div>
 
             <div className="flex-1 flex items-center justify-center p-12 lg:p-24 relative overflow-hidden">
-                {/* Background Decoration */}
                 <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-indigo-500/5 rounded-full blur-[120px] pointer-events-none" />
                 
                 <AnimatePresence mode="wait">
@@ -274,18 +259,9 @@ function DiscoveryStage({ content, onNext, locale }: { content: NonNullable<Miss
                                             </div>
                                         ))}
                                     </pre>
-                                    <div className="mt-6 pt-6 border-t border-white/5 flex items-center gap-3 text-emerald-500/60 text-[10px] uppercase tracking-widest font-bold">
-                                        <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                                        System Ready for Injection
-                                    </div>
                                 </motion.div>
                             ) : (
                                 <div className="aspect-square bg-slate-900/50 border border-white/5 rounded-full flex items-center justify-center relative">
-                                    <motion.div 
-                                        animate={{ rotate: 360 }}
-                                        transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
-                                        className="absolute inset-0 border-2 border-dashed border-indigo-500/10 rounded-full scale-110"
-                                    />
                                     <Brain className="w-32 h-32 text-indigo-500/20" />
                                 </div>
                             )}
@@ -294,7 +270,6 @@ function DiscoveryStage({ content, onNext, locale }: { content: NonNullable<Miss
                 </AnimatePresence>
             </div>
 
-            {/* Bottom Controls */}
             <div className="p-12 border-t border-white/5 flex justify-between items-center bg-black/40 backdrop-blur-2xl relative z-20">
                 <button 
                     onClick={() => setStep(s => Math.max(0, s - 1))}
@@ -306,19 +281,10 @@ function DiscoveryStage({ content, onNext, locale }: { content: NonNullable<Miss
                 
                 <button 
                     onClick={() => {
-                        if (step < steps.length - 1) {
-                            setStep(s => s + 1);
-                        } else {
-                            confetti({ 
-                                particleCount: 200, 
-                                spread: 90, 
-                                origin: { y: 0.8 },
-                                colors: ['#6366f1', '#10b881', '#ffffff'] 
-                            });
-                            onNext();
-                        }
+                        if (step < steps.length - 1) setStep(s => s + 1);
+                        else onNext();
                     }}
-                    className="group flex items-center gap-6 px-12 py-5 bg-white text-black font-black uppercase tracking-[0.2em] text-xs hover:bg-indigo-400 transition-all active:scale-95 shadow-[0_0_40px_rgba(255,255,255,0.1)]"
+                    className="group flex items-center gap-6 px-12 py-5 bg-white text-black font-black uppercase tracking-[0.2em] text-xs hover:bg-indigo-400 transition-all shadow-[0_0_40px_rgba(255,255,255,0.1)]"
                 >
                     {step === steps.length - 1 ? "Start Logic Lab" : "Continue Protocol"}
                     <MoveRight className="w-4 h-4 group-hover:translate-x-2 transition-transform" />
@@ -328,281 +294,107 @@ function DiscoveryStage({ content, onNext, locale }: { content: NonNullable<Miss
     );
 }
 
-// LogicLabStage Component - MULTI-STEP CALIBRATION HUD
-function LogicLabStage({ content, onNext, locale }: { content: MissionLevel; onNext: (data: Record<string, unknown>) => void; locale: string }) {
+function LogicLabStage({ content, onNext, locale }: { content: MissionLevel; onNext: (data: any) => void; locale: string }) {
   const [activeStep, setActiveStep] = useState(0);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [assemblySlots, setAssemblySlots] = useState<string[]>([]);
   const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  // CRITICAL GUARD - Support both multi-step and legacy single-question formats
-  if (!content || !content.mastery?.quiz) {
-    return (
-      <div className="h-full flex flex-col items-center justify-center bg-slate-950 text-slate-500 font-mono text-center p-8">
-        <Loader2 className="w-8 h-8 animate-spin mb-4 text-indigo-500 mx-auto" />
-        <p className="text-xs uppercase tracking-[0.3em]">Initializing Neural Link...</p>
-      </div>
-    );
-  }
-
-  const quiz = content.mastery.quiz;
-  const steps = quiz.steps || [];
-
-  if (steps.length === 0) {
-    return (
-      <div className="h-full flex flex-col items-center justify-center bg-slate-950 text-slate-400 font-mono">
-        <ShieldAlert className="w-8 h-8 mb-4 text-red-500" />
-        <p className="text-xs uppercase tracking-widest">Logic Manifest Corrupted</p>
-      </div>
-    );
-  }
-
+  const quiz = content.mastery?.quiz;
+  const steps = quiz?.steps || [];
   const currentStepData = steps[activeStep];
-  const tQuestion = currentStepData.question?.[locale as keyof typeof currentStepData.question] || currentStepData.question?.["en"] || "No question available.";
+
+  if (!currentStepData) return null;
 
   const handleVerify = () => {
     if (!selectedOption || isCorrect) return;
-
     if (selectedOption === currentStepData.correctAnswer) {
       setIsCorrect(true);
-      setError(null);
-
       if (activeStep < steps.length - 1) {
         setTimeout(() => {
           setIsCorrect(null);
           setSelectedOption(null);
-          setAssemblySlots([]); // Reset for next step
           setActiveStep(prev => prev + 1);
         }, 800);
       } else {
-        confetti({
-          particleCount: 150,
-          spread: 70,
-          origin: { y: 0.6 },
-          colors: ['#6366f1', '#10b881', '#ffffff']
-        });
-        setTimeout(() => {
-          onNext({ verified: true });
-        }, 1500);
+        setTimeout(() => onNext({ verified: true }), 1500);
       }
     } else {
       setIsCorrect(false);
-      setError(currentStepData.explanation?.[locale as keyof typeof currentStepData.explanation] || currentStepData.explanation?.["en"] || "Logical inconsistency detected. Syntax analysis failed.");
-      setTimeout(() => {
-        setIsCorrect(null);
-        setSelectedOption(null);
-      }, 2500);
+      setError(currentStepData.explanation?.[locale as keyof typeof currentStepData.explanation] || currentStepData.explanation?.["en"] || "Logical inconsistency.");
+      setTimeout(() => { setIsCorrect(null); setError(null); }, 2000);
     }
   };
 
   const handleAssemblyClick = (part: string) => {
     if (isCorrect) return;
-    
-    if (assemblySlots.includes(part)) {
-      setAssemblySlots(prev => prev.filter(p => p !== part));
-    } else if (assemblySlots.length < (currentStepData.parts?.length || 0)) {
-      const newSlots = [...assemblySlots, part];
-      setAssemblySlots(newSlots);
-      
-      if (newSlots.length === (currentStepData.parts?.length || 0)) {
-        if (newSlots.every((val, index) => val === currentStepData.parts?.[index])) {
-          setIsCorrect(true);
-          setError(null);
-          confetti({ 
-            particleCount: 80, 
-            spread: 60,
-            origin: { y: 0.6 }
-          });
-          
-          if (activeStep < steps.length - 1) {
-            setTimeout(() => {
-              setIsCorrect(null);
-              setAssemblySlots([]);
-              setSelectedOption(null);
-              setActiveStep(prev => prev + 1);
-            }, 1200);
-          } else {
-            setTimeout(() => {
-              onNext({ verified: true });
-            }, 2000);
-          }
+    const newSlots = assemblySlots.includes(part) ? assemblySlots.filter(p => p !== part) : [...assemblySlots, part].slice(0, currentStepData.parts?.length);
+    setAssemblySlots(newSlots);
+    if (newSlots.length === (currentStepData.parts?.length || 0)) {
+      if (newSlots.every((v, i) => v === currentStepData.parts?.[i])) {
+        setIsCorrect(true);
+        if (activeStep < steps.length - 1) {
+          setTimeout(() => { setIsCorrect(null); setAssemblySlots([]); setActiveStep(prev => prev + 1); }, 1200);
         } else {
-          setIsCorrect(false);
-          setError("Sequence integrity failed. Recalibrating...");
-          setTimeout(() => {
-            setAssemblySlots([]);
-            setIsCorrect(null);
-            setError(null);
-          }, 1500);
+          setTimeout(() => onNext({ verified: true }), 2000);
         }
+      } else {
+        setIsCorrect(false);
+        setError("Sequence integrity failed.");
+        setTimeout(() => { setAssemblySlots([]); setIsCorrect(null); setError(null); }, 1500);
       }
     }
   };
 
   return (
     <div className="h-full bg-slate-950 flex flex-col items-center justify-center p-12 relative overflow-hidden">
-        <div className="absolute inset-0 bg-[linear-gradient(rgba(99,102,241,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(99,102,241,0.03)_1px,transparent_1px)] bg-size-[40px_40px]" />
-        
         <div className="w-full max-w-2xl relative z-10">
-            {/* Step Indicators - CYBER-HUD STYLE */}
             <div className="flex justify-between mb-16 gap-3">
                 {steps.map((_, i) => (
                     <div key={i} className="flex-1">
-                        <motion.div 
-                            className={cn(
-                                "h-1 rounded-full transition-all duration-700",
-                                i <= activeStep ? "bg-indigo-500 shadow-[0_0_15px_#6366f1]" : "bg-white/10"
-                            )}
-                            animate={{ scaleX: i === activeStep ? [1, 1.05, 1] : 1 }}
-                            transition={{ repeat: i === activeStep ? Infinity : 0, duration: 2 }}
-                        />
-                        <div className={cn(
-                            "text-[9px] font-mono mt-2 tracking-widest uppercase font-bold",
-                            i <= activeStep ? "text-indigo-400" : "text-slate-600"
-                        )}>GATE_0{i + 1}</div>
+                        <div className={cn("h-1 rounded-full transition-all duration-700", i <= activeStep ? "bg-indigo-500 shadow-[0_0_15px_#6366f1]" : "bg-white/10")} />
+                        <div className={cn("text-[9px] font-mono mt-2 tracking-widest uppercase font-bold", i <= activeStep ? "text-indigo-400" : "text-slate-600")}>GATE_0{i + 1}</div>
                     </div>
                 ))}
             </div>
 
-            <AnimatePresence mode="wait">
-                <motion.div
-                    key={activeStep}
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -20 }}
-                    className="space-y-10"
-                >
-                    <div className="space-y-4">
-                        <div className="flex items-center gap-3">
-                            <span className="text-indigo-500 font-mono text-[10px] tracking-[0.3em] uppercase bg-indigo-500/10 px-3 py-1 border border-indigo-500/20">
-                                Neural Link Calibration
-                            </span>
-                            {currentStepData.type === "assembly" && (
-                                <span className="text-emerald-500 font-mono text-[10px] tracking-[0.3em] uppercase bg-emerald-500/10 px-3 py-1 border border-emerald-500/20">
-                                    Assembly Mode
-                                </span>
-                            )}
-                        </div>
-                        <h2 className="text-4xl font-bold text-white tracking-tight leading-tight">
-                            {tQuestion}
-                        </h2>
-                    </div>
+            <div className="space-y-10">
+                <h2 className="text-4xl font-bold text-white tracking-tight italic uppercase">
+                    {currentStepData.question[locale as keyof typeof currentStepData.question] || currentStepData.question["en"]}
+                </h2>
 
-                    {currentStepData.type === "assembly" ? (
-                        <div className="space-y-12">
-                            {/* The Digital Slots */}
-                            <div className="flex gap-4 justify-center">
-                                {(currentStepData.parts || []).map((_: string, i: number) => (
-                                    <motion.div 
-                                        key={i} 
-                                        animate={assemblySlots[i] ? { scale: [1, 1.05, 1], borderColor: ["#1e293b", "#6366f1", "#1e293b"] } : {}}
-                                        className={cn(
-                                            "w-40 h-24 border-2 border-dashed rounded-2xl flex items-center justify-center bg-slate-900/50 font-mono text-xl transition-all duration-500",
-                                            assemblySlots[i] ? "border-indigo-500 text-indigo-400 shadow-[0_0_20px_rgba(99,102,241,0.2)]" : "border-white/10 text-slate-700"
-                                        )}
-                                    >
-                                        {assemblySlots[i] || "---"}
-                                    </motion.div>
-                                ))}
-                            </div>
-
-                            {/* The Component Pool */}
-                            <div className="flex flex-wrap gap-4 justify-center">
-                                {(currentStepData.pool || []).map((part: string) => (
-                                    <motion.button
-                                        whileHover={{ scale: 1.05 }}
-                                        whileTap={{ scale: 0.95 }}
-                                        key={part}
-                                        onClick={() => handleAssemblyClick(part)}
-                                        className={cn(
-                                            "px-8 py-5 rounded-xl font-mono text-lg transition-all border-2",
-                                            assemblySlots.includes(part)
-                                                ? "bg-indigo-600 border-indigo-400 text-white shadow-[0_0_25px_rgba(99,102,241,0.4)]"
-                                                : "bg-slate-900/40 border-white/10 text-slate-400 hover:border-indigo-500 hover:text-white"
-                                        )}
-                                    >
-                                        {part}
-                                    </motion.button>
-                                ))}
-                            </div>
+                {currentStepData.type === "assembly" ? (
+                    <div className="space-y-12">
+                        <div className="flex gap-4 justify-center">
+                            {(currentStepData.parts || []).map((_, i) => (
+                                <div key={i} className={cn("w-40 h-24 border-2 border-dashed rounded-2xl flex items-center justify-center bg-slate-900 font-mono text-xl", assemblySlots[i] ? "border-indigo-500 text-indigo-400" : "border-white/10 text-slate-700")}>
+                                    {assemblySlots[i] || "---"}
+                                </div>
+                            ))}
                         </div>
-                    ) : (
-                        <div className="grid grid-cols-1 gap-4">
-                            {(currentStepData.options || []).map((option: string) => (
-                                <button
-                                    key={option}
-                                    onClick={() => setSelectedOption(option)}
-                                    className={cn(
-                                        "group p-6 border-2 transition-all duration-300 relative overflow-hidden text-left",
-                                        selectedOption === option 
-                                            ? "bg-indigo-500 border-indigo-400 text-white shadow-[0_0_20px_rgba(99,102,241,0.3)]" 
-                                            : "bg-white/5 border-white/5 text-slate-400 hover:border-indigo-500/30 hover:bg-indigo-500/5 hover:text-white"
-                                    )}
-                                >
-                                    <div className="flex items-center justify-between relative z-10 font-mono text-xl">
-                                        <span>{option}</span>
-                                        <ChevronRight className={cn(
-                                            "w-5 h-5 transition-all",
-                                            selectedOption === option ? "translate-x-0 opacity-100" : "translate-x-[-10px] opacity-0 group-hover:translate-x-0 group-hover:opacity-100"
-                                        )} />
-                                    </div>
+                        <div className="flex flex-wrap gap-4 justify-center">
+                            {(currentStepData.pool || []).map(part => (
+                                <button key={part} onClick={() => handleAssemblyClick(part)} className={cn("px-8 py-5 rounded-xl font-mono text-lg border-2", assemblySlots.includes(part) ? "bg-indigo-600 border-indigo-400 text-white" : "bg-slate-900 border-white/10 text-slate-400")}>
+                                    {part}
                                 </button>
                             ))}
                         </div>
-                    )}
-
-                    <div className="pt-8 space-y-4">
-                        <AnimatePresence>
-                            {(error || (currentStepData.type === "assembly" && isCorrect)) && (
-                                <motion.div 
-                                    initial={{ opacity: 0, y: 10 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    exit={{ opacity: 0 }}
-                                    className={cn(
-                                        "p-4 border text-[10px] uppercase font-bold tracking-widest flex items-center gap-3",
-                                        isCorrect ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-500" : "bg-red-500/10 border-red-500/30 text-red-500"
-                                    )}
-                                >
-                                    {isCorrect ? <CheckCircle2 className="w-4 h-4" /> : <AlertTriangle className="w-4 h-4" />}
-                                    {isCorrect ? "Sequence Verified. Synchronizing..." : error}
-                                </motion.div>
-                            )}
-                        </AnimatePresence>
-
-                        {currentStepData.type !== "assembly" && (
-                            <button 
-                                onClick={handleVerify}
-                                disabled={!selectedOption || isCorrect === true}
-                                className={cn(
-                                    "w-full py-6 font-black uppercase tracking-widest text-sm transition-all border-2 rounded-sm flex items-center justify-center gap-3",
-                                    selectedOption && isCorrect === null
-                                        ? "bg-indigo-600 text-white border-indigo-400 shadow-[0_0_30px_rgba(99,102,241,0.4)] hover:scale-[1.02]" 
-                                        : isCorrect 
-                                            ? "bg-emerald-600 border-emerald-400 text-white shadow-[0_0_30px_rgba(16,185,129,0.3)]"
-                                            : "bg-slate-900 text-slate-500 border-white/5 opacity-50 cursor-not-allowed"
-                                )}
-                            >
-                                {isCorrect ? (
-                                    <><CheckCircle2 className="w-5 h-5" /> Calibration Verified</>
-                                ) : (
-                                    <><Code2 className="w-5 h-5" /> {selectedOption ? "Verify Calibration" : "Select Sequence"}</>
-                                )}
-                            </button>
-                        )}
-
-                        {/* AI Helper - Calibration Assistance */}
-                        {!isCorrect && (
-                            <div className="flex justify-center pt-2">
-                                <AIHelperButton 
-                                    missionUrl={content.id} 
-                                    onHintReceived={(hint) => console.log("Calibration Aid:", hint)} 
-                                />
-                            </div>
-                        )}
                     </div>
-                </motion.div>
-            </AnimatePresence>
+                ) : (
+                    <div className="grid grid-cols-1 gap-4">
+                        {(currentStepData.options || []).map(option => (
+                            <button key={option} onClick={() => setSelectedOption(option)} className={cn("p-6 border-2 text-left font-mono text-xl uppercase italic", selectedOption === option ? "bg-indigo-500 border-indigo-400 text-white shadow-xl" : "bg-white/5 border-white/5 text-slate-400 hover:text-white")}>
+                                {option}
+                            </button>
+                        ))}
+                        <button onClick={handleVerify} disabled={!selectedOption || isCorrect === true} className="mt-8 w-full py-6 bg-white text-black font-black uppercase tracking-widest text-sm hover:bg-indigo-400 disabled:opacity-50">
+                            {isCorrect ? "VERIFIED" : "Execute Calibration"}
+                        </button>
+                    </div>
+                )}
+                {error && <div className="text-red-500 font-mono text-center text-xs uppercase tracking-widest animate-pulse">{error}</div>}
+            </div>
         </div>
     </div>
   );
@@ -665,7 +457,7 @@ function AIHelperButton({ missionUrl, onHintReceived }: { missionUrl: string; on
             onClick={handleAIHelp}
             disabled={isLoading || usageCount >= MAX_AI_USES_PER_DAY}
             className={cn(
-                "w-[180px] py-2 rounded-xs font-black uppercase tracking-widest text-[9px] transition-all flex items-center justify-center gap-2 border border-indigo-500/30",
+                "w-[180px] py-2 rounded-none font-black uppercase tracking-widest text-[9px] transition-all flex items-center justify-center gap-2 border border-indigo-500/30",
                 isLoading ? "bg-slate-800 text-slate-500 cursor-not-allowed" : 
                 usageCount >= MAX_AI_USES_PER_DAY ? "bg-red-950/20 text-red-700 cursor-not-allowed border-red-900/30" :
                 "bg-indigo-950/20 text-indigo-400 hover:bg-slate-900"
@@ -690,102 +482,61 @@ function AIHelperButton({ missionUrl, onHintReceived }: { missionUrl: string; on
   );
 }
 
-// ProjectStage Component - MULTI-SLOT KERNEL INJECTOR
 function ProjectStage({ content: project, onFinish, locale }: { content: NonNullable<MissionLevel['mastery']>['project']; onFinish: () => void; locale: string }) {
-  const [inputs, setInputs] = useState<string[]>(() => (project?.expectedCode?.split('\n') || []).map(() => ""));
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSuccess, setIsSuccess] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  // Safety Guard Utility
-  const checkMoralCode = (input: string): { safe: boolean; reason?: string } => {
-    // 1. Normalize: Remove special characters and convert to lowercase
-    const normalized = input.toLowerCase().replace(/[^a-zA-Z0-9]/g, '');
-    
-    // 2. Pattern Matching: Using abstract shapes to block toxic language
-    const toxicPatterns = [
-        /r[a4]c[1i]st/i, 
-        /h[a4]t[e3]/i,
-        /f[u4]ck/i,      // Added common blocks as per user request for "strictly blocked"
-        /sh[1i]t/i,
-        /n[1i]gg/i,
-        /sl[u4]r/i
-    ];
-
-    const isInvalid = toxicPatterns.some(pattern => pattern.test(normalized));
-    
-    if (isInvalid) {
-      return { safe: false, reason: "SAFETY_PROTOCOL_VIOLATION: Input violates the Moral Code. Injection Aborted." };
-    }
-    
-    return { safe: true };
-  };
-
-  // CRITICAL GUARD
-  if (!project) {
-    return (
-      <div className="h-full flex flex-col items-center justify-center bg-black text-slate-500 font-mono">
-        <Loader2 className="w-8 h-8 animate-spin mb-4 text-emerald-500" />
-        <p className="text-xs uppercase tracking-widest">Preparing Deployment Terminal...</p>
-      </div>
-    );
-  }
-
-  const expectedLines = project.expectedCode?.split('\n') || [];
-  const tRequirement = project.requirement?.[locale as keyof typeof project.requirement] || project.requirement?.["en"] || "No requirements provided.";
-  
-  // Parse expected lines into { varName }
+  const expectedLines = project?.expectedCode?.split('\n') || [];
   const fields = expectedLines.map(line => {
     const [varName] = line.split(' = ');
     return { varName: varName?.trim() || "" };
   });
 
-  const handleInputChange = (index: number, value: string) => {
-    const newInputs = [...inputs];
-    newInputs[index] = value;
-    setInputs(newInputs);
-    setError(null);
+  const [inputs, setInputs] = useState<string[]>(() => fields.map(() => ""));
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const checkMoralCode = (input: string) => {
+    const normalized = input.toLowerCase().replace(/[^a-zA-Z0-9]/g, '');
+    const toxic = [
+        /r[a4]c[1i]st/i, 
+        /h[a4]t[e3]/i,
+        /f[u4]ck/i,
+        /sh[1i]t/i,
+        /n[1i]gg/i,
+        /sl[u4]r/i
+    ];
+    return !toxic.some(pattern => pattern.test(normalized));
   };
 
-  const handleTerminalSubmit = async () => {
+  const handleSubmit = () => {
+    for (const input of inputs) {
+      if (!input.trim()) {
+        setError("DATA_EMPTY: All neural links must be established.");
+        return;
+      }
+      if (!checkMoralCode(input)) {
+        setError("SAFETY_PROTOCOL: Input violates the Moral Code. Injection Aborted.");
+        return;
+      }
+    }
+    const allShielded = inputs.every(val => /^['"].*?['"]$/.test(val.trim()));
+    if (!allShielded) {
+      setError("SYNTAX_ERROR: Strings must be wrapped in 'quotes' for injection.");
+      return;
+    }
+
     setIsSubmitting(true);
-    setError(null);
+    setIsSuccess(true);
+    
+    confetti({
+      particleCount: 200,
+      spread: 100,
+      origin: { y: 0.5 },
+      colors: ['#10b881', '#ffffff']
+    });
 
-    // Phase 1: Moral Check for all inputs
-    for (let i = 0; i < inputs.length; i++) {
-        const safetyStatus = checkMoralCode(inputs[i]);
-        if (!safetyStatus.safe) {
-            setError(safetyStatus.reason || "");
-            setIsSubmitting(false);
-            return;
-        }
-    }
-
-    // Phase 2: Logic Check (Quotes check)
-    const quotePattern = /^['"].*?['"]$/;
-    const allShielded = inputs.every(val => quotePattern.test(val.trim()));
-
-    if (allShielded) {
-      setIsSuccess(true);
-      confetti({
-        particleCount: 200,
-        spread: 100,
-        origin: { y: 0.5 },
-        colors: ['#10b881', '#ffffff']
-      });
-
-      setTimeout(() => {
-        onFinish();
-      }, 2500);
-    } else {
-      const missingIndex = inputs.findIndex(v => !quotePattern.test(v.trim()));
-      setError(`SHIELDING_ERROR: Field ${missingIndex + 1} is missing Data Shields (' ').`);
-      setIsSubmitting(false);
-      setTimeout(() => setError(null), 4000);
-    }
+    setTimeout(() => onFinish(), 2500);
   };
 
-  // Live Extraction and Shielding Warning
   const getLiveInfo = (index: number) => {
     const val = (inputs[index] || "").trim();
     const hasQuotes = /^['"].*?['"]$/.test(val);
@@ -793,155 +544,79 @@ function ProjectStage({ content: project, onFinish, locale }: { content: NonNull
     return { val: extracted, hasQuotes, raw: val };
   };
 
-  const hudData = fields.map((f, i) => ({ label: f.varName, ...getLiveInfo(i) }));
-
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 h-full bg-[#050505] overflow-hidden">
-        {/* Left: Tactical Terminal */}
-        <div className="p-10 lg:p-16 flex flex-col justify-center border-r border-white/5 bg-black relative">
-            <div className="absolute inset-0 opacity-10 pointer-events-none bg-[radial-gradient(circle_at_20%_20%,_#6366f1_0%,_transparent_50%)]" />
-            
-            <div className="relative z-10 space-y-8">
+    <div className="grid grid-cols-1 lg:grid-cols-2 h-full bg-black overflow-hidden">
+        <div className="p-16 flex flex-col justify-center border-r border-white/5 bg-black relative">
                 <div className="space-y-4">
                     <div className="flex items-center gap-3 text-emerald-500 font-mono text-[10px] tracking-[0.6em] mb-4 uppercase font-black">
-                        <Terminal className="w-4 h-4 shadow-[0_0_10px_currentColor]" /> Identity_Injection_Protocol
+                        <Terminal className="w-4 h-4" /> Identity_Injection_Protocol
                     </div>
-                    <h1 className="text-xl lg:text-2xl font-black text-white leading-tight uppercase italic tracking-tighter max-w-xl">
-                        {tRequirement}
+                    <h1 className="text-2xl font-black text-white italic uppercase leading-none tracking-tighter">
+                        {project?.requirement?.[locale as keyof typeof project.requirement] || project?.requirement?.["en"] || "Initialize Identity"}
                     </h1>
                 </div>
-
                 <div className="space-y-4">
-                    {fields.map((field, idx) => (
-                        <div key={idx} className="bg-slate-900/40 p-6 rounded-2xl border border-white/10 shadow-xl relative group flex items-center gap-4 overflow-hidden">
-                             <div className="font-mono text-xl text-indigo-400 select-none shrink-0 italic">
-                                {field.varName} <span className="text-white/20 ml-2">=</span>
-                             </div>
+                    {fields.map((field, i) => (
+                        <div key={i} className="bg-slate-900/40 p-8 border border-white/10 flex items-center gap-6 group hover:border-indigo-500/50 transition-colors">
+                             <div className="font-mono text-2xl text-indigo-400 italic shrink-0">{field.varName} =</div>
                              <input 
-                                autoFocus={idx === 0}
-                                spellCheck={false}
-                                className="flex-1 bg-transparent font-mono text-xl text-white focus:outline-none placeholder:text-white/5 selection:bg-indigo-500/30 w-full"
-                                value={inputs[idx]}
-                                onChange={(e) => handleInputChange(idx, e.target.value)}
+                                className="flex-1 bg-transparent font-mono text-2xl text-white outline-none placeholder:text-white/5" 
+                                value={inputs[i]} 
+                                onChange={e => {
+                                    const next = [...inputs]; 
+                                    next[i] = e.target.value; 
+                                    setInputs(next); 
+                                    setError(null);
+                                }} 
                                 placeholder="'...'"
                              />
-                             <div className="absolute bottom-1 right-4 text-[7px] text-slate-700 font-mono uppercase tracking-widest opacity-0 group-focus-within:opacity-100 transition-opacity">
-                                SLOT_{idx + 1} {'//'} ADDR_0x{idx * 16}
-                             </div>
                         </div>
                     ))}
                 </div>
-
                 <div className="space-y-4">
                     <AnimatePresence>
                         {error && (
                             <motion.div 
-                                initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-                                className="p-4 bg-red-500/10 border border-red-500/30 text-red-400 font-mono text-[10px] uppercase font-bold tracking-[0.2em] rounded-xl flex items-center gap-4"
+                                initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
+                                className="p-4 bg-red-500/10 border border-red-500/30 text-red-400 font-mono text-xs uppercase tracking-widest text-center"
                             >
-                                <AlertTriangle className="w-4 h-4 shrink-0 shadow-[0_0_15px_currentColor]" />
                                 {error}
                             </motion.div>
                         )}
                     </AnimatePresence>
-
                     <button 
-                        onClick={handleTerminalSubmit}
-                        disabled={isSubmitting || isSuccess || inputs.some(v => !v.trim())}
+                        onClick={handleSubmit} 
+                        disabled={isSubmitting || inputs.some(v => !v.trim())} 
                         className={cn(
-                            "w-full py-8 rounded-[2rem] font-black uppercase tracking-[0.4em] text-xs transition-all border-b-[6px] active:border-b-0 active:translate-y-1 flex items-center justify-center gap-3",
-                            isSuccess 
-                                ? "bg-emerald-600 border-emerald-900 text-white shadow-[0_20px_50px_rgba(16,185,129,0.3)]" 
-                                : inputs.some(v => !v.trim())
-                                    ? "bg-slate-900 border-slate-800 text-slate-700 cursor-not-allowed opacity-50"
-                                    : "bg-indigo-600 border-indigo-900 text-white shadow-[0_20px_50px_rgba(99,102,241,0.2)] hover:scale-[1.01]"
+                            "w-full py-10 bg-indigo-600 text-white font-black uppercase tracking-[0.4em] text-xs hover:bg-indigo-500 transition-all shadow-2xl disabled:opacity-50 disabled:bg-slate-900",
+                            isSuccess && "bg-emerald-600 hover:bg-emerald-500"
                         )}
                     >
-                        {isSuccess ? (
-                            <><CheckCircle2 className="w-5 h-5" /> Injection Confirmed</>
-                        ) : isSubmitting ? (
-                            <><Loader2 className="w-5 h-5 animate-spin" /> Analyzing Bitstream...</>
-                        ) : (
-                            <><Cpu className="w-5 h-5" /> Deploy Identity</>
-                        )}
+                        {isSuccess ? "IDENTITY VERIFIED" : isSubmitting ? "INJECTING SEQUENTIAL BOOT..." : "Deploy Identity"}
                     </button>
-                    {!isSuccess && (
-                        <div className="flex justify-center">
-                            <AIHelperButton missionUrl={project.missionId} onHintReceived={(h) => console.log(h)} />
-                        </div>
-                    )}
+                    {!isSubmitting && <div className="text-center text-[7px] text-slate-700 font-mono uppercase tracking-[0.5em]">Strings must be literal primitives wrapped in quotes</div>}
+                    
+                    <div className="flex justify-center">
+                        <AIHelperButton missionUrl={project?.missionId || "mission-error"} onHintReceived={() => {}} />
+                    </div>
                 </div>
-            </div>
         </div>
-
-        {/* Right: The Live Neural Link HUD */}
-        <div className="hidden lg:flex flex-col items-center justify-center bg-[#020617] relative p-16 overflow-hidden">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,_rgba(99,102,241,0.05)_0%,_transparent_70%)]" />
-            
-            <motion.div 
-                animate={{ y: [0, -10, 0] }}
-                transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-                className="w-full max-w-lg bg-indigo-500/[0.02] border border-white/5 p-12 rounded-[4rem] backdrop-blur-3xl shadow-2xl relative z-10 space-y-10"
-            >
-                <div className="flex justify-between items-start">
-                    <div className="w-16 h-16 bg-indigo-600 rounded-xl flex items-center justify-center shadow-[0_0_30px_rgba(99,102,241,0.4)]">
-                        <Cpu className="w-8 h-8 text-white" />
-                    </div>
-                    <div className="text-right space-y-1">
-                        <div className="text-[9px] text-slate-500 font-mono tracking-widest uppercase font-bold">Neural_Link_Monitor</div>
-                        <div className="text-white font-mono text-[10px]">ANALYSIS: REALTIME</div>
-                    </div>
-                </div>
-
-                <div className="space-y-6">
-                    {hudData.map((row, i) => (
-                        <div key={i} className="space-y-1">
-                            <div className="flex justify-between items-center pr-4">
-                                <div className="text-[8px] text-indigo-400 font-mono tracking-[0.4em] uppercase font-black">{row.label}</div>
-                                {!row.hasQuotes && row.raw.length > 0 && (
-                                    <motion.div 
-                                        initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-                                        className="text-[7px] text-amber-500 font-mono uppercase tracking-widest bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20 animate-pulse"
-                                    >
-                                        DATA_UNSHIELDED
-                                    </motion.div>
-                                )}
-                                {row.hasQuotes && (
-                                    <div className="text-[7px] text-emerald-500 font-mono uppercase tracking-widest">TYPE: STRING (SECURE)</div>
-                                )}
+        <div className="hidden lg:flex flex-col items-center justify-center bg-[#020617] p-16 relative">
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(99,102,241,0.05),transparent)] pointer-events-none" />
+            <div className="w-full max-w-sm space-y-10 relative z-10">
+                {fields.map((field, i) => {
+                    const info = getLiveInfo(i);
+                    return (
+                        <div key={i} className="bg-white/[0.02] border border-white/5 p-12 flex flex-col gap-4 relative overflow-hidden group">
+                            <span className="font-mono text-[10px] tracking-[0.4em] uppercase text-indigo-400">{field.varName.replace('_', ' ')}</span>
+                            <div className={cn("text-6xl font-black italic uppercase tracking-tighter transition-all duration-1000", info.val !== "---" ? "text-white" : "text-white/5")}>
+                                {info.val}
                             </div>
-                            <div className={cn("text-4xl font-black italic uppercase tracking-tighter transition-all duration-500", 
-                                row.val !== "---" ? "text-white" : "text-white/5")}>
-                                {row.val}
-                            </div>
+                            <div className={cn("absolute bottom-0 left-0 h-1 bg-indigo-500 transition-all duration-1000", info.val !== "---" ? "w-full" : "w-0")} />
                         </div>
-                    ))}
-                </div>
-
-                <div className="pt-8 border-t border-white/5 flex justify-between items-center text-[9px] font-mono font-bold uppercase tracking-widest text-slate-600">
-                    <div className="flex items-center gap-2">
-                        <div className={cn("w-2 h-2 rounded-full", isSuccess ? "bg-emerald-500" : "bg-amber-500")} />
-                        {isSuccess ? "LINK_ESTABLISHED" : "AWAITING_CALIBRATION"}
-                    </div>
-                    <div>SYNC: {hudData.filter(d => d.hasQuotes).length}/{fields.length}</div>
-                </div>
-            </motion.div>
-
-            {/* Success Overlay Info */}
-            <AnimatePresence>
-                {isSuccess && (
-                    <motion.div 
-                        initial={{ opacity: 0, scale: 0.9, y: 20 }}
-                        animate={{ opacity: 1, scale: 1, y: 0 }}
-                        className="mt-10 text-center space-y-2"
-                    >
-                        <p className="text-2xl font-mono text-emerald-400 font-black uppercase tracking-widest italic leading-tight">
-                            {project.successMessage?.[locale as keyof typeof project.successMessage] || project.successMessage?.["en"] || "Systems Online"}
-                        </p>
-                        <div className="text-slate-500 font-mono text-[8px] uppercase tracking-[0.6em] animate-pulse">Identity Verified by Kernel</div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
+                    );
+                })}
+            </div>
         </div>
     </div>
   );

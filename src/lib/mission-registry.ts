@@ -65,11 +65,6 @@ export interface MissionLevel {
       template?: string;
       expectedCode?: string;
       successMessage?: { en: string; pl: string; vi: string };
-      hints?: {
-        en: string[];
-        pl: string[];
-        vi: string[];
-      };
     };
   };
 }
