@@ -13,10 +13,11 @@ import {
   Fingerprint, 
   LucideIcon, 
   Loader2, 
-  RotateCcw, 
   Terminal,
   Brain,
-  MoveRight
+  MoveRight,
+  ShieldCheck,
+  Sparkles
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import confetti from 'canvas-confetti';
@@ -33,7 +34,7 @@ interface MissionMasteryViewProps {
 type MasteryStage = "discovery" | "logic" | "project";
 
 export function MissionMasteryView({ mission, onBack, onComplete }: MissionMasteryViewProps) {
-  const { t, locale } = useI18n();
+  const { locale } = useI18n();
   const { user } = useCurrentUser();
   
   const progressKey = `mission-progress-${mission.id}`;
@@ -50,35 +51,40 @@ export function MissionMasteryView({ mission, onBack, onComplete }: MissionMaste
     return "discovery";
   });
   
+  const [maxReachedStage, setMaxReachedStage] = useState<MasteryStage>(() => stage);
+  
   // Replay logic
-  const userData = user as any; // Temporary bypass for standard user hook issues
-  const isReplay = userData?.completedMissions?.includes(mission.id);
+  const isReplay = (user as { completedMissions?: string[] })?.completedMissions?.includes(mission.id);
 
   // Persistence of stage changes
   useEffect(() => {
     localStorage.setItem(progressKey, JSON.stringify({ stage }));
   }, [stage, progressKey]);
 
+  const updateMaxReached = (newStage: MasteryStage) => {
+    const stages: MasteryStage[] = ["discovery", "logic", "project"];
+    if (stages.indexOf(newStage) > stages.indexOf(maxReachedStage)) {
+      setMaxReachedStage(newStage);
+    }
+  };
+
   const registryId = (mission.registryId || mission.id).toLowerCase();
   const registryData = (MISSION_REGISTRY as MissionLevel[]).find((m) => m.id.toLowerCase() === registryId) as MissionLevel;
   const mastery = registryData?.mastery;
 
   const handleStageComplete = (currentStage: MasteryStage) => {
-    if (currentStage === "discovery") setStage("logic");
-    else if (currentStage === "logic") setStage("project");
-    else if (currentStage === "project") {
+    if (currentStage === "discovery") {
+      setStage("logic");
+      updateMaxReached("logic");
+    } else if (currentStage === "logic") {
+      setStage("project");
+      updateMaxReached("project");
+    } else if (currentStage === "project") {
         localStorage.removeItem(progressKey);
         if (!isReplay) {
             confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
         }
         onComplete();
-    }
-  };
-
-  const handleReset = () => {
-    if (window.confirm("Restart simulation? progress will be reset.")) {
-        localStorage.removeItem(progressKey);
-        setStage("discovery");
     }
   };
 
@@ -106,9 +112,9 @@ export function MissionMasteryView({ mission, onBack, onComplete }: MissionMaste
         </div>
 
         {/* Main Floating Wrapper - HARD EDGE OVERHAUL */}
-        <main className="flex-grow flex flex-col w-full h-full max-w-7xl mx-auto p-6 lg:p-10 z-10 relative">
+        <main className="flex-grow flex flex-col w-full h-full z-10 relative">
             {/* HUD Header */}
-            <header className="shrink-0 h-20 mb-8 flex items-center justify-between border-b border-white/10 pb-8">
+            <header className="shrink-0 h-20 flex items-center justify-between border-b border-white/5 px-8 lg:px-12 bg-slate-950/50 backdrop-blur-md">
                 <div className="flex items-center gap-6">
                     <button 
                         onClick={onBack}
@@ -132,19 +138,36 @@ export function MissionMasteryView({ mission, onBack, onComplete }: MissionMaste
                 </div>
 
                 <div className="flex items-center gap-4">
-                     <div className="flex items-center gap-1 bg-slate-900 border border-white/10 p-1">
-                        <StageTab active={stage === "discovery"} completed={stage !== "discovery"} icon={BookOpen} label="Discovery" />
-                        <StageTab active={stage === "logic"} completed={stage === "project"} icon={Puzzle} label="Logic Lab" />
-                        <StageTab active={stage === "project"} completed={false} icon={Code2} label="Project" />
+                     <div className="flex items-center gap-1 bg-slate-900 border border-white/5 p-1">
+                        <StageTab 
+                            active={stage === "discovery"} 
+                            completed={stage !== "discovery"} 
+                            icon={BookOpen} 
+                            label="Briefing" 
+                            onClick={() => setStage("discovery")}
+                        />
+                        <StageTab 
+                            active={stage === "logic"} 
+                            completed={stage === "project"} 
+                            icon={Puzzle} 
+                            label="Logic Lab" 
+                            disabled={!isReplay && maxReachedStage === "discovery"}
+                            onClick={() => setStage("logic")}
+                        />
+                        <StageTab 
+                            active={stage === "project"} 
+                            completed={false} 
+                            icon={Code2} 
+                            label="Project" 
+                            disabled={!isReplay && maxReachedStage !== "project"}
+                            onClick={() => setStage("project")}
+                        />
                     </div>
-                    <button onClick={handleReset} title="Reset Protocol" className="w-10 h-10 bg-slate-900 border border-white/10 flex items-center justify-center hover:text-red-400 transition-all">
-                        <RotateCcw className="w-4 h-4" />
-                    </button>
                 </div>
             </header>
 
             {/* Core Viewport - SQUARED & PADDED */}
-            <div className="flex-1 rounded-none border border-white/10 bg-black/40 backdrop-blur-3xl relative overflow-hidden flex flex-col shadow-2xl">
+            <div className="flex-1 relative overflow-hidden flex flex-col">
                 <AnimatePresence mode="wait">
                     {stage === "discovery" && (
                         <DiscoveryStage 
@@ -177,23 +200,105 @@ export function MissionMasteryView({ mission, onBack, onComplete }: MissionMaste
   );
 }
 
-function StageTab({ active, completed, icon: Icon, label }: { active: boolean; completed: boolean; icon: LucideIcon; label: string }) {
+function StageTab({ 
+    active, 
+    completed, 
+    icon: Icon, 
+    label, 
+    onClick, 
+    disabled 
+}: { 
+    active: boolean; 
+    completed: boolean; 
+    icon: LucideIcon; 
+    label: string;
+    onClick?: () => void;
+    disabled?: boolean;
+}) {
   return (
-    <div className={cn(
-      "relative flex items-center gap-2 px-4 py-2 rounded-none text-xs font-bold transition-all border border-transparent",
-      active ? "bg-indigo-600 text-white border-indigo-400" : 
-      completed ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" : "text-slate-500 hover:text-slate-300"
-    )}>
+    <button 
+      onClick={!active && !disabled ? onClick : undefined}
+      disabled={disabled}
+      className={cn(
+        "relative flex items-center gap-2 px-4 py-2 rounded-none text-xs font-bold transition-all border border-transparent disabled:opacity-30 disabled:cursor-not-allowed",
+        active ? "bg-indigo-600 text-white border-indigo-400" : 
+        completed ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20 hover:bg-emerald-500/20" : 
+        "text-slate-500 hover:text-slate-300 hover:bg-white/5"
+      )}
+    >
       {active && (
         <span className="absolute -top-1 -right-1 w-2 h-2 bg-indigo-400 shadow-[0_0_10px_currentColor] animate-pulse" />
       )}
       {completed ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Icon className="w-3.5 h-3.5" />}
       <span className="hidden md:inline uppercase tracking-wider">{label}</span>
-    </div>
+    </button>
   );
 }
 
 // --- STAGE COMPONENTS ---
+
+function SuccessOverlay({ title, message }: { title: string, message: string }) {
+    return (
+        <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="absolute inset-0 z-[100] flex flex-col items-center justify-center bg-slate-950/80 backdrop-blur-3xl"
+        >
+            <motion.div 
+                initial={{ scale: 0.8, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
+                className="relative flex flex-col items-center text-center p-12 lg:p-16"
+            >
+                <div className="absolute inset-0 bg-indigo-500 blur-3xl opacity-20 animate-pulse" />
+                
+                <motion.div 
+                    initial={{ y: 20, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    transition={{ delay: 0.4 }}
+                    className="relative mb-8"
+                >
+                    <div className="relative">
+                        <ShieldCheck className="w-24 h-24 text-indigo-500" />
+                        <motion.div
+                            animate={{ scale: [1, 1.2, 1], opacity: [0.5, 1, 0.5] }}
+                            transition={{ duration: 2, repeat: Infinity }}
+                            className="absolute inset-0 bg-indigo-500/20 rounded-full blur-xl"
+                        />
+                        <Sparkles className="absolute -top-4 -right-4 w-8 h-8 text-indigo-400 animate-bounce" />
+                    </div>
+                </motion.div>
+                
+                <h2 className="text-4xl lg:text-6xl font-black text-white italic tracking-tighter uppercase mb-4 relative">
+                    {title}
+                </h2>
+                
+                <p className="text-indigo-300 font-mono text-xs uppercase tracking-[0.3em] mb-8 opacity-60 relative">
+                    Protocols_Established_Sync_Complete
+                </p>
+
+                <p className="max-w-md text-slate-400 text-lg font-light leading-relaxed relative">
+                    {message}
+                </p>
+                
+                <div className="mt-12 flex gap-2">
+                    {[1, 2, 3].map(i => (
+                        <motion.div 
+                            key={i}
+                            animate={{ opacity: [0.2, 1, 0.2] }}
+                            transition={{ duration: 1, delay: i * 0.2, repeat: Infinity }}
+                            className="w-2 h-2 rounded-full bg-indigo-500"
+                        />
+                    ))}
+                </div>
+
+                <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent" />
+                <div className="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent" />
+            </motion.div>
+        </motion.div>
+    );
+}
 
 function DiscoveryStage({ content, onNext, locale }: { content: NonNullable<MissionLevel['mastery']>['discovery']['lessonPlan'], onNext: () => void, locale: string }) {
     const [step, setStep] = useState(0);
@@ -218,51 +323,61 @@ function DiscoveryStage({ content, onNext, locale }: { content: NonNullable<Miss
                 </div>
             </div>
 
-            <div className="flex-1 flex items-center justify-center p-12 lg:p-24 relative overflow-hidden">
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-indigo-500/5 rounded-full blur-[120px] pointer-events-none" />
+            <div className="flex-1 flex items-center justify-center p-8 lg:p-16 relative overflow-hidden">
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[1000px] h-[1000px] bg-indigo-500/5 rounded-full blur-[160px] pointer-events-none" />
                 
                 <AnimatePresence mode="wait">
                     <motion.div 
                         key={step}
-                        initial={{ opacity: 0, x: 40, filter: "blur(10px)" }}
-                        animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
-                        exit={{ opacity: 0, x: -40, filter: "blur(10px)" }}
-                        className="max-w-5xl w-full grid grid-cols-1 lg:grid-cols-2 gap-20 items-center z-10"
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -20 }}
+                        className="w-full max-w-[1600px] grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-32 items-center z-10"
                     >
-                        <div className="space-y-8">
+                        <div className="space-y-6 lg:space-y-10 flex flex-col justify-center min-h-[500px]">
                             <motion.div 
                                 initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-                                className="inline-block px-3 py-1 bg-indigo-500/10 border border-indigo-500/20 rounded-full text-indigo-400 font-mono text-[10px] uppercase tracking-widest"
+                                className="inline-block px-4 py-1.5 bg-indigo-500/10 border border-indigo-500/20 rounded-sm text-indigo-400 font-mono text-[10px] uppercase tracking-[0.4em] w-fit"
                             >
                                 Technical Briefing 0{step + 1}
                             </motion.div>
-                            <h1 className="text-6xl lg:text-8xl font-black text-white tracking-tighter leading-[0.9] italic uppercase">
+                            <h1 className="text-6xl lg:text-9xl font-black text-white tracking-tighter leading-[0.85] italic uppercase min-h-[1.7em] flex items-center">
                                 {currentData.title[locale as keyof typeof currentData.title] || currentData.title["en"]}
                             </h1>
-                            <p className="text-xl text-slate-400 leading-relaxed font-light max-w-lg">
+                            <p className="text-xl lg:text-2xl text-slate-400 leading-relaxed font-light max-w-xl">
                                 {currentData.text[locale as keyof typeof currentData.text] || currentData.text["en"]}
                             </p>
                         </div>
 
-                        <div className="relative group">
+                        <div className="relative flex justify-center w-full">
                             {currentData.codeSnippet ? (
                                 <motion.div 
-                                    initial={{ scale: 0.95 }} animate={{ scale: 1 }}
-                                    className="bg-black/80 border border-white/10 p-10 rounded-2xl font-mono text-indigo-300 shadow-2xl relative group overflow-hidden"
+                                    initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }}
+                                    className="w-full h-[400px] bg-slate-900/40 border border-white/10 p-8 lg:p-12 rounded-none font-mono text-indigo-300 shadow-2xl relative overflow-hidden flex flex-col"
                                 >
-                                    <div className="absolute top-0 right-0 p-3 text-[8px] text-white/20 uppercase tracking-[0.4em] font-bold">Live_Syntax_Monitor</div>
-                                    <pre className="text-lg leading-loose">
-                                        {currentData.codeSnippet.split('\n').map((line: string, i: number) => (
-                                            <div key={i} className="flex gap-6">
-                                                <span className="text-white/10 w-4">{i+1}</span>
-                                                <span className={cn(line.includes('Error') ? "text-red-400" : "text-indigo-300")}>{line}</span>
-                                            </div>
-                                        ))}
-                                    </pre>
+                                    <div className="absolute top-0 right-0 p-4 text-[9px] text-white/30 uppercase tracking-[0.4em] font-bold">Live_Execution_Environment</div>
+                                    <div className="flex-1 overflow-y-auto scrollbar-none pt-4">
+                                        <pre className="text-lg lg:text-xl leading-relaxed">
+                                            {currentData.codeSnippet.split('\n').map((line: string, i: number) => (
+                                                <div key={i} className="flex gap-8">
+                                                    <span className="text-white/5 w-6 select-none">{i+1}</span>
+                                                    <span className={cn(line.includes('Error') || line.includes('CRASH') ? "text-red-400" : "text-indigo-400")}>{line}</span>
+                                                </div>
+                                            ))}
+                                        </pre>
+                                    </div>
+                                    <div className="mt-4 pt-4 border-t border-white/5 flex gap-4 text-[9px] font-mono text-slate-600 uppercase tracking-widest">
+                                        <span>Status: Connected</span>
+                                        <span>Sync: 100%</span>
+                                    </div>
                                 </motion.div>
                             ) : (
-                                <div className="aspect-square bg-slate-900/50 border border-white/5 rounded-full flex items-center justify-center relative">
-                                    <Brain className="w-32 h-32 text-indigo-500/20" />
+                                <div className="w-full h-[400px] bg-indigo-500/5 border border-white/5 rounded-none flex flex-col items-center justify-center relative overflow-hidden group">
+                                    <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[length:20px_20px] opacity-20" />
+                                    <Brain className="w-48 h-48 text-indigo-500/10 group-hover:scale-110 transition-transform duration-1000" />
+                                    <div className="absolute bottom-8 left-1/2 -translate-x-1/2 text-[9px] font-mono text-slate-600 uppercase tracking-[0.5em] opacity-50">
+                                        Neural_Network_Idle
+                                    </div>
                                 </div>
                             )}
                         </div>
@@ -270,11 +385,11 @@ function DiscoveryStage({ content, onNext, locale }: { content: NonNullable<Miss
                 </AnimatePresence>
             </div>
 
-            <div className="p-12 border-t border-white/5 flex justify-between items-center bg-black/40 backdrop-blur-2xl relative z-20">
+            <div className="h-24 px-8 lg:px-12 border-t border-white/5 flex justify-between items-center bg-slate-950/80 backdrop-blur-3xl relative z-20">
                 <button 
                     onClick={() => setStep(s => Math.max(0, s - 1))}
                     disabled={step === 0}
-                    className="flex items-center gap-2 text-slate-500 hover:text-white transition-all uppercase tracking-[0.3em] text-[10px] font-black disabled:opacity-0"
+                    className="flex items-center gap-3 text-slate-500 hover:text-white transition-all uppercase tracking-[0.4em] text-[10px] font-black disabled:opacity-0"
                 >
                     <ArrowLeft className="w-4 h-4" /> Back
                 </button>
@@ -284,22 +399,23 @@ function DiscoveryStage({ content, onNext, locale }: { content: NonNullable<Miss
                         if (step < steps.length - 1) setStep(s => s + 1);
                         else onNext();
                     }}
-                    className="group flex items-center gap-6 px-12 py-5 bg-white text-black font-black uppercase tracking-[0.2em] text-xs hover:bg-indigo-400 transition-all shadow-[0_0_40px_rgba(255,255,255,0.1)]"
+                    className="group relative flex items-center gap-8 px-12 py-6 bg-white text-black font-black uppercase tracking-[0.3em] text-xs hover:bg-indigo-500 hover:text-white transition-all overflow-hidden"
                 >
-                    {step === steps.length - 1 ? "Start Logic Lab" : "Continue Protocol"}
-                    <MoveRight className="w-4 h-4 group-hover:translate-x-2 transition-transform" />
+                    <span className="relative z-10">{step === steps.length - 1 ? "Start Logic Lab" : "Continue Protocol"}</span>
+                    <MoveRight className="w-5 h-5 relative z-10 group-hover:translate-x-2 transition-transform" />
                 </button>
             </div>
         </div>
     );
 }
 
-function LogicLabStage({ content, onNext, locale }: { content: MissionLevel; onNext: (data: any) => void; locale: string }) {
+function LogicLabStage({ content, onNext, locale }: { content: MissionLevel; onNext: (data: { verified: boolean }) => void; locale: string }) {
   const [activeStep, setActiveStep] = useState(0);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [assemblySlots, setAssemblySlots] = useState<string[]>([]);
   const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [showSuccessOverlay, setShowSuccessOverlay] = useState(false);
 
   const quiz = content.mastery?.quiz;
   const steps = quiz?.steps || [];
@@ -311,14 +427,21 @@ function LogicLabStage({ content, onNext, locale }: { content: MissionLevel; onN
     if (!selectedOption || isCorrect) return;
     if (selectedOption === currentStepData.correctAnswer) {
       setIsCorrect(true);
+      confetti({
+        particleCount: 40,
+        spread: 70,
+        origin: { y: 0.7 },
+        colors: ['#6366f1', '#ffffff']
+      });
       if (activeStep < steps.length - 1) {
         setTimeout(() => {
           setIsCorrect(null);
           setSelectedOption(null);
           setActiveStep(prev => prev + 1);
-        }, 800);
+        }, 1200);
       } else {
-        setTimeout(() => onNext({ verified: true }), 1500);
+        setShowSuccessOverlay(true);
+        setTimeout(() => onNext({ verified: true }), 2500);
       }
     } else {
       setIsCorrect(false);
@@ -334,10 +457,17 @@ function LogicLabStage({ content, onNext, locale }: { content: MissionLevel; onN
     if (newSlots.length === (currentStepData.parts?.length || 0)) {
       if (newSlots.every((v, i) => v === currentStepData.parts?.[i])) {
         setIsCorrect(true);
+        confetti({
+          particleCount: 50,
+          spread: 60,
+          origin: { y: 0.7 },
+          colors: ['#6366f1', '#10b881']
+        });
         if (activeStep < steps.length - 1) {
-          setTimeout(() => { setIsCorrect(null); setAssemblySlots([]); setActiveStep(prev => prev + 1); }, 1200);
+          setTimeout(() => { setIsCorrect(null); setAssemblySlots([]); setActiveStep(prev => prev + 1); }, 1500);
         } else {
-          setTimeout(() => onNext({ verified: true }), 2000);
+          setShowSuccessOverlay(true);
+          setTimeout(() => onNext({ verified: true }), 2500);
         }
       } else {
         setIsCorrect(false);
@@ -349,48 +479,105 @@ function LogicLabStage({ content, onNext, locale }: { content: MissionLevel; onN
 
   return (
     <div className="h-full bg-slate-950 flex flex-col items-center justify-center p-12 relative overflow-hidden">
-        <div className="w-full max-w-2xl relative z-10">
-            <div className="flex justify-between mb-16 gap-3">
+        <AnimatePresence>
+          {showSuccessOverlay && (
+            <SuccessOverlay 
+              title="LOGIC_VERIFIED" 
+              message="Neural pathway successfully calibrated. Deploying to injection bridge." 
+            />
+          )}
+          {isCorrect && (
+            <motion.div 
+               initial={{ opacity: 0 }}
+               animate={{ opacity: 1 }}
+               exit={{ opacity: 0 }}
+               className="absolute inset-0 z-50 pointer-events-none bg-indigo-500/10 backdrop-blur-sm flex items-center justify-center"
+            >
+                <motion.div 
+                    initial={{ scale: 0.5, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    className="flex flex-col items-center gap-4"
+                >
+                    <div className="w-20 h-20 rounded-full bg-indigo-500 flex items-center justify-center shadow-[0_0_30px_#6366f1]">
+                        <ShieldCheck className="w-10 h-10 text-white" />
+                    </div>
+                    <span className="text-white font-mono text-xl tracking-[0.5em] uppercase font-black italic">Gate_Verified</span>
+                </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+        <div className="w-full max-w-6xl relative z-10">
+            <div className="flex justify-between mb-24 gap-8">
                 {steps.map((_, i) => (
                     <div key={i} className="flex-1">
-                        <div className={cn("h-1 rounded-full transition-all duration-700", i <= activeStep ? "bg-indigo-500 shadow-[0_0_15px_#6366f1]" : "bg-white/10")} />
-                        <div className={cn("text-[9px] font-mono mt-2 tracking-widest uppercase font-bold", i <= activeStep ? "text-indigo-400" : "text-slate-600")}>GATE_0{i + 1}</div>
+                        <motion.div 
+                            animate={i === activeStep ? { scaleY: [1, 1.5, 1] } : {}}
+                            transition={{ duration: 0.5, repeat: i === activeStep ? Infinity : 0 }}
+                            className={cn("h-1.5 rounded-full transition-all duration-700", i <= activeStep ? "bg-indigo-500 shadow-[0_0_20px_#6366f1]" : "bg-white/10")} 
+                        />
+                        <div className={cn("text-[10px] font-mono mt-3 tracking-[0.4em] uppercase font-black", i <= activeStep ? "text-indigo-400" : "text-slate-600")}>GATE_0{i + 1}</div>
                     </div>
                 ))}
             </div>
 
-            <div className="space-y-10">
-                <h2 className="text-4xl font-bold text-white tracking-tight italic uppercase">
+            <div className="space-y-32 min-h-[750px] flex flex-col justify-center py-12">
+                <h2 className="text-5xl lg:text-7xl font-bold text-white tracking-tight italic uppercase text-center leading-[1.3] max-w-5xl mx-auto">
                     {currentStepData.question[locale as keyof typeof currentStepData.question] || currentStepData.question["en"]}
                 </h2>
 
                 {currentStepData.type === "assembly" ? (
-                    <div className="space-y-12">
-                        <div className="flex gap-4 justify-center">
+                    <div className="space-y-48">
+                        <div className="flex flex-wrap gap-12 justify-center">
                             {(currentStepData.parts || []).map((_, i) => (
-                                <div key={i} className={cn("w-40 h-24 border-2 border-dashed rounded-2xl flex items-center justify-center bg-slate-900 font-mono text-xl", assemblySlots[i] ? "border-indigo-500 text-indigo-400" : "border-white/10 text-slate-700")}>
+                                <motion.div 
+                                    key={i} 
+                                    initial={false}
+                                    animate={assemblySlots[i] ? { scale: [0.95, 1.05, 1], borderColor: "#6366f1", backgroundColor: "rgba(99, 102, 241, 0.15)" } : { scale: 1, borderColor: "rgba(255,255,255,0.1)", backgroundColor: "rgba(15, 23, 42, 1)" }}
+                                    className={cn("w-72 h-40 border-2 border-dashed rounded-3xl flex items-center justify-center font-mono text-4xl transition-colors", assemblySlots[i] ? "text-indigo-400" : "text-slate-700")}
+                                >
                                     {assemblySlots[i] || "---"}
-                                </div>
+                                </motion.div>
                             ))}
                         </div>
-                        <div className="flex flex-wrap gap-4 justify-center">
+                        <div className="flex flex-wrap gap-12 justify-center">
                             {(currentStepData.pool || []).map(part => (
-                                <button key={part} onClick={() => handleAssemblyClick(part)} className={cn("px-8 py-5 rounded-xl font-mono text-lg border-2", assemblySlots.includes(part) ? "bg-indigo-600 border-indigo-400 text-white" : "bg-slate-900 border-white/10 text-slate-400")}>
+                                <motion.button 
+                                    key={part} 
+                                    whileHover={{ scale: 1.1, y: -12 }}
+                                    whileTap={{ scale: 0.9 }}
+                                    onClick={() => handleAssemblyClick(part)} 
+                                    className={cn(
+                                        "w-72 py-12 rounded-3xl font-mono text-3xl border-2 transition-all flex items-center justify-center text-center", 
+                                        assemblySlots.includes(part) ? "bg-indigo-600 border-indigo-400 text-white shadow-[0_0_80px_rgba(99,102,241,0.6)]" : "bg-slate-900 border-white/10 text-slate-400 hover:border-indigo-500 hover:text-white hover:bg-slate-800"
+                                    )}
+                                >
                                     {part}
-                                </button>
+                                </motion.button>
                             ))}
                         </div>
                     </div>
                 ) : (
-                    <div className="grid grid-cols-1 gap-4">
+                    <div className="grid grid-cols-1 gap-10 max-w-4xl mx-auto w-full">
                         {(currentStepData.options || []).map(option => (
-                            <button key={option} onClick={() => setSelectedOption(option)} className={cn("p-6 border-2 text-left font-mono text-xl uppercase italic", selectedOption === option ? "bg-indigo-500 border-indigo-400 text-white shadow-xl" : "bg-white/5 border-white/5 text-slate-400 hover:text-white")}>
+                            <motion.button 
+                                key={option} 
+                                whileHover={{ x: 20, backgroundColor: "rgba(255,255,255,0.12)" }}
+                                whileTap={{ scale: 0.98 }}
+                                onClick={() => setSelectedOption(option)} 
+                                className={cn("p-10 border-2 text-left font-mono text-3xl uppercase italic transition-all", selectedOption === option ? "bg-indigo-500 border-indigo-400 text-white shadow-[0_0_60px_rgba(99,102,241,0.4)]" : "bg-white/5 border-white/5 text-slate-400 hover:text-white")}
+                            >
                                 {option}
-                            </button>
+                            </motion.button>
                         ))}
-                        <button onClick={handleVerify} disabled={!selectedOption || isCorrect === true} className="mt-8 w-full py-6 bg-white text-black font-black uppercase tracking-widest text-sm hover:bg-indigo-400 disabled:opacity-50">
+                        <motion.button 
+                            whileHover={{ scale: 1.02 }}
+                            whileTap={{ scale: 0.98 }}
+                            onClick={handleVerify} 
+                            disabled={!selectedOption || isCorrect === true} 
+                            className="mt-16 w-full py-10 bg-white text-black font-black uppercase tracking-[0.6em] text-xl hover:bg-indigo-400 disabled:opacity-50 transition-colors"
+                        >
                             {isCorrect ? "VERIFIED" : "Execute Calibration"}
-                        </button>
+                        </motion.button>
                     </div>
                 )}
                 {error && <div className="text-red-500 font-mono text-center text-xs uppercase tracking-widest animate-pulse">{error}</div>}
@@ -545,7 +732,15 @@ function ProjectStage({ content: project, onFinish, locale }: { content: NonNull
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 h-full bg-black overflow-hidden">
+    <div className="grid grid-cols-1 lg:grid-cols-2 h-full bg-black overflow-hidden relative">
+        <AnimatePresence>
+            {isSuccess && (
+                <SuccessOverlay 
+                    title="INJECTION_SUCCESS" 
+                    message="Core identity established in the blockchain. Digital signature verified." 
+                />
+            )}
+        </AnimatePresence>
         <div className="p-16 flex flex-col justify-center border-r border-white/5 bg-black relative">
                 <div className="space-y-4">
                     <div className="flex items-center gap-3 text-emerald-500 font-mono text-[10px] tracking-[0.6em] mb-4 uppercase font-black">
