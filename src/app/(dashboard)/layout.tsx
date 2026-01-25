@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { SproutBot } from "@/components/missions/interactive/sprout-bot";
 
 function DashboardContent({ children }: { children: React.ReactNode }) {
-  const { isPinned, isSidebarCollapsed } = useUI();
+  const { isPinned } = useUI();
   const pathname = usePathname();
 
   // Show SproutBot ONLY on hub pages for now
@@ -21,10 +21,6 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
     : pathname === '/game-hub'
       ? 'User is on the Game Hub. Explain how to pick a sector and start a level.'
       : undefined;
-
-  const sidebarWidth = isPinned 
-    ? (isSidebarCollapsed ? "80px" : "280px") 
-    : "0px";
 
   return (
     <div className="min-h-screen w-full bg-[#020617] p-4 lg:p-8 overflow-hidden flex flex-col">

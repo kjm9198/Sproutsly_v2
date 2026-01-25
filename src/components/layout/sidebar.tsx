@@ -59,7 +59,7 @@ const SidebarLink = ({ icon: Icon, label, href, active, sm = false }: { icon: Si
 
 export default function Sidebar() {
   const [isHovered, setIsHovered] = useState(false);
-  const { isPinned, setIsPinned } = useUI();
+  const { isPinned, setIsPinned, isSidebarCollapsed } = useUI();
   const { signOut } = useClerk();
   const { user } = useCurrentUser();
   const { t } = useI18n();
@@ -103,9 +103,9 @@ export default function Sidebar() {
       <motion.aside
         initial={false}
         animate={{ 
-          width: isPinned ? (isSidebarCollapsed ? 80 : 280) : 0,
-          opacity: isPinned ? 1 : 0,
-          scale: isPinned ? 1 : 0.98,
+          width: isVisible ? (isSidebarCollapsed ? 80 : 280) : 0,
+          opacity: isVisible ? 1 : 0,
+          scale: isVisible ? 1 : 0.98,
         }}
         onMouseLeave={() => setIsHovered(false)}
         transition={{ type: "spring", stiffness: 300, damping: 30 }}
