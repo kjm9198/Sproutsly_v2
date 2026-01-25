@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { SproutBot } from "@/components/missions/interactive/sprout-bot";
 
 function DashboardContent({ children }: { children: React.ReactNode }) {
-  const { isPinned, isSidebarCollapsed } = useUI();
+  const { isPinned } = useUI();
   const pathname = usePathname();
 
   // Show SproutBot ONLY on hub pages for now
@@ -23,15 +23,18 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
       : undefined;
 
   const sidebarWidth = isPinned 
-    ? (isSidebarCollapsed ? "80px" : "280px") 
+    ? "280px" 
     : "0px";
 
   return (
-    <div className="min-h-screen w-full bg-[#020617] p-4 lg:p-8 overflow-hidden flex flex-col">
-      <div className={`flex-1 w-full max-w-[1920px] mx-auto flex ${isPinned ? 'gap-6' : 'gap-0'} relative h-full transition-all duration-300`}>
+    <div className="min-h-screen w-full bg-[#020617] p-2 lg:p-4 overflow-hidden flex flex-col">
+      <div 
+        className={`flex-1 w-full max-w-[1920px] mx-auto flex relative h-full transition-all duration-300`}
+        style={{ paddingLeft: isPinned ? "280px" : "0px" }}
+      >
         <Sidebar />
         <main
-          className="flex-1 w-full transition-all duration-300 ease-in-out relative flex flex-col h-full bg-slate-900/20 rounded-2xl border border-white/5 backdrop-blur-sm overflow-hidden"
+          className="flex-1 w-full transition-all duration-300 ease-in-out relative flex flex-col h-full bg-slate-950/20 rounded-2xl border border-white/5 overflow-hidden shadow-2xl"
         >
           {children}
           {showBot && (

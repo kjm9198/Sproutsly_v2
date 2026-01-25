@@ -42,14 +42,10 @@ const SidebarLink = ({ icon: Icon, label, href, active, sm = false }: { icon: Si
             className="absolute left-0 top-1/2 -translate-y-1/2 h-10 w-1.5 bg-purple-500 rounded-r-full shadow-[0_0_15px_#a855f7]" 
           />
       )}
-      
-      {active && (
-        <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-      )}
 
-      <Icon size={24} className={`transition-all ${active ? 'text-purple-400 drop-shadow-[0_0_8px_rgba(168,85,247,0.5)]' : 'group-hover:scale-110'}`} />
+      <Icon size={24} className={`shrink-0 transition-all ${active ? 'text-purple-400 drop-shadow-[0_0_8px_rgba(168,85,247,0.5)]' : 'group-hover:scale-110'}`} />
       
-      <span className={`text-base font-bold uppercase tracking-widest transition-colors ${active ? 'text-white' : 'text-slate-400 group-hover:text-white'}`}>
+      <span className={`text-base font-bold uppercase tracking-widest transition-colors ${active ? 'text-white' : 'text-slate-400 group-hover:text-white'} truncate`}>
         {label}
       </span>
     </Link>
@@ -58,7 +54,7 @@ const SidebarLink = ({ icon: Icon, label, href, active, sm = false }: { icon: Si
 
 export default function Sidebar() {
   const [isHovered, setIsHovered] = useState(false);
-  const { isPinned, setIsPinned, isSidebarCollapsed } = useUI();
+  const { isPinned, setIsPinned } = useUI();
   const { signOut } = useClerk();
   const { user } = useCurrentUser();
   const { t } = useI18n();
@@ -102,24 +98,23 @@ export default function Sidebar() {
       <motion.aside
         initial={false}
         animate={{ 
-          width: isPinned ? (isSidebarCollapsed ? 80 : 280) : 0,
-          opacity: isPinned ? 1 : 0,
-          scale: isPinned ? 1 : 0.98,
+          width: isVisible ? 280 : 0,
+          opacity: isVisible ? 1 : 0,
+          x: isVisible ? 0 : -20
         }}
         onMouseLeave={() => setIsHovered(false)}
         transition={{ type: "spring", stiffness: 300, damping: 30 }}
-        className={`relative flex flex-col border border-white/5 shadow-2xl overflow-hidden shrink-0 h-full rounded-2xl transition-colors duration-500
-          ${isPinned ? "bg-slate-900/40 backdrop-blur-md" : "bg-slate-950/20 backdrop-blur-2xl"}`}
+        className="fixed inset-y-0 left-0 flex flex-col border-r border-white/10 bg-slate-950/95 backdrop-blur-3xl shadow-2xl overflow-hidden shrink-0 transition-all duration-500 z-[100]"
       >
         {/* Brand & Pin Toggle */}
-        <div className="flex items-center justify-between h-14 px-6 border-b border-white/5 shrink-0">
-           <h2 className="text-xl font-black italic tracking-tighter text-white">SPROUTSLY</h2>
+        <div className="flex items-center justify-between h-16 px-6 border-b border-white/5 shrink-0">
+           <h2 className="text-xl font-black italic tracking-[0.1em] text-white">SPROUTSLY</h2>
           
            <button 
                 onClick={() => setIsPinned(!isPinned)}
-                className={`p-3 rounded-xl border transition-all ${isPinned ? "bg-purple-600/20 border-purple-500/50 text-purple-400 shadow-[0_0_15px_rgba(168,85,247,0.2)]" : "border-white/10 text-slate-500 hover:text-white hover:bg-white/5"}`}
+                className={`p-2.5 rounded-full transition-all ${isPinned ? "text-purple-400 bg-purple-500/10 shadow-[0_0_15px_rgba(168,85,247,0.2)]" : "text-slate-500 hover:text-white hover:bg-white/5"}`}
             >
-                {isPinned ? <Pin size={20} className="fill-current" /> : <PinOff size={20} />}
+                {isPinned ? <Pin size={18} className="fill-current" /> : <PinOff size={18} />}
             </button>
         </div>
 
@@ -217,18 +212,18 @@ export default function Sidebar() {
                {/* Profile Link */}
                <Link
                  href="/profile"
-                 className="w-full pt-4 border-t border-white/10 flex items-center justify-between hover:bg-white/5 transition-colors p-3 rounded-xl"
+                 className="w-full flex items-center justify-between hover:bg-white/5 transition-colors p-3 rounded-xl"
                >
                  <div className="flex items-center gap-4">
                    {user?.avatar ? (
-                     <img src={user.avatar} alt="User Avatar" className="h-10 w-10 rounded-full border border-white/10" />
+                     <img src={user.avatar} alt="User Avatar" className="h-10 w-10 rounded-full border border-white/10 shrink-0" />
                    ) : (
-                     <div className="h-10 w-10 rounded-full bg-slate-800 border border-white/10 flex items-center justify-center text-sm text-white font-bold">
+                     <div className="h-10 w-10 rounded-full bg-slate-800 border border-white/10 flex items-center justify-center text-sm text-white font-bold shrink-0">
                        {user?.displayName?.[0] || "U"}
                      </div>
                    )}
                    <div>
-                     <p className="text-base font-bold uppercase tracking-widest text-white">{user?.displayName || "User"}</p>
+                     <p className="text-base font-bold uppercase tracking-widest text-white truncate max-w-[120px]">{user?.displayName || "User"}</p>
                      <p className="text-sm font-bold uppercase tracking-widest text-emerald-500 italic">View Cadet File</p>
                    </div>
                  </div>
@@ -239,7 +234,7 @@ export default function Sidebar() {
                  onClick={() => signOut()}
                  className="flex items-center gap-4 w-full rounded-xl transition-all hover:bg-red-500/10 hover:text-red-400 group p-3"
                >
-                 <div className="h-10 w-10 rounded-full bg-slate-800 border border-white/10 flex items-center justify-center text-sm text-white font-bold">
+                 <div className="h-10 w-10 rounded-full bg-slate-800 border border-white/10 flex items-center justify-center text-sm text-white font-bold shrink-0">
                    <LogOut size={16} />
                  </div>
                
@@ -251,18 +246,6 @@ export default function Sidebar() {
              </div>
         </div>
       </motion.aside>
-
-      {/* 3. Backdrop (Optional): Darkens screen slightly when sidebar is expanded but NOT pinned */}
-      <AnimatePresence>
-        {isVisible && !isPinned && (
-          <motion.div 
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/40 backdrop-blur-[2px] z-40 pointer-events-none"
-          />
-        )}
-      </AnimatePresence>
     </>
   );
 }
