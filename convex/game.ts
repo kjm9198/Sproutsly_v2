@@ -10,17 +10,11 @@ export const reportFailure = mutation({
   handler: async (ctx) => {
     const user = await getCurrentAuthUser(ctx);
     
-    // 1. Check Pro Status (Unlimited Lives)
+    // 1. Check Pro/Admin Status
     const isPro = user.subscription?.status === "active" || user.role === "admin";
-    if (isPro) {
-      return { 
-        success: true, 
-        lives: 3, 
-        unlimited: true, 
-        cooldownExpiresAt: undefined 
-      };
-    }
-
+    // For development and testing of the game loop, we will still decrement lives 
+    // but we could bypass the cooldown later if needed.
+    
     // 2. Initialize gameState if missing
     const currentState = user.gameState || { lives: 3, cooldownExpiresAt: undefined };
     
@@ -88,5 +82,22 @@ export const checkIntegrity = mutation({
     }
 
     return currentState;
+  }
+});
+
+/**
+ * Force restores systems to full integrity.
+ * Used when joining a level to ensure the player starts fresh.
+ */
+export const restoreIntegrity = mutation({
+  handler: async (ctx) => {
+    const user = await getCurrentAuthUser(ctx);
+    await ctx.db.patch(user._id, {
+      gameState: {
+        lives: 3,
+        cooldownExpiresAt: undefined
+      }
+    });
+    return { success: true, lives: 3 };
   }
 });

@@ -160,7 +160,7 @@ export default function LevelPage() {
       };
 
   if (isPlaying) {
-    return <CommandCenter levelId={levelId} />;
+    return <CommandCenter levelId={levelId} onExit={() => setIsPlaying(false)} />;
   }
 
   return (

@@ -4,6 +4,7 @@ import React from "react";
 import { motion } from "framer-motion";
 import { LEVEL_CONFIGS, LevelConfig } from "./CommandCenter";
 import { SproutEIcon } from "./SproutEIcon";
+import { HazardBlock, SleekPhaseBlade, PassableWall } from "./GameEntities";
 
 interface GridPreviewProps {
   levelId?: string;
@@ -81,13 +82,10 @@ export default function GridPreview({ levelId, config: propConfig }: GridPreview
                 </div>
               )}
               {isHazard && (
-                <div className="w-6 h-6 rounded-full bg-red-600 shadow-[0_0_20px_#ef4444] animate-pulse" />
+                <HazardBlock size="full" className="rounded-lg" />
               )}
               {isWall && (
-                <div className="relative flex items-center justify-center">
-                   <div className="w-2.5 h-2.5 bg-red-500 rounded-full shadow-[0_0_10px_#ef4444]" />
-                   <div className="absolute w-[3px] h-8 bg-red-500 shadow-[0_0_12px_red]" />
-                </div>
+                <PassableWall size="full" className="rounded-lg" />
               )}
               {isStar && (
                 <motion.div 
@@ -99,7 +97,9 @@ export default function GridPreview({ levelId, config: propConfig }: GridPreview
                 </motion.div>
               )}
               {isSword && (
-                <img src="/sword.png" alt="Sword" className="w-6 h-6 drop-shadow-[0_0_5px_rgba(255,255,255,0.5)]" />
+                <div className="scale-75">
+                  <SleekPhaseBlade size="sm" active={true} />
+                </div>
               )}
               {isBoss && (
                 <div className="z-20 filter hue-rotate-[140deg] saturate-[2] drop-shadow-[0_0_15px_red] scale-110">

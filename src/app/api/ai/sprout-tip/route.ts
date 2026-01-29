@@ -7,6 +7,10 @@ import { api } from "@/../convex/_generated/api";
 const API_KEY = process.env.GEMINI_API_KEY;
 const CONVEX_URL = process.env.NEXT_PUBLIC_CONVEX_URL;
 
+export async function HEAD() {
+  return new Response(null, { status: 200 });
+}
+
 export async function POST(req: Request) {
   const { userId, getToken } = await auth();
   if (!userId) {

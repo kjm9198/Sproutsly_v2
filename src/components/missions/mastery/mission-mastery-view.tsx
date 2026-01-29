@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import confetti from 'canvas-confetti';
+import { HazardBlock, SleekPhaseBlade } from "@/components/game/GameEntities";
 
 const AI_USAGE_KEY = "sproutly-ai-usage";
 const MAX_AI_USES_PER_DAY = 3;
@@ -681,7 +682,7 @@ function ProjectStage({ content: project, onFinish, locale }: { content: NonNull
   const [isSuccess, setIsSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const checkMoralCode = (input: string) => {
+  const moralSafetyNormalizer = (input: string) => {
     const normalized = input.toLowerCase().replace(/[^a-zA-Z0-9]/g, '');
     const toxic = [
         /r[a4]c[1i]st/i, 
@@ -694,21 +695,75 @@ function ProjectStage({ content: project, onFinish, locale }: { content: NonNull
     return !toxic.some(pattern => pattern.test(normalized));
   };
 
+  const fieldNames = fields.map(f => f.varName);
+  const isLevel2 = fieldNames.includes('base_power') && fieldNames.includes('multiplier') && fieldNames.includes('total_usage');
+
+  const getSimState = () => {
+    const findInput = (name: string) => (inputs[fieldNames.indexOf(name)] || "").trim();
+    const hasQuotes = (val: string) => /^['"].*?['"]$/.test(val);
+    const anyQuoteError = inputs.some(v => v.trim() !== "" && hasQuotes(v.trim()));
+
+    let isCorrect = false;
+    if (isLevel2) {
+        const bpRaw = findInput('base_power');
+        const mRaw = findInput('multiplier');
+        const tuRaw = findInput('total_usage');
+        const isInt = (val: string) => /^\d+$/.test(val);
+        
+        if (isInt(bpRaw) && isInt(mRaw) && isInt(tuRaw)) {
+            const bp = parseInt(bpRaw);
+            const m = parseInt(mRaw);
+            const tu = parseInt(tuRaw);
+            isCorrect = (bp * m === tu) && (tu === 70);
+        }
+    }
+
+    return { isCorrect, isError: anyQuoteError };
+  };
+
+  const { isCorrect: simActive, isError: simError } = getSimState();
+
   const handleSubmit = () => {
     for (const input of inputs) {
       if (!input.trim()) {
         setError("DATA_EMPTY: All neural links must be established.");
         return;
       }
-      if (!checkMoralCode(input)) {
+      if (!moralSafetyNormalizer(input)) {
         setError("SAFETY_PROTOCOL: Input violates the Moral Code. Injection Aborted.");
         return;
       }
     }
-    const allShielded = inputs.every(val => /^['"].*?['"]$/.test(val.trim()));
-    if (!allShielded) {
-      setError("SYNTAX_ERROR: Strings must be wrapped in 'quotes' for injection.");
-      return;
+
+    if (isLevel2) {
+        const bpRaw = (inputs[fieldNames.indexOf('base_power')] || "").trim();
+        const mRaw = (inputs[fieldNames.indexOf('multiplier')] || "").trim();
+        const tuRaw = (inputs[fieldNames.indexOf('total_usage')] || "").trim();
+        const isInt = (v: string) => /^\d+$/.test(v);
+        
+        if (!isInt(bpRaw) || !isInt(mRaw) || !isInt(tuRaw)) {
+             if (inputs.some(v => /^['"].*?['"]$/.test(v.trim()))) {
+                 setError("SYNTAX_ERROR: Level 2 protocol requires Integer primitives. Remove 'quotes'.");
+             } else {
+                 setError("SYNTAX_ERROR: Values must be valid numerical Integers.");
+             }
+             return;
+        }
+
+        const bp = parseInt(bpRaw);
+        const m = parseInt(mRaw);
+        const tu = parseInt(tuRaw);
+
+        if (bp * m !== tu || tu !== 70) {
+            setError("LOGIC_ERROR: Power calibration mismatch. (base_power * multiplier) must equal 70.");
+            return;
+        }
+    } else {
+        const allShielded = inputs.every(val => /^['"].*?['"]$/.test(val.trim()));
+        if (!allShielded) {
+          setError("SYNTAX_ERROR: Strings must be wrapped in 'quotes' for injection.");
+          return;
+        }
     }
 
     setIsSubmitting(true);
@@ -727,7 +782,7 @@ function ProjectStage({ content: project, onFinish, locale }: { content: NonNull
   const getLiveInfo = (index: number) => {
     const val = (inputs[index] || "").trim();
     const hasQuotes = /^['"].*?['"]$/.test(val);
-    const extracted = val.match(/^['"](.*?)['"]$/)?.[1] || "---";
+    const extracted = val.match(/^['"](.*?)['"]$/)?.[1] || val || "---";
     return { val: extracted, hasQuotes, raw: val };
   };
 
@@ -750,25 +805,67 @@ function ProjectStage({ content: project, onFinish, locale }: { content: NonNull
                         {project?.requirement?.[locale as keyof typeof project.requirement] || project?.requirement?.["en"] || "Initialize Identity"}
                     </h1>
                 </div>
-                <div className="space-y-4">
-                    {fields.map((field, i) => (
-                        <div key={i} className="bg-slate-900/40 p-8 border border-white/10 flex items-center gap-6 group hover:border-indigo-500/50 transition-colors">
-                             <div className="font-mono text-2xl text-indigo-400 italic shrink-0">{field.varName} =</div>
-                             <input 
-                                className="flex-1 bg-transparent font-mono text-2xl text-white outline-none placeholder:text-white/5" 
-                                value={inputs[i]} 
-                                onChange={e => {
-                                    const next = [...inputs]; 
-                                    next[i] = e.target.value; 
-                                    setInputs(next); 
-                                    setError(null);
-                                }} 
-                                placeholder="'...'"
-                             />
-                        </div>
-                    ))}
+                <div className="space-y-4 mt-12">
+                    {fields.map((field, i) => {
+                        const val = inputs[i].trim();
+                        const isValidInt = /^\d+$/.test(val);
+                        const hasContent = val.length > 0;
+                        
+                        return (
+                            <motion.div 
+                                key={i} 
+                                animate={isValidInt ? { 
+                                    boxShadow: ["0 0 0px rgba(99,102,241,0)", "0 0 20px rgba(99,102,241,0.3)", "0 0 0px rgba(99,102,241,0)"],
+                                    borderColor: ["rgba(255,255,255,0.1)", "rgba(99,102,241,0.5)", "rgba(255,255,255,0.1)"]
+                                } : {}}
+                                transition={{ duration: 2, repeat: Infinity }}
+                                className={cn(
+                                    "relative bg-slate-900/40 p-8 border border-white/10 flex items-center gap-6 group hover:border-indigo-500/50 transition-all overflow-hidden",
+                                    isValidInt && "bg-indigo-950/20"
+                                )}
+                            >
+                                {/* Data-Stream Animation */}
+                                {hasContent && (
+                                    <div className="absolute left-0 top-0 bottom-0 w-[2px] overflow-hidden opacity-20">
+                                        <motion.div 
+                                            animate={{ y: ["-100%", "100%"] }}
+                                            transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                                            className="w-full h-12 bg-gradient-to-b from-transparent via-indigo-400 to-transparent"
+                                        />
+                                    </div>
+                                )}
+
+                                <div className="font-mono text-2xl text-indigo-400 italic shrink-0 drop-shadow-[0_0_5px_rgba(129,140,248,0.5)]">
+                                    {field.varName} =
+                                </div>
+                                <input 
+                                    className="flex-1 bg-transparent font-mono text-2xl text-white outline-none placeholder:text-white/5 relative z-10" 
+                                    value={inputs[i]} 
+                                    onChange={e => {
+                                        const next = [...inputs]; 
+                                        next[i] = e.target.value; 
+                                        setInputs(next); 
+                                        setError(null);
+                                    }} 
+                                    placeholder={isLevel2 ? "0" : "'...'"}
+                                />
+
+                                {/* Neural Feedback Glow */}
+                                <AnimatePresence>
+                                    {isValidInt && (
+                                        <motion.div 
+                                            initial={{ opacity: 0 }}
+                                            animate={{ opacity: 1 }}
+                                            exit={{ opacity: 0 }}
+                                            className="absolute inset-0 bg-indigo-500/5 pointer-events-none"
+                                        />
+                                    )}
+                                </AnimatePresence>
+                            </motion.div>
+                        );
+                    })}
                 </div>
-                <div className="space-y-4">
+                <div className="space-y-4 mt-12">
                     <AnimatePresence>
                         {error && (
                             <motion.div 
@@ -789,28 +886,90 @@ function ProjectStage({ content: project, onFinish, locale }: { content: NonNull
                     >
                         {isSuccess ? "IDENTITY VERIFIED" : isSubmitting ? "INJECTING SEQUENTIAL BOOT..." : "Deploy Identity"}
                     </button>
-                    {!isSubmitting && <div className="text-center text-[7px] text-slate-700 font-mono uppercase tracking-[0.5em]">Strings must be literal primitives wrapped in quotes</div>}
+                    {!isSubmitting && <div className="text-center text-[7px] text-slate-700 font-mono uppercase tracking-[0.5em]">{isLevel2 ? "Enter integer values only" : "Strings must be literal primitives wrapped in quotes"}</div>}
                     
                     <div className="flex justify-center">
                         <AIHelperButton missionUrl={project?.missionId || "mission-error"} onHintReceived={() => {}} />
                     </div>
                 </div>
         </div>
-        <div className="hidden lg:flex flex-col items-center justify-center bg-[#020617] p-16 relative">
+        
+        {/* RIGHT SIDE: VIEWPORT LOCKED SIMULATION */}
+        <div className="hidden lg:flex flex-col items-center justify-center bg-[#020617] p-16 relative overflow-hidden">
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(99,102,241,0.05),transparent)] pointer-events-none" />
-            <div className="w-full max-w-sm space-y-10 relative z-10">
-                {fields.map((field, i) => {
-                    const info = getLiveInfo(i);
-                    return (
-                        <div key={i} className="bg-white/[0.02] border border-white/5 p-12 flex flex-col gap-4 relative overflow-hidden group">
-                            <span className="font-mono text-[10px] tracking-[0.4em] uppercase text-indigo-400">{field.varName.replace('_', ' ')}</span>
-                            <div className={cn("text-6xl font-black italic uppercase tracking-tighter transition-all duration-1000", info.val !== "---" ? "text-white" : "text-white/5")}>
-                                {info.val}
+            
+            {/* Viewport Container */}
+            <div className={cn(
+                "relative w-full h-full max-w-[400px] aspect-[9/16] bg-slate-950 border transition-all duration-700 shadow-2xl flex items-center justify-center overflow-hidden group",
+                simActive ? "border-emerald-500/50 shadow-[0_0_50px_rgba(16,185,129,0.2)]" : "border-white/10"
+            )}>
+                 <div className="absolute inset-0 opacity-10 bg-[linear-gradient(rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[length:30px_30px]" />
+                 
+                 {/* System Overdrive Label */}
+                 <AnimatePresence>
+                     {simActive && (
+                         <motion.div 
+                            initial={{ opacity: 0, scale: 2 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            className="absolute z-50 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none"
+                         >
+                             <div className="px-4 py-2 bg-emerald-500 text-black font-black italic text-xl uppercase tracking-tighter skew-x-[-12deg] shadow-[0_0_30px_#10b981]">
+                                SYSTEM_OVERDRIVE
+                             </div>
+                         </motion.div>
+                     )}
+                 </AnimatePresence>
+
+                 {/* Hazard Wall Layer (Fills space as requested) */}
+                 <div className="absolute inset-0 flex items-center justify-center">
+                    <div className="w-[100px] h-[180px] relative">
+                         <HazardBlock active={simActive} error={simError} />
+                    </div>
+                    {/* Fill surrounding space with faint hazard energy if active */}
+                    <AnimatePresence>
+                        {simActive && (
+                            <motion.div 
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 0.1 }}
+                                exit={{ opacity: 0 }}
+                                className="absolute inset-0 bg-emerald-500/10 backdrop-blur-sm pointer-events-none"
+                            />
+                        )}
+                    </AnimatePresence>
+                 </div>
+
+                 {/* Ion Blade / Sword Layer */}
+                 <motion.div 
+                    animate={simActive ? { scale: 1.2, y: -20 } : { scale: 1, y: 0 }}
+                    className="relative z-20 mt-32"
+                 >
+                    <SleekPhaseBlade active={simActive} error={simError} size="full" />
+                 </motion.div>
+
+                 {/* HUD Overlays */}
+                 <div className="absolute top-8 left-8 right-8 flex justify-between items-start font-mono text-[8px] uppercase tracking-[0.2em]">
+                    <div className={cn("transition-colors", simActive ? "text-emerald-400" : "text-slate-500")}>
+                        Status: {simActive ? "CRITICAL_POWER" : "Syncing"}
+                    </div>
+                    <div className="text-indigo-400">Layer: Sector_Alpha</div>
+                 </div>
+
+                 <div className="absolute bottom-8 left-8 right-8">
+                    <div className="flex justify-between items-end">
+                        <div className="space-y-1">
+                            <div className="h-1 w-24 bg-white/5 rounded-full overflow-hidden">
+                                <motion.div 
+                                    animate={{ width: simActive ? "100%" : "20%" }}
+                                    className={cn("h-full transition-colors", simActive ? "bg-emerald-500 shadow-[0_0_8px_#10b981]" : "bg-indigo-500 shadow-[0_0_8px_#6366f1]")}
+                                />
                             </div>
-                            <div className={cn("absolute bottom-0 left-0 h-1 bg-indigo-500 transition-all duration-1000", info.val !== "---" ? "w-full" : "w-0")} />
+                            <div className="font-mono text-[7px] text-slate-600 uppercase tracking-widest">
+                                {simActive ? "Output_Maximized" : "Neural_Sync_Established"}
+                            </div>
                         </div>
-                    );
-                })}
+                        <Fingerprint className={cn("w-5 h-5 transition-colors", simActive ? "text-emerald-400" : "text-slate-800")} />
+                    </div>
+                 </div>
             </div>
         </div>
     </div>

@@ -2,6 +2,7 @@
 
 import React from "react";
 import { motion } from "framer-motion";
+import { SleekPhaseBlade } from "./GameEntities";
 
 interface SproutEIconProps {
   size?: "xs" | "sm" | "md" | "lg";
@@ -63,22 +64,11 @@ export function SproutEIcon({ size = "md", isThinking = false, className = "", d
         <motion.div 
           initial={{ scale: 0, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
-          className="absolute inset-0 flex items-center justify-center z-20 pointer-events-none"
+          className="absolute inset-0 z-20 pointer-events-none"
         >
-          {/* Positon the sword slightly to the bottom-right to look like it's being held */}
-          <div className="sword-container sword-mini translate-x-3 translate-y-3">
-            <motion.div 
-               animate={{ 
-                 rotate: direction === 'E' || direction === 'N' ? [35, 45, 35] : [-45, -35, -45],
-                 y: [0, -2, 0]
-               }}
-               transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-               className="sword"
-            >
-              <div className="blade" />
-              <div className="crossguard" />
-              <div className="hilt" />
-            </motion.div>
+          {/* Position the sword slightly to the bottom-right to look like it's being held */}
+          <div className="absolute right-[-15%] bottom-0 transform -rotate-[25deg]">
+             <SleekPhaseBlade size="sm" active={true} />
           </div>
         </motion.div>
       )}

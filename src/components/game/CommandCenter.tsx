@@ -8,6 +8,8 @@ import {
   Cpu, Server, Zap, CheckCircle, Lock, type LucideIcon
 } from "lucide-react";
 import { SproutEIcon } from "@/components/game/SproutEIcon";
+import { HazardBlock, SleekPhaseBlade, PassableWall } from "./GameEntities";
+import { cn } from "@/lib/utils";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 
@@ -17,6 +19,7 @@ import { api } from "../../../convex/_generated/api";
 
 interface CommandCenterProps {
   levelId: string;
+  onExit?: () => void;
 }
 
 interface LogMessage {
@@ -317,13 +320,16 @@ const DEFAULT_LEVEL_CONFIG: LevelConfig = {
 // MAIN COMPONENT
 // ============================================
 
-export default function CommandCenter({ levelId }: CommandCenterProps) {
+export default function CommandCenter({ levelId, onExit }: CommandCenterProps) {
   // -- Convex Data --
   const router = useRouter();
   const user = useQuery(api.functions.getCurrentUser);
   const reportFailure = useMutation(api.game.reportFailure);
   const checkIntegrity = useMutation(api.game.checkIntegrity);
+  const restoreIntegrity = useMutation(api.game.restoreIntegrity);
   const saveProgress = useMutation(api.functions.saveGameLevelProgress);
+
+  const [simulatedLives, setSimulatedLives] = useState<number | null>(null);
 
   const levelConfig = LEVEL_CONFIGS[levelId] ?? DEFAULT_LEVEL_CONFIG;
   const levelNumber = Number.parseInt(levelId.split("-")[1] || "1", 10) || 1;
@@ -359,6 +365,20 @@ export default function CommandCenter({ levelId }: CommandCenterProps) {
     }]);
   }, []);
 
+  // -- Initialization: Reset health on join --
+  useEffect(() => {
+    const initLevel = async () => {
+      try {
+        await restoreIntegrity();
+        setSimulatedLives(3);
+        addLog("SYSTEM_JOIN: Integrity restored to 100%. Ready for deployment.", "system");
+      } catch (err) {
+        console.error("Failed to restore integrity on join:", err);
+      }
+    };
+    initLevel();
+  }, [restoreIntegrity, addLog]);
+
   // -- Full Level Restart Logic --
   const handleFullRestart = useCallback(async () => {
     setRobot(levelConfig.start);
@@ -370,6 +390,7 @@ export default function CommandCenter({ levelId }: CommandCenterProps) {
     setShowShutdown(false);
     setCode(levelConfig.starterCode);
     setLogs([]);
+    setSimulatedLives(null); // Reset visual override on full restart
     addLog("LEVEL RESTARTED: All systems and code protocols reset to default.", "system");
     
     // Attempt to restore lives if cooldown is over
@@ -395,20 +416,9 @@ export default function CommandCenter({ levelId }: CommandCenterProps) {
 
   // -- Dynamic Ping Logic --
   useEffect(() => {
-    const measurePing = async () => {
-      const start = performance.now();
-      try {
-        await fetch("/api/ai/sprout-tip", { method: "HEAD" });
-        const end = performance.now();
-        setPing(Math.round(end - start));
-      } catch {
-        // Fallback to random realistic ping if fetch fails/blocked
-        setPing(20 + Math.floor(Math.random() * 15));
-      }
-    };
-    measurePing();
-    const interval = setInterval(measurePing, 10000);
-    return () => clearInterval(interval);
+    // Removed automatic pinging to prevent overhead and 405 errors.
+    // Ping is now static or could be measured on demand.
+    setPing(24);
   }, []);
 
   // Refactor to avoid cascading renders
@@ -532,13 +542,25 @@ export default function CommandCenter({ levelId }: CommandCenterProps) {
       if (!result.success && result.message) {
          addLog(`CRITICAL: ${result.message}`, "error");
       } else {
-         addLog(`Lives Remaining: ${result.lives}`, "system");
+         addLog(`HEALTH STATUS: Integrity at ${result.lives}/3. Syncing progress...`, "system");
+         setSimulatedLives(result.lives);
       }
       
-      // If out of lives, trigger shutdown
+      // If out of lives, trigger shutdown and redirect to preview
       if (result.lives === 0) {
-          addLog("TOTAL SYSTEM SHUTDOWN.", "error");
-          setTimeout(() => setShowShutdown(true), 1200);
+          addLog("UNIT DESTROYED. RETURNING TO LEVEL PREVIEW...", "error");
+          setIsGlitching(true);
+          setTimeout(() => {
+              setShowShutdown(true);
+              // Bring user to the level preview after a short delay
+              setTimeout(() => {
+                  if (onExit) {
+                    onExit();
+                  } else {
+                    router.push(`/game-hub/${levelId}`);
+                  }
+              }, 4000);
+          }, 1200);
       }
 
     } catch (err) {
@@ -550,7 +572,8 @@ export default function CommandCenter({ levelId }: CommandCenterProps) {
   };
 
   const maxLives = 3;
-  const lives = Math.min(user?.gameState?.lives ?? maxLives, maxLives);
+  const actualLives = Math.min(user?.gameState?.lives ?? maxLives, maxLives);
+  const lives = simulatedLives !== null ? simulatedLives : actualLives;
 
   const directionDelta: Record<Direction, { dx: number; dy: number }> = {
     N: { dx: 0, dy: -1 },
@@ -1022,10 +1045,7 @@ export default function CommandCenter({ levelId }: CommandCenterProps) {
                             >
                               {/* Wall Entities */}
                               {wall && (
-                                <div className="relative flex items-center justify-center">
-                                  <div className="w-2.5 h-2.5 bg-red-500 rounded-full shadow-[0_0_10px_#ef4444]" />
-                                  <div className="absolute w-[3px] h-8 bg-red-500 shadow-[0_0_12px_red]" />
-                                </div>
+                                <PassableWall size="full" className="rounded-xl" />
                               )}
 
                               {isTarget && (
@@ -1078,7 +1098,7 @@ export default function CommandCenter({ levelId }: CommandCenterProps) {
                                   transition={{ duration: 2, repeat: Infinity }}
                                   className="absolute inset-0 flex items-center justify-center pointer-events-none z-20"
                                 >
-                                  <img src="/sword.png" alt="Sword" className="w-10 h-10 drop-shadow-[0_0_8px_rgba(255,255,255,0.6)]" />
+                                  <SleekPhaseBlade size="sm" active={true} />
                                 </motion.div>
                               )}
 
@@ -1094,7 +1114,7 @@ export default function CommandCenter({ levelId }: CommandCenterProps) {
                               )}
 
                               {hazard && (
-                                <div className="w-6 h-6 rounded-full bg-red-600 shadow-[0_0_20px_#ef4444] animate-pulse" />
+                                <HazardBlock size="full" className="rounded-xl" />
                               )}
                           </div>
                         );
@@ -1143,7 +1163,7 @@ export default function CommandCenter({ levelId }: CommandCenterProps) {
                             <div className="mb-16">
                                 <div className="flex items-center justify-center gap-4 mb-10">
                                     <div className="h-px w-20 bg-slate-800" />
-                                    <p className="text-xs uppercase tracking-[0.4em] text-indigo-400 font-bold">Neural Nodes Secured</p>
+                                    <p className="text-xs uppercase tracking-[0.4em] text-indigo-400 font-bold">Neural Node Secured</p>
                                     <div className="h-px w-20 bg-slate-800" />
                                 </div>
                                 <div className="flex justify-center gap-6 md:gap-12">
@@ -1212,6 +1232,7 @@ export default function CommandCenter({ levelId }: CommandCenterProps) {
 
                                         setShowVictory(false);
                                         if (nextId) {
+                                            if (onExit) onExit();
                                             router.push(`/game-hub/${nextId}`);
                                         } else {
                                             router.push('/game-hub');
@@ -1245,16 +1266,25 @@ export default function CommandCenter({ levelId }: CommandCenterProps) {
                                     <Activity className="w-20 h-20 text-red-500 animate-pulse" />
                                 </div>
 
-                                <h2 className="text-4xl lg:text-5xl font-black uppercase tracking-[0.3em] mb-6 text-red-500">System Shutdown</h2>
+                                <h2 className="text-4xl lg:text-5xl font-black uppercase tracking-[0.3em] mb-6 text-red-500">Unit Compromised</h2>
                                 <p className="text-red-400/80 text-base font-mono mb-12 leading-relaxed">
-                                    CRITICAL INTEGRITY FAILURE. ALL NEURAL LINKS SEVERED. UNIT REBOOT REQUIRED.
+                                    CRITICAL INTEGRITY FAILURE. RETURNING TO PREVIEW FOR SYSTEM RECOVERY...
                                 </p>
                                 
+                                <div className="w-full h-1 bg-red-900 mb-8 overflow-hidden">
+                                    <motion.div 
+                                        initial={{ width: "100%" }}
+                                        animate={{ width: "0%" }}
+                                        transition={{ duration: 4, ease: "linear" }}
+                                        className="h-full bg-red-500"
+                                    />
+                                </div>
+
                                 <button 
-                                    onClick={handleFullRestart}
+                                    onClick={() => onExit ? onExit() : router.push(`/game-hub/${levelId}`)}
                                     className="w-full py-6 bg-red-600 hover:bg-red-500 text-white font-black uppercase tracking-[0.4em] text-sm transition-all shadow-[0_0_40px_rgba(239,68,68,0.5)] border-2 border-red-400/50"
                                 >
-                                    Initiate Reboot
+                                    Return to Preview Now
                                 </button>
                             </motion.div>
                         </motion.div>
@@ -1341,24 +1371,48 @@ export default function CommandCenter({ levelId }: CommandCenterProps) {
 
               {/* Health (Lives) */}
               <div className="space-y-4">
-                   <div className="text-xs uppercase tracking-[0.2em] text-slate-500 font-black">Health Monitor</div>
+                   <div className="flex justify-between items-center">
+                       <div className="text-xs uppercase tracking-[0.2em] text-slate-500 font-black">Health Monitor</div>
+                       {lives <= 1 && (
+                           <motion.span 
+                                animate={{ opacity: [1, 0, 1] }}
+                                transition={{ duration: 0.5, repeat: Infinity }}
+                                className="text-[10px] text-red-500 font-black tracking-widest"
+                           >
+                               CRITICAL_LOW
+                           </motion.span>
+                       )}
+                   </div>
                    <div className="flex justify-between px-2">
-                      {[1, 2, 3].map(i => (
-                        <div key={i} className="relative">
-                          <Shield 
-                            className={`w-10 h-10 transition-all duration-500 ${lives >= i ? 'text-indigo-500 fill-indigo-500/10' : 'text-slate-800 fill-transparent'}`} 
-                            strokeWidth={1.5}
-                          />
-                          {lives >= i && <div className="absolute inset-0 bg-indigo-500/20 blur-md rounded-full" />}
-                        </div>
-                      ))}
+                      {[1, 2, 3].map(i => {
+                        const isLost = lives < i;
+                        return (
+                          <div key={i} className="relative">
+                            <Shield 
+                              className={cn(
+                                "w-10 h-10 transition-all duration-700",
+                                lives >= i 
+                                  ? (lives === 1 ? 'text-red-500 fill-red-500/20' : 'text-indigo-500 fill-indigo-500/10')
+                                  : 'text-slate-800 fill-transparent opacity-20'
+                              )} 
+                              strokeWidth={1.5}
+                            />
+                            {lives >= i && (
+                                <div className={cn(
+                                    "absolute inset-0 blur-md rounded-full transition-colors duration-700",
+                                    lives === 1 ? "bg-red-500/20" : "bg-indigo-500/20"
+                                )} />
+                            )}
+                          </div>
+                        );
+                      })}
                    </div>
               </div>
 
-              {/* Neural Nodes (Stars) */}
+              {/* Neural Node (Star) */}
               <div className="space-y-4">
-                   <div className="text-xs uppercase tracking-[0.2em] text-slate-500 font-black">Neural Nodes</div>
-                   <div className="flex justify-start gap-5 px-1">
+                   <div className="text-xs uppercase tracking-[0.2em] text-slate-500 font-black text-center">Neural Node</div>
+                   <div className="flex justify-center gap-5 px-1">
                       {(levelConfig.stars?.length ? Array.from({ length: levelConfig.stars.length }, (_, i) => i + 1) : [1]).map(i => {
                         const earned = collectedStarIndices.length >= i;
                         return (

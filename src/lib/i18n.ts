@@ -263,7 +263,9 @@ export interface Translations {
     lightMode: string;
     systemMode: string;
     dailyGoal: string;
-    soundEffects: string;
+    scanlineEffect: string;
+    reducedMotion: string;
+    focusMode: string;
   };
   
   // Dojo Classes
@@ -677,7 +679,9 @@ export const en: Translations = {
     lightMode: 'Light Mode',
     systemMode: 'System',
     dailyGoal: 'Daily Goal',
-    soundEffects: 'Sound Effects',
+    scanlineEffect: 'Scanline Effect',
+    reducedMotion: 'Reduced Motion',
+    focusMode: 'Focus Mode',
   },
   dojo: {
     title: 'Dojo Classes',
@@ -1075,7 +1079,9 @@ export const vi: Translations = {
     lightMode: 'Chế độ sáng',
     systemMode: 'Hệ thống',
     dailyGoal: 'Mục tiêu hàng ngày',
-    soundEffects: 'Hiệu ứng âm thanh',
+    scanlineEffect: 'Hiệu ứng Scanline',
+    reducedMotion: 'Giảm chuyển động',
+    focusMode: 'Chế độ tập trung',
   },
   dojo: {
     title: 'Lớp Dojo',
@@ -1473,7 +1479,9 @@ export const pl: Translations = {
     lightMode: 'Tryb jasny',
     systemMode: 'Systemowy',
     dailyGoal: 'Cel dzienny',
-    soundEffects: 'Efekty dźwiękowe',
+    scanlineEffect: 'Efekt Skanowania (CRT)',
+    reducedMotion: 'Zredukowany Ruch',
+    focusMode: 'Tryb Skupienia',
   },
   dojo: {
     title: 'Klasy Dojo',

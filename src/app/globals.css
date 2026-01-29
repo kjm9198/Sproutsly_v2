@@ -161,7 +161,6 @@
 .sprout-e-boss {
   /* grayscale + sepia + hue-rotate + saturate creates a deep blood-red effect */
   filter: grayscale(1) sepia(1) hue-rotate(-50deg) saturate(15) brightness(0.8) drop-shadow(0 0 10px rgba(255, 0, 0, 0.8));
-  animation: boss-glitch 0.15s infinite;
   position: relative;
 }
 
