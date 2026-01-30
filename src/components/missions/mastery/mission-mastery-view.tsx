@@ -38,6 +38,9 @@ export function MissionMasteryView({ mission, onBack, onComplete }: MissionMaste
   const { locale } = useI18n();
   const { user } = useCurrentUser();
   
+  const [health, setHealth] = useState(100);
+  const [isDead, setIsDead] = useState(false);
+  
   const progressKey = `mission-progress-${mission.id}`;
   
   const [stage, setStage] = useState<MasteryStage>(() => {
@@ -72,6 +75,14 @@ export function MissionMasteryView({ mission, onBack, onComplete }: MissionMaste
   const registryId = (mission.registryId || mission.id).toLowerCase();
   const registryData = (MISSION_REGISTRY as MissionLevel[]).find((m) => m.id.toLowerCase() === registryId) as MissionLevel;
   const mastery = registryData?.mastery;
+
+  const handleWrong = () => {
+    setHealth(prev => {
+        const next = Math.max(0, prev - 25);
+        if (next === 0) setIsDead(true);
+        return next;
+    });
+  };
 
   const handleStageComplete = (currentStage: MasteryStage) => {
     if (currentStage === "discovery") {
@@ -139,6 +150,20 @@ export function MissionMasteryView({ mission, onBack, onComplete }: MissionMaste
                 </div>
 
                 <div className="flex items-center gap-4">
+                     {/* Structural Integrity Bar */}
+                     <div className="flex flex-col items-end gap-1.5 mr-6">
+                        <div className="flex justify-between w-32 items-center">
+                            <span className="text-[8px] font-mono text-slate-500 uppercase tracking-tighter">Structural Integrity</span>
+                            <span className={cn("text-[8px] font-mono font-bold", health > 30 ? "text-emerald-400" : "text-red-500")}>{health}%</span>
+                        </div>
+                        <div className="w-32 h-1 bg-white/5 rounded-full overflow-hidden border border-white/5">
+                            <motion.div 
+                                animate={{ width: `${health}%`, backgroundColor: health > 30 ? "#10b981" : "#ef4444" }}
+                                className="h-full shadow-[0_0_10px_currentColor]"
+                            />
+                        </div>
+                     </div>
+
                      <div className="flex items-center gap-1 bg-slate-900 border border-white/5 p-1">
                         <StageTab 
                             active={stage === "discovery"} 
@@ -183,6 +208,7 @@ export function MissionMasteryView({ mission, onBack, onComplete }: MissionMaste
                             key="logic" 
                             content={registryData} 
                             onNext={() => handleStageComplete("logic")} 
+                            onWrong={handleWrong}
                             locale={locale} 
                         />
                     )}
@@ -192,11 +218,38 @@ export function MissionMasteryView({ mission, onBack, onComplete }: MissionMaste
                             content={mastery.project} 
                             locale={locale}
                             onFinish={() => handleStageComplete("project")} 
+                            onWrong={handleWrong}
                         />
                     )}
                 </AnimatePresence>
             </div>
         </main>
+
+        <AnimatePresence>
+            {isDead && (
+                <motion.div 
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    className="fixed inset-0 z-[1000] bg-red-950/90 backdrop-blur-md flex flex-col items-center justify-center p-10"
+                >
+                    <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/asfalt-dark.png')] opacity-20 mix-blend-overlay" />
+                    <motion.div 
+                        animate={{ x: [-2, 2, -2, 2, 0], opacity: [0.8, 1, 0.9, 1] }}
+                        transition={{ duration: 0.1, repeat: Infinity }}
+                        className="relative text-center"
+                    >
+                        <h1 className="text-7xl font-black text-red-500 italic uppercase tracking-tighter mb-4">CRITICAL_FAILURE</h1>
+                        <p className="text-red-400 font-mono text-sm uppercase tracking-[0.5em] mb-12">Structural_Integrity_Compromised // Life_Support_Offline</p>
+                        <button 
+                            onClick={onBack}
+                            className="px-10 py-4 bg-red-600 text-white font-black uppercase tracking-widest hover:bg-red-500 transition-colors shadow-[0_0_50px_rgba(239,68,68,0.5)]"
+                        >
+                            EMERGENCY_EXTRACTION
+                        </button>
+                    </motion.div>
+                </motion.div>
+            )}
+        </AnimatePresence>
     </div>
   );
 }
@@ -410,7 +463,7 @@ function DiscoveryStage({ content, onNext, locale }: { content: NonNullable<Miss
     );
 }
 
-function LogicLabStage({ content, onNext, locale }: { content: MissionLevel; onNext: (data: { verified: boolean }) => void; locale: string }) {
+function LogicLabStage({ content, onNext, onWrong, locale }: { content: MissionLevel; onNext: (data: { verified: boolean }) => void; onWrong?: () => void; locale: string }) {
   const [activeStep, setActiveStep] = useState(0);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [assemblySlots, setAssemblySlots] = useState<string[]>([]);
@@ -446,6 +499,7 @@ function LogicLabStage({ content, onNext, locale }: { content: MissionLevel; onN
       }
     } else {
       setIsCorrect(false);
+      onWrong?.();
       setError(currentStepData.explanation?.[locale as keyof typeof currentStepData.explanation] || currentStepData.explanation?.["en"] || "Logical inconsistency.");
       setTimeout(() => { setIsCorrect(null); setError(null); }, 2000);
     }
@@ -472,6 +526,7 @@ function LogicLabStage({ content, onNext, locale }: { content: MissionLevel; onN
         }
       } else {
         setIsCorrect(false);
+        onWrong?.();
         setError("Sequence integrity failed.");
         setTimeout(() => { setAssemblySlots([]); setIsCorrect(null); setError(null); }, 1500);
       }
@@ -483,12 +538,14 @@ function LogicLabStage({ content, onNext, locale }: { content: MissionLevel; onN
         <AnimatePresence>
           {showSuccessOverlay && (
             <SuccessOverlay 
+              key="success-overlay"
               title="LOGIC_VERIFIED" 
               message="Neural pathway successfully calibrated. Deploying to injection bridge." 
             />
           )}
           {isCorrect && (
             <motion.div 
+               key="correct-feedback"
                initial={{ opacity: 0 }}
                animate={{ opacity: 1 }}
                exit={{ opacity: 0 }}
@@ -507,8 +564,8 @@ function LogicLabStage({ content, onNext, locale }: { content: MissionLevel; onN
             </motion.div>
           )}
         </AnimatePresence>
-        <div className="w-full max-w-6xl relative z-10">
-            <div className="flex justify-between mb-24 gap-8">
+        <div className="w-full relative z-10 flex flex-col items-center">
+            <div className="flex justify-between w-full max-w-6xl mb-24 gap-8">
                 {steps.map((_, i) => (
                     <div key={i} className="flex-1">
                         <motion.div 
@@ -516,19 +573,19 @@ function LogicLabStage({ content, onNext, locale }: { content: MissionLevel; onN
                             transition={{ duration: 0.5, repeat: i === activeStep ? Infinity : 0 }}
                             className={cn("h-1.5 rounded-full transition-all duration-700", i <= activeStep ? "bg-indigo-500 shadow-[0_0_20px_#6366f1]" : "bg-white/10")} 
                         />
-                        <div className={cn("text-[10px] font-mono mt-3 tracking-[0.4em] uppercase font-black", i <= activeStep ? "text-indigo-400" : "text-slate-600")}>GATE_0{i + 1}</div>
+                        <div className={cn("text-[10px] font-mono mt-3 tracking-[0.4em] uppercase font-black text-center", i <= activeStep ? "text-indigo-400" : "text-slate-600")}>GATE_0{i + 1}</div>
                     </div>
                 ))}
             </div>
 
-            <div className="space-y-32 min-h-[750px] flex flex-col justify-center py-12">
+            <div className="space-y-32 min-h-[750px] w-full flex flex-col items-center justify-center py-12">
                 <h2 className="text-5xl lg:text-7xl font-bold text-white tracking-tight italic uppercase text-center leading-[1.3] max-w-5xl mx-auto">
                     {currentStepData.question[locale as keyof typeof currentStepData.question] || currentStepData.question["en"]}
                 </h2>
 
                 {currentStepData.type === "assembly" ? (
-                    <div className="space-y-48">
-                        <div className="flex flex-wrap gap-12 justify-center">
+                    <div className="flex flex-col items-center gap-64 w-full max-w-6xl">
+                        <div className="flex flex-wrap gap-16 justify-center">
                             {(currentStepData.parts || []).map((_, i) => (
                                 <motion.div 
                                     key={i} 
@@ -540,7 +597,7 @@ function LogicLabStage({ content, onNext, locale }: { content: MissionLevel; onN
                                 </motion.div>
                             ))}
                         </div>
-                        <div className="flex flex-wrap gap-12 justify-center">
+                        <div className="flex flex-wrap gap-16 justify-center mt-12">
                             {(currentStepData.pool || []).map(part => (
                                 <motion.button 
                                     key={part} 
@@ -558,14 +615,14 @@ function LogicLabStage({ content, onNext, locale }: { content: MissionLevel; onN
                         </div>
                     </div>
                 ) : (
-                    <div className="grid grid-cols-1 gap-10 max-w-4xl mx-auto w-full">
+                    <div className="grid grid-cols-1 gap-10 max-w-5xl mx-auto w-full px-4">
                         {(currentStepData.options || []).map(option => (
                             <motion.button 
                                 key={option} 
-                                whileHover={{ x: 20, backgroundColor: "rgba(255,255,255,0.12)" }}
+                                whileHover={{ scale: 1.02, backgroundColor: "rgba(255,255,255,0.12)" }}
                                 whileTap={{ scale: 0.98 }}
                                 onClick={() => setSelectedOption(option)} 
-                                className={cn("p-10 border-2 text-left font-mono text-3xl uppercase italic transition-all", selectedOption === option ? "bg-indigo-500 border-indigo-400 text-white shadow-[0_0_60px_rgba(99,102,241,0.4)]" : "bg-white/5 border-white/5 text-slate-400 hover:text-white")}
+                                className={cn("p-10 border-2 text-center font-mono text-3xl uppercase italic transition-all", selectedOption === option ? "bg-indigo-500 border-indigo-400 text-white shadow-[0_0_60px_rgba(99,102,241,0.4)]" : "bg-white/5 border-white/5 text-slate-400 hover:text-white")}
                             >
                                 {option}
                             </motion.button>
@@ -581,7 +638,7 @@ function LogicLabStage({ content, onNext, locale }: { content: MissionLevel; onN
                         </motion.button>
                     </div>
                 )}
-                {error && <div className="text-red-500 font-mono text-center text-xs uppercase tracking-widest animate-pulse">{error}</div>}
+                {error && <div className="text-red-500 font-mono text-center text-xs uppercase tracking-widest animate-pulse mt-8">{error}</div>}
             </div>
         </div>
     </div>
@@ -670,14 +727,20 @@ function AIHelperButton({ missionUrl, onHintReceived }: { missionUrl: string; on
   );
 }
 
-function ProjectStage({ content: project, onFinish, locale }: { content: NonNullable<MissionLevel['mastery']>['project']; onFinish: () => void; locale: string }) {
+function ProjectStage({ content: project, onFinish, onWrong, locale }: { content: NonNullable<MissionLevel['mastery']>['project']; onFinish: () => void; onWrong?: () => void; locale: string }) {
   const expectedLines = project?.expectedCode?.split('\n') || [];
   const fields = expectedLines.map(line => {
     const [varName] = line.split(' = ');
     return { varName: varName?.trim() || "" };
   });
 
-  const [inputs, setInputs] = useState<string[]>(() => fields.map(() => ""));
+  const [inputs, setInputs] = useState<string[]>(() => expectedLines.map(line => {
+    const parts = line.split(' = ');
+    const val = parts[1]?.trim() || "";
+    // If the value is a specific number or '...', we treat it as something to fill, 
+    // but for base_power = 35, we can pre-fill it.
+    return (val === "..." || val === "") ? "" : val;
+  }));
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -696,32 +759,64 @@ function ProjectStage({ content: project, onFinish, locale }: { content: NonNull
   };
 
   const fieldNames = fields.map(f => f.varName);
-  const isLevel2 = fieldNames.includes('base_power') && fieldNames.includes('multiplier') && fieldNames.includes('total_usage');
+  const isLevel2 = fieldNames.includes('base_power') && fieldNames.includes('multiplier') && fieldNames.includes('total_energy');
+  const isLevel3 = fieldNames.includes('scanner_link') && fieldNames.includes('target_id');
 
   const getSimState = () => {
     const findInput = (name: string) => (inputs[fieldNames.indexOf(name)] || "").trim();
     const hasQuotes = (val: string) => /^['"].*?['"]$/.test(val);
-    const anyQuoteError = inputs.some(v => v.trim() !== "" && hasQuotes(v.trim()));
+    const hasInputKeyword = (val: string) => val.includes('input(');
+    
+    const anyQuotePresent = inputs.some(v => v.trim() !== "" && hasQuotes(v.trim()));
+    const anyQuoteMissing = inputs.some(v => v.trim() !== "" && !hasQuotes(v.trim()));
 
     let isCorrect = false;
+    let isError = false;
+
     if (isLevel2) {
         const bpRaw = findInput('base_power');
         const mRaw = findInput('multiplier');
-        const tuRaw = findInput('total_usage');
+        const teRaw = findInput('total_energy');
         const isInt = (val: string) => /^\d+$/.test(val);
         
-        if (isInt(bpRaw) && isInt(mRaw) && isInt(tuRaw)) {
+        const isExpression = teRaw.replace(/\s/g, '') === "base_power*multiplier";
+
+        if (isInt(bpRaw) && isInt(mRaw) && (isInt(teRaw) || isExpression)) {
             const bp = parseInt(bpRaw);
             const m = parseInt(mRaw);
-            const tu = parseInt(tuRaw);
-            isCorrect = (bp * m === tu) && (tu === 70);
+            
+            if (isExpression) isCorrect = (bp === 35 && m === 2);
+            else if (teRaw === "70") isCorrect = (bp * m === 70);
         }
+        isError = anyQuotePresent;
+    } else if (isLevel3) {
+        const scannerLink = findInput('scanner_link');
+        const targetId = findInput('target_id');
+        
+        isCorrect = hasInputKeyword(scannerLink) && hasQuotes(targetId);
+        isError = (scannerLink !== "" && !hasInputKeyword(scannerLink)) || (targetId !== "" && !hasQuotes(targetId));
+    } else {
+        isCorrect = inputs.every(v => v.trim() !== "" && hasQuotes(v.trim()));
+        isError = anyQuoteMissing && inputs.some(v => v.trim() !== "");
     }
 
-    return { isCorrect, isError: anyQuoteError };
+    return { isCorrect, isError };
   };
 
   const { isCorrect: simActive, isError: simError } = getSimState();
+
+  const validCount = inputs.filter((val, idx) => {
+    const trimmed = val.trim();
+    if (trimmed === "" || trimmed === "...") return false;
+    if (isLevel2) return /^\d+$/.test(trimmed) || (fieldNames[idx] === 'total_energy' && trimmed.replace(/\s/g, '') === 'base_power*multiplier');
+    if (isLevel3) {
+        if (fieldNames[idx] === 'scanner_link') return trimmed.includes('input(');
+        if (fieldNames[idx] === 'target_id') return /^['"].*?['"]$/.test(trimmed);
+    }
+    return /^['"].*?['"]$/.test(trimmed);
+  }).length;
+  
+  const powerCharge = (validCount / fields.length) * 100;
 
   const handleSubmit = () => {
     for (const input of inputs) {
@@ -738,29 +833,39 @@ function ProjectStage({ content: project, onFinish, locale }: { content: NonNull
     if (isLevel2) {
         const bpRaw = (inputs[fieldNames.indexOf('base_power')] || "").trim();
         const mRaw = (inputs[fieldNames.indexOf('multiplier')] || "").trim();
-        const tuRaw = (inputs[fieldNames.indexOf('total_usage')] || "").trim();
+        const teRaw = (inputs[fieldNames.indexOf('total_energy')] || "").trim();
         const isInt = (v: string) => /^\d+$/.test(v);
         
-        if (!isInt(bpRaw) || !isInt(mRaw) || !isInt(tuRaw)) {
+        const isExpression = teRaw.replace(/\s/g, '') === "base_power*multiplier";
+        
+        if (!isInt(bpRaw) || !isInt(mRaw) || (!isInt(teRaw) && !isExpression)) {
+             onWrong?.();
              if (inputs.some(v => /^['"].*?['"]$/.test(v.trim()))) {
                  setError("SYNTAX_ERROR: Level 2 protocol requires Integer primitives. Remove 'quotes'.");
              } else {
-                 setError("SYNTAX_ERROR: Values must be valid numerical Integers.");
+                 setError("SYNTAX_ERROR: Values must be valid numerical Integers or authorized expressions.");
              }
              return;
         }
 
         const bp = parseInt(bpRaw);
         const m = parseInt(mRaw);
-        const tu = parseInt(tuRaw);
 
-        if (bp * m !== tu || tu !== 70) {
+        if (isExpression) {
+            if (bp !== 35 || m !== 2) {
+                onWrong?.();
+                setError("LOGIC_ERROR: Variables must be base_power=35 and multiplier=2 for this expression.");
+                return;
+            }
+        } else if (bp * m !== parseInt(teRaw) || parseInt(teRaw) !== 70) {
+            onWrong?.();
             setError("LOGIC_ERROR: Power calibration mismatch. (base_power * multiplier) must equal 70.");
             return;
         }
     } else {
         const allShielded = inputs.every(val => /^['"].*?['"]$/.test(val.trim()));
         if (!allShielded) {
+          onWrong?.();
           setError("SYNTAX_ERROR: Strings must be wrapped in 'quotes' for injection.");
           return;
         }
@@ -779,18 +884,12 @@ function ProjectStage({ content: project, onFinish, locale }: { content: NonNull
     setTimeout(() => onFinish(), 2500);
   };
 
-  const getLiveInfo = (index: number) => {
-    const val = (inputs[index] || "").trim();
-    const hasQuotes = /^['"].*?['"]$/.test(val);
-    const extracted = val.match(/^['"](.*?)['"]$/)?.[1] || val || "---";
-    return { val: extracted, hasQuotes, raw: val };
-  };
-
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 h-full bg-black overflow-hidden relative">
         <AnimatePresence>
             {isSuccess && (
                 <SuccessOverlay 
+                    key="project-success"
                     title="INJECTION_SUCCESS" 
                     message="Core identity established in the blockchain. Digital signature verified." 
                 />
@@ -840,12 +939,20 @@ function ProjectStage({ content: project, onFinish, locale }: { content: NonNull
                                 </div>
                                 <input 
                                     className="flex-1 bg-transparent font-mono text-2xl text-white outline-none placeholder:text-white/5 relative z-10" 
+                                    maxLength={30}
                                     value={inputs[i]} 
                                     onChange={e => {
                                         const next = [...inputs]; 
                                         next[i] = e.target.value; 
                                         setInputs(next); 
                                         setError(null);
+                                        
+                                        // Trigger a mini pulse on the hilt if valid
+                                        const trimmed = e.target.value.trim();
+                                        const isValid = isLevel2 ? /^\d+$/.test(trimmed) : /^['"].*?['"]$/.test(trimmed);
+                                        if (isValid) {
+                                            // Handled by the reactive powerCharge in the simulation view
+                                        }
                                     }} 
                                     placeholder={isLevel2 ? "0" : "'...'"}
                                 />
@@ -854,6 +961,7 @@ function ProjectStage({ content: project, onFinish, locale }: { content: NonNull
                                 <AnimatePresence>
                                     {isValidInt && (
                                         <motion.div 
+                                            key={`glow-${i}`}
                                             initial={{ opacity: 0 }}
                                             animate={{ opacity: 1 }}
                                             exit={{ opacity: 0 }}
@@ -869,6 +977,7 @@ function ProjectStage({ content: project, onFinish, locale }: { content: NonNull
                     <AnimatePresence>
                         {error && (
                             <motion.div 
+                                key="error-display"
                                 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
                                 className="p-4 bg-red-500/10 border border-red-500/30 text-red-400 font-mono text-xs uppercase tracking-widest text-center"
                             >
@@ -921,30 +1030,109 @@ function ProjectStage({ content: project, onFinish, locale }: { content: NonNull
                  </AnimatePresence>
 
                  {/* Hazard Wall Layer (Fills space as requested) */}
-                 <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="w-[100px] h-[180px] relative">
-                         <HazardBlock active={simActive} error={simError} />
+                 <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-20 transform scale-150">
+                    <div className="relative w-[300px] h-[300px] flex items-center justify-center">
+                        <div className="absolute inset-0 flex items-center justify-center">
+                            <div className="w-[100px] h-[180px] relative">
+                                <HazardBlock active={simActive} error={simError} />
+                            </div>
+                        </div>
+                        
+                        <motion.div 
+                            animate={simActive ? { y: -40, scale: 1.1 } : { y: 0, scale: 0.9 + (powerCharge/1000) }}
+                            transition={{ type: "spring", stiffness: 100 }}
+                            className="relative z-20 flex items-center justify-center"
+                        >
+                            <SleekPhaseBlade active={simActive || powerCharge > 0} error={simError} size="full" />
+                            {/* Power Aura for Mini-Game */}
+                            {powerCharge > 0 && (
+                                <motion.div 
+                                    animate={{ 
+                                        opacity: [0.1, 0.3, 0.1],
+                                        scale: [1, 1.2, 1],
+                                        rotate: [0, 180, 360]
+                                    }}
+                                    transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
+                                    className={cn(
+                                        "absolute inset-0 blur-[40px] rounded-full pointer-events-none",
+                                        isLevel2 ? "bg-indigo-500/20" : "bg-cyan-500/20"
+                                    )}
+                                    style={{ width: '150%', height: '150%' }}
+                                />
+                            )}
+                        </motion.div>
                     </div>
-                    {/* Fill surrounding space with faint hazard energy if active */}
-                    <AnimatePresence>
-                        {simActive && (
-                            <motion.div 
-                                initial={{ opacity: 0 }}
-                                animate={{ opacity: 0.1 }}
-                                exit={{ opacity: 0 }}
-                                className="absolute inset-0 bg-emerald-500/10 backdrop-blur-sm pointer-events-none"
-                            />
-                        )}
-                    </AnimatePresence>
                  </div>
 
-                 {/* Ion Blade / Sword Layer */}
-                 <motion.div 
-                    animate={simActive ? { scale: 1.2, y: -20 } : { scale: 1, y: 0 }}
-                    className="relative z-20 mt-32"
-                 >
-                    <SleekPhaseBlade active={simActive} error={simError} size="full" />
-                 </motion.div>
+                 <div className="absolute inset-x-8 top-20 flex justify-center gap-2">
+                    {[...Array(fields.length)].map((_, i) => (
+                        <div key={i} className="flex flex-col items-center gap-1.5">
+                            <motion.div 
+                                animate={{ 
+                                    backgroundColor: i < validCount ? (isLevel2 ? "#6366f1" : (isLevel3 ? "#22d3ee" : "#22d3ee")) : "rgba(255,255,255,0.05)",
+                                    boxShadow: i < validCount ? (isLevel2 ? "0 0 15px #6366f1" : "0 0 15px #22d3ee") : "none"
+                                }}
+                                className="w-12 h-1 rounded-sm transition-all duration-500"
+                            />
+                            <div className="text-[6px] font-mono text-slate-700 uppercase tracking-tighter">Node_{i+1}</div>
+                        </div>
+                    ))}
+                 </div>
+
+                 {/* Data Manifestation Layer (Mini-Game Interaction) */}
+                 <div className="absolute inset-0 z-30 pointer-events-none">
+                    <AnimatePresence>
+                        {inputs.map((val, idx) => {
+                            const trimmed = val.trim();
+                            let isValid = false;
+                            
+                            if (isLevel2) {
+                                isValid = /^\d+$/.test(trimmed) || (fieldNames[idx] === 'total_energy' && trimmed.replace(/\s/g, '') === 'base_power*multiplier');
+                            } else if (isLevel3) {
+                                if (fieldNames[idx] === 'scanner_link') isValid = trimmed.includes('input(');
+                                else if (fieldNames[idx] === 'target_id') isValid = /^['"].*?['"]$/.test(trimmed);
+                            } else {
+                                isValid = /^['"].*?['"]$/.test(trimmed);
+                            }
+                            
+                            if (!isValid || trimmed === "" || trimmed === "...") return null;
+
+                            return (
+                                <motion.div
+                                    key={`manifest-${idx}-${trimmed}`}
+                                    initial={{ opacity: 0, scale: 0.5, x: 0, y: 100 }}
+                                    animate={{ 
+                                        opacity: [0, 1, 0.8], 
+                                        scale: 1, 
+                                        x: (idx - 1) * 60, // Spread them out
+                                        y: -120 - (idx * 40) // Float them upwards
+                                    }}
+                                    exit={{ opacity: 0, scale: 1.5 }}
+                                    className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+                                >
+                                    <div className={cn(
+                                        "px-4 py-2 bg-black/80 border-2 backdrop-blur-md rounded-lg shadow-2xl flex flex-col items-center gap-1 max-w-[140px]",
+                                        isLevel2 ? "border-indigo-500/50 shadow-indigo-500/20" : "border-cyan-500/50 shadow-cyan-500/20"
+                                    )}>
+                                        <div className="text-[8px] font-mono text-slate-500 uppercase tracking-tighter w-full text-center truncate">{fieldNames[idx]}</div>
+                                        <div className={cn(
+                                            "font-mono text-sm font-black whitespace-nowrap w-full text-center truncate px-2",
+                                            isLevel2 ? "text-indigo-400" : "text-cyan-400"
+                                        )}>
+                                            {trimmed}
+                                        </div>
+                                        {/* Particle pulses for activity */}
+                                        <motion.div 
+                                            animate={{ scale: [1, 1.2, 1], opacity: [0.3, 0.6, 0.3] }}
+                                            transition={{ repeat: Infinity, duration: 2 }}
+                                            className={cn("w-full h-0.5 rounded-full mt-1", isLevel2 ? "bg-indigo-500" : "bg-cyan-500")}
+                                        />
+                                    </div>
+                                </motion.div>
+                            );
+                        })}
+                    </AnimatePresence>
+                 </div>
 
                  {/* HUD Overlays */}
                  <div className="absolute top-8 left-8 right-8 flex justify-between items-start font-mono text-[8px] uppercase tracking-[0.2em]">
@@ -957,17 +1145,21 @@ function ProjectStage({ content: project, onFinish, locale }: { content: NonNull
                  <div className="absolute bottom-8 left-8 right-8">
                     <div className="flex justify-between items-end">
                         <div className="space-y-1">
-                            <div className="h-1 w-24 bg-white/5 rounded-full overflow-hidden">
+                            <div className="h-1 w-32 bg-white/5 rounded-full overflow-hidden">
                                 <motion.div 
-                                    animate={{ width: simActive ? "100%" : "20%" }}
-                                    className={cn("h-full transition-colors", simActive ? "bg-emerald-500 shadow-[0_0_8px_#10b981]" : "bg-indigo-500 shadow-[0_0_8px_#6366f1]")}
+                                    animate={{ width: simActive ? "100%" : (simError ? "10%" : "20%") }}
+                                    className={cn(
+                                        "h-full transition-colors", 
+                                        simActive ? "bg-cyan-500 shadow-[0_0_8px_#22d3ee]" : 
+                                        simError ? "bg-red-500" : "bg-slate-700"
+                                    )}
                                 />
                             </div>
                             <div className="font-mono text-[7px] text-slate-600 uppercase tracking-widest">
-                                {simActive ? "Output_Maximized" : "Neural_Sync_Established"}
+                                {isLevel2 ? (simActive ? "TOTAL_ENERGY_OUTPUT: 70" : "ENERGY_CAPACITY_IDLE") : (simActive ? "Output_Maximized" : "Neural_Sync_Established")}
                             </div>
                         </div>
-                        <Fingerprint className={cn("w-5 h-5 transition-colors", simActive ? "text-emerald-400" : "text-slate-800")} />
+                        <Fingerprint className={cn("w-5 h-5 transition-colors", simActive ? "text-cyan-400" : simError ? "text-red-500" : "text-slate-800")} />
                     </div>
                  </div>
             </div>

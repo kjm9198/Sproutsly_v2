@@ -163,9 +163,18 @@ export const MISSION_REGISTRY: MissionLevel[] = [
           { 
             id: "g3", 
             type: "assembly", 
-            question: { en: "Assemble: Assign the number 100 to the variable 'fuel'", pl: "Złóż: Przypisz liczbę 100 do zmiennej 'fuel'", vi: "Lắp ráp: Gán số 100 cho biến 'fuel'" }, 
+            question: { 
+              en: "Assemble: Assign the Raw Integer 100 to 'fuel' (No quotes allowed!)", 
+              pl: "Złóż: Przypisz liczbę całkowitą 100 do 'fuel' (Bez cudzysłowów!)", 
+              vi: "Lắp ráp: Gán số nguyên 100 cho 'fuel' (Không dùng dấu ngoặc!)" 
+            }, 
             parts: ["fuel", "=", "100"], 
-            pool: ["fuel", "100", "=", "==", "'100'"] 
+            pool: ["fuel", "100", "=", "==", "'100'"],
+            explanation: {
+              en: "Numbers without quotes are Integers. Use these for fuel and power calculations.",
+              pl: "Liczby bez cudzysłowów to Integers. Używaj ich do obliczeń paliwa i mocy.",
+              vi: "Số không có dấu ngoặc đơn là Số nguyên. Sử dụng chúng để tính toán nhiên liệu và năng lượng."
+            }
           },
           { 
             id: "g4", 
@@ -194,7 +203,7 @@ export const MISSION_REGISTRY: MissionLevel[] = [
         expectedCode: "ship_name = '...'\npilot_handle = '...'\nsystem_motto = '...'",
         successMessage: { 
           en: "Kernel Synchronized. Mission Identity Confirmed.",
-          pl: "Jądro zsynchronizowane. Tożsamość misji potwierdzona.",
+          pl: "Kernel zsynchronizowany. Tożsamość misji potwierdzona.",
           vi: "Nhân hệ thống đã được đồng bộ hóa. Danh tính nhiệm vụ đã được xác nhận."
         },
         hints: {
@@ -205,7 +214,7 @@ export const MISSION_REGISTRY: MissionLevel[] = [
           ],
           pl: [
             "Sprawdź przypisanie: zmienna = 'wartość'",
-            "Stringi wymagają ' ', aby zostały rozpoznane przez Jądro",
+            "Stringi wymagają ' ', aby zostały rozpoznane przez Kernel",
             "Kodeks moralny jest aktywny: zachowaj profesjonalizm"
           ],
           vi: [
@@ -243,50 +252,124 @@ export const MISSION_REGISTRY: MissionLevel[] = [
     mastery: {
       discovery: {
         metaphorTitle: { 
-          en: "The Calculator Brain", 
-          pl: "Mózg Kalkulatora", 
-          vi: "Bộ Não Máy Tính" 
+          en: "ENERGY VS. LABELS", 
+          pl: "ENERGIA VS. ETYKIETY", 
+          vi: "NĂNG LƯỢNG VS. NHÃN DÁN" 
         },
         conceptDefinition: {
-          en: "Computers excel at math. Operators (+, -, *, /) are their tools.",
-          pl: "Komputery są świetne w matematyce. Operatory (+, -, *, /) to ich narzędzia.",
-          vi: "Máy tính giỏi toán. Các toán tử (+, -, *, /) là công cụ của chúng."
+          en: "Integers (10, 20, 30) are 'Raw Energy' for the ship. Strings ('10', '20') are just 'Labels' on cargo boxes. You can calculate fuel with Energy, but you cannot perform math on Labels.",
+          pl: "Liczby całkowite (10, 20, 30) to 'Surowa Energia'. Stringi ('10', '20') to tylko 'Etykiety' na skrzyniach. Możesz obliczyć paliwo za pomocą Energii, ale nie możesz liczyć Etykiet.",
+          vi: "Số nguyên (10, 20, 30) là 'Năng lượng thô' cho tàu. Chuỗi ('10', '20') chỉ là 'Nhãn dán' trên thùng hàng. Bạn có thể tính toán nhiên liệu bằng Năng lượng, nhưng không thể làm toán trên Nhãn dán."
         },
         careerIntel: {
-          en: "Game developers use math to simulate physics in games.",
-          pl: "Twórcy gier używają matematyki do symulacji fizyki w grach.",
-          vi: "Nhà phát triển game dùng toán để mô phỏng vật lý trong game."
+          en: "Power Grid Engineers use Integers to balance load across city sectors.",
+          pl: "Inżynierowie sieci energetycznych używają liczb całkowitych do równoważenia obciążenia miast.",
+          vi: "Kỹ sư lưới điện sử dụng số nguyên để cân bằng phụ tải giữa các khu vực trong thành phố."
+        },
+        lessonPlan: {
+          integers: {
+            title: { en: "01. Raw Energy", pl: "01. Surowa Energia", vi: "01. Năng Lượng Thô" },
+            text: { en: "Unlike Strings, Integers are pure numbers. No quotes allowed! They represent measurable quantities like speed, fuel, or health.", pl: "W przeciwieństwie do Stringów, Integers to czyste liczby. Bez cudzysłowów! Reprezentują one mierzalne ilości, takie jak prędkość czy paliwo.", vi: "Khác với Chuỗi, Số nguyên là những con số thuần túy. Không dùng dấu ngoặc đơn! Chúng đại diện cho các đại lượng có thể đo lường như tốc độ, nhiên liệu hoặc sức khỏe." },
+            codeSnippet: "fuel_level = 100 # Pure Integer\nlabel = '100' # Encased String"
+          },
+          math_operators: {
+            title: { en: "02. Flow Control (+ / -)", pl: "02. Kontrola Przepływu (+ / -)", vi: "02. Kiểm Soát Dòng Chảy (+ / -)" },
+            text: { en: "The '+' and '-' operators combine or reduce numerical values. They are the essential tools for energy management in the Kernel.", pl: "Operatory '+' i '-' łączą lub zmniejszają wartości liczbowe. Są niezbędnymi narzędziami do zarządzania energią.", vi: "Toán tử '+' và '-' kết hợp hoặc giảm các giá trị số. Chúng là những công cụ thiết yếu để quản lý năng lượng." },
+            codeSnippet: "reserve = 50 + 20 # Result: 70\nusage = 100 - 10 # Result: 90"
+          },
+          multiplication: {
+            title: { en: "03. Compound Power (*)", pl: "03. Moc Złożona (*)", vi: "03. Cường Độ Phức Hợp (*)" },
+            text: { en: "The '*' symbol (asterisk) is used for multiplication. In the Kernel, it compounds power outputs and calculates distance multipliers.", pl: "Symbol '*' służy do mnożenia. W Jądrze zwielokrotnia moc wyjściową i oblicza mnożniki odległości.", vi: "Ký hiệu '*' (dấu hoa thị) được dùng cho phép nhân. Trong Hệ thống, nó nhân các sản lượng điện và tính toán các hệ số khoảng cách." },
+            codeSnippet: "total_output = 10 * 8 # Result: 80"
+          },
+          variables_math: {
+            title: { en: "04. Neural Synergy", pl: "04. Synergia Neuronowa", vi: "04. Hiệp Lực Thần Kinh" },
+            text: { en: "You can perform math using variable names! The computer looks up the number stored inside and uses it for the calculation automatically.", pl: "Możesz wykonywać obliczenia używając nazw zmiennych! Komputer sprawdza liczbę zapisaną w środku i automatycznie używa jej do obliczeń.", vi: "Bạn có thể làm toán bằng tên biến! Máy tính sẽ tìm số được lưu trữ bên trong và tự động sử dụng nó để tính toán." },
+            codeSnippet: "base = 10\nboost = 5\ntotal = base + boost # Result: 15"
+          }
         }
       },
       quiz: {
-        challenge: { en: "Computation Calibration", pl: "Kalibracja Obliczeń", vi: "Hiệu chuẩn Tính toán" },
+        challenge: { en: "Power Grid Calibration", pl: "Kalibracja Sieci Mocy", vi: "Hiệu Chuẩn Lưới Điện" },
         steps: [
           {
             id: "m1",
-            question: { en: "Which operator is used for Multiplication?", pl: "Który operator służy do mnożenia?", vi: "Toán tử nào được dùng để Nhân?" },
-            options: ["x", "*", "^", "&"],
-            correctAnswer: "*",
-            hint: { en: "In programming, we use the asterisk symbol.", pl: "W programowaniu używamy symbolu gwiazdki.", vi: "Trong lập trình, chúng ta sử dụng ký hiệu dấu sao." }
+            type: "choice",
+            question: { en: "Identify the Raw Integer (Pure Energy) for the thrusters:", pl: "Zidentyfikuj liczbę całkowitą (Czystą Energię) dla silników:", vi: "Xác định Số nguyên thô (Năng lượng thuần túy) cho động cơ đẩy:" },
+            options: ["'70'", "70", "(70)", "Seventy"],
+            correctAnswer: "70",
+            explanation: {
+                en: "Integers like 70 have no quotes. They represent numerical energy that the ship can process.",
+                pl: "Liczby całkowite takie jak 70 nie mają cudzysłowów. Reprezentują energię numeryczną.",
+                vi: "Số nguyên như 70 không có dấu ngoặc kép. Chúng đại diện cho năng lượng số mà tàu có thể xử lý."
+            }
           },
           {
             id: "m2",
-            question: { en: "What is the result of 15 / 3?", pl: "Jaki jest wynik 15 / 3?", vi: "Kết quả của 15 / 3 là gì?" },
-            options: ["3", "5", "45", "12"],
-            correctAnswer: "5",
-            hint: { en: "How many times does 3 fit into 15?", pl: "Ile razy 3 mieści się w 15?", vi: "Số 3 nằm trong số 15 bao nhiêu lần?" }
+            type: "choice",
+            question: { en: "Why does 50 + '20' cause a TypeError in the Kernel?", pl: "Dlaczego 50 + '20' powoduje TypeError w Jądrze?", vi: "Tại sao 50 + '20' gây ra TypeError trong Hệ thống?" },
+            options: ["Incorrect variable name", "Adding Energy to a Label", "Missing semicolon", "Too much power"],
+            correctAnswer: "Adding Energy to a Label",
+            explanation: {
+                en: "You cannot perform math on Strings (Labels), even if they look like numbers. '20' is a label, not energy.",
+                pl: "Nie można wykonywać obliczeń na Stringach (Etykietach). '20' to etykieta, a nie energia.",
+                vi: "Bạn không thể thực hiện phép toán trên Chuỗi. '20' là một nhãn dán, không phải năng lượng."
+            }
+          },
+          {
+            id: "m3",
+            type: "assembly",
+            question: { en: "Assemble: Calculate 'total' as 35 times 2", pl: "Złóż: Oblicz 'total' jako 35 razy 2", vi: "Lắp ráp: Tính 'total' bằng 35 nhân 2" },
+            parts: ["total", "=", "35", "*", "2"],
+            pool: ["total", "=", "35", "*", "2", "==", "70"]
+          },
+          {
+            id: "m4",
+            type: "assembly",
+            question: { en: "Assemble: Calculate 'fuel' as 100 minus 30", pl: "Złóż: Oblicz 'fuel' jako 100 minus 30", vi: "Lắp ráp: Tính 'fuel' bằng 100 trừ 30" },
+            parts: ["fuel", "=", "100", "-", "30"],
+            pool: ["fuel", "=", "100", "-", "30", "70", "=="]
+          },
+          {
+            id: "m5",
+            type: "assembly",
+            question: { en: "Assemble: Store 70 in 'power' without quotes", pl: "Złóż: Zapamiętaj 70 w 'power' bez cudzysłowów", vi: "Lắp ráp: Lưu 70 vào 'power' không dùng dấu ngoặc đơn" },
+            parts: ["power", "=", "70"],
+            pool: ["power", "=", "70", "'70'", "=="]
           }
         ]
       },
       project: {
         missionId: "PY-01-02-DEPLOY",
-        title: { en: "Fuel Calculation", pl: "Obliczanie Paliwa", vi: "Tính Toán Nhiên Liệu" },
+        title: { en: "Barrier Lockdown", pl: "Blokada Bariery", vi: "Khoá Chặn Rào Cản" },
         requirement: { 
-          en: "Calculate total energy needed: multiply 100 by 5.",
-          pl: "Oblicz całkowitą potrzebną energię: pomnóż 100 przez 5.",
-          vi: "Tính tổng năng lượng cần thiết: nhân 100 với 5."
+          en: "Reach exactly 70 Energy to lock the barrier. Use the provided variables: base_power = 35 and multiplier = 2. Create total_energy.",
+          pl: "Osiągnij dokładnie 70 Energii, aby zablokować barierę. Użyj zmiennych: base_power = 35 i multiplier = 2. Stwórz total_energy.",
+          vi: "Đạt chính xác 70 Năng lượng để khóa rào chắn. Sử dụng các biến được cung cấp: base_power = 35 và hệ số nhân = 2. Tạo total_energy."
         },
-        template: "total_energy = ________",
-        expectedCode: "total_energy = 100 * 5"
+        expectedCode: "base_power = 35\nmultiplier = 2\ntotal_energy = ...",
+        successMessage: {
+            en: "Phase-Claymore Charged. Barrier Locked.",
+            pl: "Miecz Fazy Naładowany. Bariera Zablokowana.",
+            vi: "Phase-Claymore đã nạp điện. Rào chắn đã khóa."
+        },
+        hints: {
+          en: [
+            "base_power * multiplier will give you the energy.",
+            "Variables act as data containers—use their names!",
+            "Ensure total_energy correctly calculates to 70."
+          ],
+          pl: [
+            "base_power * multiplier da ci energię.",
+            "Zmienne działają jak kontenery danych — używaj ich nazw!",
+            "Upewnij się, że total_energy poprawnie oblicza się na 70."
+          ],
+          vi: [
+            "base_power * multiplier sẽ cung cấp cho bạn năng lượng.",
+            "Biến hoạt động như các thùng chứa dữ liệu—hãy sử dụng tên của chúng!",
+            "Đảm bảo total_energy tính toán chính xác thành 70."
+          ]
+        }
       }
     }
   },
@@ -298,93 +381,159 @@ export const MISSION_REGISTRY: MissionLevel[] = [
     category: "core",
     xpReward: 130,
     title: { 
-      en: "Math Engine: Operators", 
-      pl: "Silniki Matematyczne: Operatory", 
-      vi: "Động Cơ Toán Học: Các Toán Tử" 
+      en: "Scanner Link: Data Input", 
+      pl: "Łącze Skanera: Wejście danych", 
+      vi: "Liên Kết Máy Quét: Nhập Dữ Liệu" 
     },
     description: {
-      en: "Master addition (+) and subtraction (-) to calculate fuel and resources for deep space travel.",
-      pl: "Opanuj dodawanie (+) i odejmowanie (-), aby obliczyć paliwo i zasoby do podróży w głębokiej przestrzeni.",
-      vi: "Làm chủ phép cộng (+) và trừ (-) để tính nhiên liệu và tài nguyên cho du hành vũ trụ sâu."
+      en: "Master the input() command to capture data from the outside world and store it in Memory Cells.",
+      pl: "Opanuj polecenie input(), aby przechwytywać dane ze świata zewnętrznego i zapisywać je w Komórkach Pamięci.",
+      vi: "Làm chủ lệnh input() để lấy dữ liệu từ thế giới bên ngoài và lưu trữ vào Ô Nhớ."
     },
     careerContext: {
-      en: "Game Engines use these operators to calculate physics, movement speed, and resource depletion in real-time.",
-      pl: "Silniki gier używają tych operatorów do obliczania fizyki, prędkości ruchu i zużycia zasobów w czasie rzeczywistym.",
-      vi: "Game Engine sử dụng các toán tử này để tính toán vật lý, tốc độ di chuyển và sự cạn kiệt tài nguyên theo thời gian thực."
+      en: "Software engineers use input systems to receive user names, passwords, and search queries in every app.",
+      pl: "Inżynierowie oprogramowania używają systemów wejściowych do odbierania nazw użytkowników, haseł i zapytań w każdej aplikacji.",
+      vi: "Kỹ sư phần mềm sử dụng hệ thống đầu vào để nhận tên người dùng, mật khẩu và truy vấn tìm kiếm trong mọi ứng dụng."
     },
     objective: {
-      en: "Calculate if ship can reach Sector B before running out of fuel.",
-      pl: "Oblicz, czy statek może dotrzeć do Sektora B przed wyczerpaniem paliwa.",
-      vi: "Tính xem tàu có thể đến Khu vực B trước khi hết nhiên liệu không."
+      en: "Synchronize memory cells with external sensor data using the input() scanner.",
+      pl: "Zsynchronizuj komórki pamięci z danymi z czujników zewnętrznych za pomocą skanera input().",
+      vi: "Đồng bộ hóa các ô nhớ với dữ liệu cảm biến bên ngoài bằng máy quét input()."
     },
     mastery: {
       discovery: {
         metaphorTitle: { 
-          en: "The Fuel Computer", 
-          pl: "Komputer Paliwowy", 
-          vi: "Máy Tính Nhiên Liệu" 
+          en: "THE SCANNER CLAW", 
+          pl: "CHWYTAK SKANERA", 
+          vi: "CÀNG QUÉT DỮ LIỆU" 
         },
         conceptDefinition: { 
-          en: "Every spaceship has a Fuel Computer that constantly calculates: 'Can we reach the next sector?' This requires math operators.\n\nAddition (+): Combine resources. If you have 200 fuel + 150 backup = 350 total.\n\nSubtraction (-): Calculate consumption. If you start with 500 fuel and burn 120 per sector, you have 500 - 120 = 380 left.\n\nThese simple operations power everything from banking apps to rocket launches!", 
-          pl: "Każdy statek kosmiczny ma Komputer Paliwowy, który ciągle oblicza: 'Czy dojedziemy do następnego sektora?' To wymaga operatorów matematycznych.\n\nDodawanie (+): Łączenie zasobów. Jeśli masz 200 paliwa + 150 zapasu = 350 łącznie.\n\nOdejmowanie (-): Obliczanie zużycia. Jeśli zaczynasz z 500 paliwa i palisz 120 na sektor, zostaje ci 500 - 120 = 380.\n\nTe proste operacje napędzają wszystko, od aplikacji bankowych po start rakiet!", 
-          vi: "Mỗi tàu vũ trụ có Máy Tính Nhiên Liệu liên tục tính toán: 'Chúng ta có thể đến khu vực tiếp theo không?' Điều này đòi hỏi các toán tử.\n\nPhép cộng (+): Kết hợp tài nguyên. Nếu bạn có 200 nhiên liệu + 150 dự phòng = 350 tổng cộng.\n\nPhép trừ (-): Tính tiêu thụ. Nếu bạn bắt đầu với 500 nhiên liệu và đốt 120 mỗi khu vực, bạn còn 500 - 120 = 380.\n\nNhững phép toán đơn giản này vận hành mọi thứ từ ứng dụng ngân hàng đến phóng tên lửa!" 
+          en: "Variables are like empty storage boxes (Memory Cells). The input() command is like a robotic scanner claw. It stops the program, waits for the user to provide data, then 'captures' that data and drops it into the variable box.", 
+          pl: "Zmienne są jak puste pudełka (Komórki Pamięci). Polecenie input() jest jak robotyczny chwytak skanera. Zatrzymuje program, czeka na dane od użytkownika, a następnie 'przechwytuje' je i wrzuca do pudełka ze zmienną.", 
+          vi: "Biến giống như những chiếc hộp rỗng (Ô Nhớ). Lệnh input() giống như một càng quét robot. Nó dừng chương trình, đợi người dùng cung cấp dữ liệu, sau đó 'bắt' lấy dữ liệu và thả vào hộp biến." 
         },
         careerIntel: {
-          en: "SpaceX engineers use Python math operators to calculate Falcon 9's fuel consumption during landing burns.",
-          pl: "Inżynierowie SpaceX używają operatorów matematycznych Pythona do obliczania zużycia paliwa Falcon 9 podczas spalania lądowania.",
-          vi: "Kỹ sư SpaceX sử dụng toán tử Python để tính tiêu thụ nhiên liệu của Falcon 9 trong quá trình đốt hạ cánh."
+          en: "UX Designers focus on how clear the input string is to help users provide the correct information.",
+          pl: "Projektanci UX skupiają się na tym, jak jasny jest komunikat wejściowy, aby pomóc użytkownikom podać poprawne informacje.",
+          vi: "Nhà thiết kế UX tập trung vào mức độ rõ ràng của chuỗi đầu vào để giúp người dùng cung cấp thông tin chính xác."
         },
         lessonPlan: {
-          concept: { 
-            title: { en: "Basic Arithmetic", pl: "Arytmetyka Podstawowa", vi: "Số học Cơ bản" },
+          scanning: { 
+            title: { en: "01. Initializing Link", pl: "01. Inicjalizacja Łącza", vi: "01. Khởi Tạo Liên Kết" },
             text: { 
-              en: "Python can perform math instantly:\n\nADDITION (+): total = 200 + 150 → 350\nSUBTRACTION (-): left = 500 - 120 → 380\nMULTIPLICATION (*): damage = 10 * 3 → 30\nDIVISION (/): share = 100 / 4 → 25\n\nFor this mission, focus on + and -. You'll use them to track fuel before each sector jump.",
-              pl: "Python może wykonywać matematykę natychmiast:\n\nDODAWANIE (+): calkowite = 200 + 150 → 350\nODEJMOWANIE (-): pozostale = 500 - 120 → 380\nMNOŻENIE (*): obrazenia = 10 * 3 → 30\nDZIELENIE (/): udzial = 100 / 4 → 25\n\nDla tej misji skup się na + i -. Użyjesz ich do śledzenia paliwa przed każdym skokiem sektorowym.",
-              vi: "Python có thể thực hiện toán ngay lập tức:\n\nCỘNG (+): tong = 200 + 150 → 350\nTRỪ (-): con_lai = 500 - 120 → 380\nNHÂN (*): sat_thuong = 10 * 3 → 30\nCHIA (/): chia_se = 100 / 4 → 25\n\nĐối với nhiệm vụ này, tập trung vào + và -. Bạn sẽ dùng chúng để theo dõi nhiên liệu trước mỗi lần nhảy khu vực."
-            }
-          },
-          anatomy: {
-             title: { en: "Math Operators", pl: "Operatory Matematyczne", vi: "Toán Tử Toán Học" },
-             text: { 
-               en: "The core of the Fuel Computer works by evaluating expressions. You provide the name, and Python provides the calculation.",
-               pl: "Rdzeń komputera paliwowego działa poprzez ocenę wyrażeń. Ty podajesz nazwę, a Python zapewnia obliczenia.",
-               vi: "Lõi của Máy tính Nhiên liệu hoạt động bằng cách đánh giá các biểu thức. Bạn cung cấp tên và Python cung cấp tính toán."
-             },
-             syntax: 'result = 500 - 50',
-             explanation: {
-                en: "The computer reads math from left to right, just like you. First it sees 500, then the - sign, then 50. It calculates 450 and stores it in 'result'.\n\nOrder matters! 10 - 5 is NOT the same as 5 - 10.",
-                pl: "Komputer czyta matematykę od lewej do prawej, tak jak ty. Najpierw widzi 500, potem znak -, potem 50. Oblicza 450 i zapisuje w 'wynik'.\n\nKolejność ma znaczenie! 10 - 5 to NIE to samo co 5 - 10.",
-                vi: "Máy tính đọc toán từ trái sang phải, giống như bạn. Đầu tiên nó thấy 500, sau đó dấu -, rồi 50. Nó tính 450 và lưu vào 'ket_qua'.\n\nThứ tự quan trọng! 10 - 5 KHÔNG giống 5 - 10."
-             }
-          },
-          trap: {
-             title: { en: "Division by Zero", pl: "Dzielenie przez Zero", vi: "Chia cho Không" },
-             text: {
-                en: "NEVER divide by zero! It crashes programs instantly.\n\nWhy? Because mathematically, dividing by zero is undefined. If you try 10 / 0, Python will throw a 'ZeroDivisionError' and your program stops.\n\nAlways check if the divisor is zero before dividing!",
-                pl: "NIGDY nie dziel przez zero! Natychmiast zawiesza programy.\n\nDlaczego? Ponieważ matematycznie dzielenie przez zero jest niezdefiniowane. Jeśli spróbujesz 10 / 0, Python zgłosi 'ZeroDivisionError' i twój program się zatrzyma.\n\nZawsze sprawdzaj, czy dzielnik wynosi zero przed dzieleniem!",
-                vi: "KHÔNG BAO GIỜ chia cho không! Nó làm crash chương trình ngay lập tức.\n\nTại sao? Vì về mặt toán học, chia cho không là không xác định. Nếu bạn thử 10 / 0, Python sẽ báo lỗi 'ZeroDivisionError' và chương trình dừng.\n\nLuôn kiểm tra nếu số chia bằng không trước khi chia!"
-             }
-          },
-          rules: {
-            title: { en: "The PEMDAS Rule", pl: "Zasada PEMDAS", vi: "Quy tắc PEMDAS" },
-            text: {
-              en: "Python follows the same math rules you learned in school: PEMDAS (Parentheses, Exponents, Multiplication, Division, Addition, Subtraction).\n\n2 + 3 * 4 = 14 (NOT 20!)\n\nUse parentheses () to control order: (2 + 3) * 4 = 20",
-              pl: "Python przestrzega tych samych zasad matematycznych, których uczyłeś się w szkole: PEMDAS (Nawiasy, Potęgi, Mnożenie, Dzielenie, Dodawanie, Odejmowanie).\n\n2 + 3 * 4 = 14 (NIE 20!)\n\nUżyj nawiasów () by kontrolować kolejność: (2 + 3) * 4 = 20",
-              vi: "Python tuân theo các quy tắc toán bạn học ở trường: PEMDAS (Ngoặc, Mũ, Nhân, Chia, Cộng, Trừ).\n\n2 + 3 * 4 = 14 (KHÔNG phải 20!)\n\nDùng ngoặc () để kiểm soát thứ tự: (2 + 3) * 4 = 20"
+              en: "To listen to the outside world, we use the input() command. It pauses the Kernel until the user hits 'Enter'.",
+              pl: "Aby słuchać świata zewnętrznego, używamy polecenia input(). Zatrzymuje ono Kernel, dopó pair użytkownik naciśnie 'Enter'.",
+              vi: "Để lắng nghe thế giới bên ngoài, chúng ta sử dụng lệnh input(). Nó tạm dừng Hệ thống cho đến khi người dùng nhấn 'Enter'."
             },
-            codeSnippet: 'total = (initial_fuel - burn_rate) * 2'
+            codeSnippet: "user_name = input() # Waits for input"
           },
-          guide: {
-            title: { en: "Logic Lab Briefing", pl: "Odprawa Laboratorium Logicznego", vi: "Tóm tắt Phòng thí nghiệm Logic" },
-            text: {
-              en: "In the next screen, you will calculate fuel consumption. You'll need to subtract the burn rate from the initial fuel to find out how much fuel remains for Sector B.",
-              pl: "Na następnym ekranie obliczysz zużycie paliwa. Będziesz musiał odjąć współczynnik spalania od początkowego paliwa, aby znaleźć, ile paliwa pozostaje na Sektor B.",
-              vi: "Ở màn hình tiếp theo, bạn sẽ tính toán mức tiêu thụ nhiên liệu. Bạn sẽ cần trừ tỷ lệ đốt từ nhiên liệu ban đầu để tìm ra còn bao nhiêu nhiên liệu cho Khu vực B."
-            }
+          prompts: {
+             title: { en: "02. The Pulse Message", pl: "02. Komunikat Pulsu", vi: "02. Thông Điệp Xung" },
+             text: { 
+               en: "You can put a string inside the parentheses to tell the user what to scan. This is called a 'prompt'.",
+               pl: "Możesz umieścić stringa w nawiasach, aby powiedzieć użytkownikowi, co ma zeskanować. To się nazywa 'prompt'.",
+               vi: "Bạn có thể đặt một chuỗi vào trong dấu ngoặc đơn để cho người dùng biết cần quét gì. Đây gọi là 'lời nhắc'."
+             },
+             codeSnippet: "code = input('Enter access code: ')"
+          },
+          storage: {
+             title: { en: "03. Memory Capture", pl: "03. Przechwytywanie Pamięci", vi: "03. Thu Thập Bộ Nhớ" },
+             text: {
+                en: "Whatever the user types is ALWAYS treated as a String by the Kernel. If they type 100, the scanner captures '100'.",
+                pl: "Cokolwiek wpisze użytkownik, Kernel ZAWSZE traktuje to jako String. Jeśli wpiszą 100, skaner przechwyci '100'.",
+                vi: "Bất cứ điều gì người dùng nhập vào LUÔN được Hệ thống coi là Chuỗi. Nếu họ nhập 100, máy quét sẽ thu được '100'."
+             }
           }
         }
       },
-    },
+      quiz: {
+        challenge: { en: "Scanner Link Calibration", pl: "Kalibracja Łącza Skanera", vi: "Hiệu Chuẩn Liên Kết Máy Quét" },
+        steps: [
+          {
+            id: "m1",
+            type: "choice",
+            question: { en: "Which command captures live data from the outside world?", pl: "Które polecenie przechwytuje dane na żywo ze świata zewnętrznego?", vi: "Lệnh nào thu thập dữ liệu trực tiếp từ thế giới bên ngoài?" },
+            options: ["print()", "input()", "label", "scan()"],
+            correctAnswer: "input()",
+            explanation: {
+                en: "The input() function pauses the program and waits for the user to provide data.",
+                pl: "Funkcja input() zatrzymuje program i czeka, aż użytkownik poda dane.",
+                vi: "Hàm input() tạm dừng chương trình và đợi người dùng cung cấp dữ liệu."
+            }
+          },
+          {
+            id: "m2",
+            type: "choice",
+            question: { en: "Observe: power = input(). What is 'power' in this sequence?", pl: "Spójrz: power = input(). Czym jest 'power' w tej sekwencji?", vi: "Quan sát: power = input(). 'power' là gì trong trình tự này?" },
+            options: ["The Scanner", "The Memory Cell (Variable)", "The Prompt", "The Value"],
+            correctAnswer: "The Memory Cell (Variable)",
+            explanation: {
+                en: "'power' is the variable name where the scanned data will be stored.",
+                pl: "'power' to nazwa zmiennej, w której zostaną zapisane zeskanowane dane.",
+                vi: "'power' là tên biến nơi dữ liệu đã quét sẽ được lưu trữ."
+            }
+          },
+          {
+            id: "m3",
+            type: "assembly",
+            question: { en: "Assemble: Capture user name into variable 'user_name'", pl: "Złóż: Przechwyć imię użytkownika do zmiennej 'user_name'", vi: "Lắp ráp: Thu thập tên người dùng vào biến 'user_name'" },
+            parts: ["user_name", "=", "input", "(", "'Enter Name'", ")"],
+            pool: ["user_name", "=", "input", "(", ")", "'Enter Name'", "print"]
+          },
+          {
+            id: "m4",
+            type: "assembly",
+            question: { en: "Assemble: Scan threat level into variable 'threat'", pl: "Złóż: Zeskanuj poziom zagrożenia do zmiennej 'threat'", vi: "Lắp ráp: Quét mức độ đe dọa vào biến 'threat'" },
+            parts: ["threat", "=", "input", "(", "'Scan Level'", ")"],
+            pool: ["threat", "=", "input", "(", ")", "'Scan Level'", "sensor"]
+          },
+          {
+            id: "m5",
+            type: "choice",
+            question: { en: "Why do we assign input() to a variable?", pl: "Dlaczego przypisujemy input() do zmiennej?", vi: "Tại sao chúng ta gán input() cho một biến?" },
+            options: ["To slow down the program", "To store data for later use", "To make it pretty", "To delete the data"],
+            correctAnswer: "To store data for later use",
+            explanation: {
+                en: "Without a variable, the scanned data is lost immediately after it is captured.",
+                pl: "Bez zmiennej zeskanowane dane przepadają natychmiast po ich przechwyceniu.",
+                vi: "Nếu không có biến, dữ liệu đã quét sẽ bị mất ngay sau khi thu thập."
+            }
+          }
+        ]
+      },
+      project: {
+        missionId: "PY-01-03-DEPLOY",
+        title: { en: "Neural Data Capture", pl: "Przechwytywanie Danych Neuronowych", vi: "Thu Thập Dữ Liệu Thần Kinh" },
+        requirement: { 
+          en: "The external sensors are sending a code. Use input() to capture it and store it in the variable 'access_code'.",
+          pl: "Czuły zewnętrzne wysyłają kod. Użyj input(), aby go przechwycić i zapisać w zmiennej 'access_code'.",
+          vi: "Các cảm biến bên ngoài đang gửi một mã. Sử dụng input() để thu thập và lưu trữ nó vào biến 'access_code'."
+        },
+        expectedCode: "access_code = input()",
+        successMessage: {
+            en: "Neural Link Established. Access Code Captured.",
+            pl: "Łącze neuronowe nawiązane. Kod dostępu przechwycony.",
+            vi: "Liên kết thần kinh đã được thiết lập. Mã truy cập đã được ghi lại."
+        },
+        hints: {
+          en: [
+            "You only need one line for this protocol.",
+            "variable_name = input() is the standard capture sequence.",
+            "Make sure to use the exact variable name: access_code."
+          ],
+          pl: [
+            "Potrzebujesz tylko jednej linii dla tego protokołu.",
+            "nazwa_zmiennej = input() to standardowa sekwencja przechwytywania.",
+            "Upewnij się, że używasz dokładnej nazwy zmiennej: access_code."
+          ],
+          vi: [
+            "Bạn chỉ cần một dòng cho giao thức này.",
+            "tên_biến = input() là trình tự thu thập tiêu chuẩn.",
+            "Đảm bảo sử dụng chính xác tên biến: access_code."
+          ]
+        }
+      }
+    }
   },
   {
     id: "py-01-boss",

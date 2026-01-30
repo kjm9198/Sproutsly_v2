@@ -15,15 +15,15 @@ export const SECTOR_ALPHA_PHASES: Record<string, Record<number, PhaseContent>> =
   "a-1": {
     1: {
       heading: "System Initialization",
-      body: "Cadet, your Sprout-E unit is online. Sector Alpha 1-1 is a controlled environment designed to test basic locomotion. The objective is directly in front of you.",
+      body: "Cadet, your Sprout-E unit is online. Sector Alpha Uplink is a controlled environment designed to test basic locomotion. The objective is directly in front of you.",
       task: "Complete this mission using the minimum number of commands (1) to earn maximum efficiency stars."
     },
     2: {
       heading: "Sector Intelligence",
-      body: "High-resolution overhead scan complete. High-contrast visibility enabled.",
+      body: "High-resolution overhead scan complete. Neural link established with target coordinator.",
       tactical: {
-        grid_size: "5x5 Alpha Grid",
-        objective: "1x Flag @ [2, 1]",
+        grid_size: "3x3 Grid",
+        objective: "1x Uplink Core @ [2, 1]",
         hazards: "None Detected",
         bonus: "None Available"
       }
@@ -39,19 +39,18 @@ export const SECTOR_ALPHA_PHASES: Record<string, Record<number, PhaseContent>> =
       task: "Initiate mission sequence to begin field operations."
     }
   },
-  // Level 2: A-2
   "a-2": {
     1: {
       heading: "Vector Stacking",
       body: "Single commands aren't enough for long-range deployment. You must now stack commands into a sequence.",
-      task: "The flag is 2 units away. Issue multiple move commands."
+      task: "The Uplink Core is 2 units away. Issue multiple move commands."
     },
     2: {
       heading: "Tactical Assessment",
-      body: "Surface terrain is flat but requires sustained power output for double-movement.",
+      body: "Surface terrain is flat but requires sustained power output for double-movement vectors.",
       tactical: {
-        grid_size: "5x5 Bravo Grid",
-        objective: "1x Flag @ [2, 0]",
+        grid_size: "5x3 Grid",
+        objective: "1x Uplink Core @ [2, 0]",
         hazards: "None",
         bonus: "None"
       }
@@ -63,11 +62,10 @@ export const SECTOR_ALPHA_PHASES: Record<string, Record<number, PhaseContent>> =
     },
     4: {
       heading: "Deployment",
-      body: "Command buffer clear. Power core at 100%. Prepared for deployment.",
+      body: "Command buffer clear. Power core at 100%. Prepared for synchronization.",
       task: "Target acquisition confirmed."
     }
   },
-  // Level 3: A-3 (Turning)
   "a-3": {
     1: {
       heading: "Directional Pivot",
@@ -76,10 +74,10 @@ export const SECTOR_ALPHA_PHASES: Record<string, Record<number, PhaseContent>> =
     },
     2: {
       heading: "Topological Map",
-      body: "Target is located at a 90-degree offset from current heading.",
+      body: "Uplink Core is located at a 90-degree offset from current heading.",
       tactical: {
-        grid_size: "5x5 Gamma Grid",
-        objective: "1x Flag @ [1, 2]",
+        grid_size: "3x3 Gamma Grid",
+        objective: "1x Uplink Core @ [1, 2]",
         hazards: "Peripheral Boundaries",
         bonus: "None"
       }
@@ -95,19 +93,18 @@ export const SECTOR_ALPHA_PHASES: Record<string, Record<number, PhaseContent>> =
       task: "Execute command sequence."
     }
   },
-  // Level 4: A-4
   "a-4": {
     1: {
-      heading: "L-Shaped Vector",
+      heading: "Linear Trajectory",
       body: "Precision is key. A simple turn error will result in unit collision with the sector boundaries.",
-      task: "Reach the target flag at the end of the corridor."
+      task: "Reach the target Uplink Core at the end of the corridor."
     },
     2: {
       heading: "Sector Intelligence",
       body: "The navigation mesh indicates a required directional change at the second waypoint.",
       tactical: {
-        grid_size: "5x5 corridor",
-        objective: "1x Flag @ [1, 0]",
+        grid_size: "5x5 Grid",
+        objective: "1x Uplink Core @ [1, 0]",
         hazards: "Wall Collision",
         bonus: "None"
       }
@@ -123,50 +120,436 @@ export const SECTOR_ALPHA_PHASES: Record<string, Record<number, PhaseContent>> =
       task: "Begin simulation."
     }
   },
-  // Level 5: A-5 (The Star Field)
   "a-5": {
     1: {
-      heading: "Resource Acquisition",
-      body: "In addition to the primary flag, the field contains Star fragments. These provide additional XP.",
-      task: "Collect all stars before reaching the flag for 3-star completion."
+      heading: "Node Acquisition",
+      body: "In addition to the primary Core, the field contains Neural Nodes. These are vital for system upgrades.",
+      task: "Extract all Neural Nodes before reaching the Core for 3-star completion."
     },
     2: {
       heading: "Tactical Map",
-      body: "Primary objective and secondary resource detected in split vectors.",
+      body: "Primary Core and Neural Node detected in split vectors.",
       tactical: {
-        grid_size: "6x6 Sector",
-        objective: "1x Flag @ [0, 0]",
+        grid_size: "4x4 Grid",
+        objective: "1x Uplink Core @ [0, 0]",
         hazards: "Off-path voids",
-        bonus: "1x Star Fragment"
+        bonus: "1x Neural Node"
       }
     },
     3: {
       heading: "Path Optimization",
-      body: "Reaching the star first then pivoting to the flag is the required logic flow.",
+      body: "Reaching the Node first then pivoting to the Core is the required logic flow.",
       task: "Total movement units: 4. Total rotations: 1."
     },
     4: {
       heading: "Ready for Launch",
-      body: "Resource scanner active. Unit waiting for Star-acquisition sequence.",
+      body: "Resource scanner active. Unit waiting for Node-acquisition sequence.",
       task: "Initiate collection sweep."
     }
   },
-  // Levels 6-20 Follow the same logic... 
-  // I will add placeholders for now to not saturate the context, 
-  // but I'll make sure they have valid data structures.
-  "a-6": { 1: { heading: "Zig-Zag Logic", body: "Master the alternating turn.", task: "Move, Turn, Move, Turn." }, 2: { heading: "Scan", body: "Complex turns.", tactical: { grid_size: "6x6", objective: "Flag", hazards: "None", bonus: "Stars" } }, 3: { heading: "Code", body: "Long chain.", task: "Sequence length: 8 lines." }, 4: { heading: "Go", body: "Execute.", task: "Start." } },
-  "a-7": { 1: { heading: "The Gauntlet", body: "Tight corridor movement.", task: "Avoid clipping walls." }, 2: { heading: "Scan", body: "Linear narrow path.", tactical: { grid_size: "5x5", objective: "Flag", hazards: "Walls", bonus: "None" } }, 3: { heading: "Code", body: "Sequential moves.", task: "Move Forward (x4)." }, 4: { heading: "Go", body: "Execute.", task: "Start." } },
-  "a-8": { 1: { heading: "Star Hunter", body: "Multiple resources detected.", task: "Collect 2 stars." }, 2: { heading: "Scan", body: "Scattered targets.", tactical: { grid_size: "6x6", objective: "Flag", hazards: "None", bonus: "2x Stars" } }, 3: { heading: "Code", body: "Diverse vectors.", task: "Plan the path carefully." }, 4: { heading: "Go", body: "Execute.", task: "Start." } },
-  "a-9": { 1: { heading: "Deep Field", body: "Long range traversal.", task: "High unit count." }, 2: { heading: "Scan", body: "8-unit distance.", tactical: { grid_size: "10x10", objective: "Flag", hazards: "Distance", bonus: "1x Star" } }, 3: { heading: "Code", body: "Repeat commands.", task: "Efficiency check." }, 4: { heading: "Go", body: "Execute.", task: "Start." } },
-  "a-10": { 1: { heading: "The U-Turn", body: "Full directional reversal.", task: "Rotate 180 degrees." }, 2: { heading: "Scan", body: "Backtrack required.", tactical: { grid_size: "5x5", objective: "Flag", hazards: "None", bonus: "None" } }, 3: { heading: "Code", body: "Twice turn_left().", task: "Reverse heading." }, 4: { heading: "Go", body: "Execute.", task: "Start." } },
-  "a-11": { 1: { heading: "Obstacle Avoidance", body: "Hazards detected. Do not touch.", task: "Navigate around RED zones." }, 2: { heading: "Scan", body: "Hazard tiles active.", tactical: { grid_size: "6x6", objective: "Flag", hazards: "2x Lava Tiles", bonus: "None" } }, 3: { heading: "Code", body: "Bypass sequence.", task: "Path: Right-Up-Left." }, 4: { heading: "Go", body: "Execute.", task: "Start." } },
-  "a-12": { 1: { heading: "Corner Case", body: "Extreme corner deployment.", task: "Traverse full grid." }, 2: { heading: "Scan", body: "Point A to Point B (Opposite corners).", tactical: { grid_size: "8x8", objective: "Flag", hazards: "Extreme Distance", bonus: "3x Stars" } }, 3: { heading: "Code", body: "Star loop.", task: "Greedy algorithm." }, 4: { heading: "Go", body: "Execute.", task: "Start." } },
-  "a-13": { 1: { heading: "Precision Landing", body: "Limited power supply.", task: "Finish in exactly 6 moves." }, 2: { heading: "Scan", body: "Low energy.", tactical: { grid_size: "5x5", objective: "Flag", hazards: "Energy depletion", bonus: "None" } }, 3: { heading: "Code", body: "Exact count.", task: "Count: 6." }, 4: { heading: "Go", body: "Execute.", task: "Start." } },
-  "a-14": { 1: { heading: "The Spiral", body: "Inward movement pattern.", task: "Closing in on flag." }, 2: { heading: "Scan", body: "Spiral path.", tactical: { grid_size: "7x7", objective: "Flag", hazards: "None", bonus: "2x Stars" } }, 3: { heading: "Code", body: "Alternating rotation.", task: "L-R-L-R." }, 4: { heading: "Go", body: "Execute.", task: "Start." } },
-  "a-15": { 1: { heading: "Minesweeper", body: "Invisible proximity sensors.", task: "Stay away from center." }, 2: { heading: "Scan", body: "Hazard ring.", tactical: { grid_size: "6x6", objective: "Flag", hazards: "Proximity Mines", bonus: "None" } }, 3: { heading: "Code", body: "Outer perimeter.", task: "Follow the edge." }, 4: { heading: "Go", body: "Execute.", task: "Start." } },
-  "a-16": { 1: { heading: "Sprint Sequence", body: "High speed required.", task: "Quick command entry." }, 2: { heading: "Scan", body: "Clean path.", tactical: { grid_size: "9x9", objective: "Flag", hazards: "None", bonus: "None" } }, 3: { heading: "Code", body: "Burst fire.", task: "Chain move()." }, 4: { heading: "Go", body: "Execute.", task: "Start." } },
-  "a-17": { 1: { heading: "Diamond Field", body: "Star points arranged in a diamond.", task: "Collect all 4 stars." }, 2: { heading: "Scan", body: "Geometric resource.", tactical: { grid_size: "7x7", objective: "Flag", hazards: "None", bonus: "4x Stars" } }, 3: { heading: "Code", body: "Symmetric logic.", task: "Balance the turns." }, 4: { heading: "Go", body: "Execute.", task: "Start." } },
-  "a-18": { 1: { heading: "The Maze", body: "Complex corridor.", task: "Find the exit flag." }, 2: { heading: "Scan", body: "Wall layout.", tactical: { grid_size: "8x8", objective: "Flag", hazards: "Dead ends", bonus: "1x Star" } }, 3: { heading: "Code", body: "Decision logic.", task: "Memory navigation." }, 4: { heading: "Go", body: "Execute.", task: "Start." } },
-  "a-19": { 1: { heading: "Dead Reconning", body: "Sensor blackout.", task: "Trust the map." }, 2: { heading: "Scan", body: "No live feed.", tactical: { grid_size: "5x5", objective: "Flag", hazards: "Blackout", bonus: "None" } }, 3: { heading: "Code", body: "Pre-planned code.", task: "Mental model." }, 4: { heading: "Go", body: "Execute.", task: "Start." } },
-  "a-20": { 1: { heading: "Sector Finale", body: "Candidate evaluation.", task: "Final test of Sector Alpha." }, 2: { heading: "Scan", body: "Ultimate test.", tactical: { grid_size: "10x10", objective: "Flag", hazards: "Everything", bonus: "5x Stars" } }, 3: { heading: "Code", body: "Master protocol.", task: "Graduate to Sector Beta." }, 4: { heading: "Go", body: "Execute.", task: "Start." } },
+  "a-6": {
+    1: {
+      heading: "Zig-Zag Logic",
+      body: "Mastering alternating turns is essential for navigating narrow data corridors.",
+      task: "Combine multiple turns and moves to stay on path."
+    },
+    2: {
+      heading: "Scan",
+      body: "Complex turn requirement detected in the central sector.",
+      tactical: {
+        grid_size: "5x5 Grid",
+        objective: "1x Uplink Core",
+        hazards: "None Detected",
+        bonus: "Neural Nodes Available"
+      }
+    },
+    3: {
+      heading: "Code Protocol",
+      body: "Long-chain command buffer active. Ensure your code sequence is efficient.",
+      task: "Sequence length: 8-10 lines recommended."
+    },
+    4: {
+      heading: "Go",
+      body: "Buffer loaded. Ready to execute the zig-zag bypass.",
+      task: "Initiate Sequence."
+    }
+  },
+  "a-7": {
+    1: {
+      heading: "The Gauntlet",
+      body: "Tight corridor movement. Any deviation will cause a collision with the firewall boundaries.",
+      task: "Execute a series of precise forward movements."
+    },
+    2: {
+      heading: "Scan",
+      body: "Linear narrow path detected. High friction zones on boundaries.",
+      tactical: {
+        grid_size: "5x5 Grid",
+        objective: "1x Uplink Core",
+        hazards: "Boundary Walls",
+        bonus: "None"
+      }
+    },
+    3: {
+      heading: "Code Protocol",
+      body: "Sequential moves required. No turns are needed for this pathing.",
+      task: "Move Forward (x4)."
+    },
+    4: {
+      heading: "Go",
+      body: "Corridor clear. Ready for high-speed traversal.",
+      task: "Start Transmission."
+    }
+  },
+  "a-8": {
+    1: {
+      heading: "Node Hunter",
+      body: "Multiple Neural Nodes detected. These data points are scattered across the sector.",
+      task: "Collect all 2 Neural Nodes before the Uplink."
+    },
+    2: {
+      heading: "Scan",
+      body: "Scattered targets identified. Plan the most efficient route.",
+      tactical: {
+        grid_size: "5x5 Grid",
+        objective: "1x Uplink Core",
+        hazards: "None",
+        bonus: "2x Neural Nodes"
+      }
+    },
+    3: {
+      heading: "Code Protocol",
+      body: "Diverse vectors required. Use a mix of turns to reach both nodes.",
+      task: "Efficiency calculation: 10 moves optimal."
+    },
+    4: {
+      heading: "Go",
+      body: "Targeting parameters updated. Ready for extraction.",
+      task: "Begin Collection."
+    }
+  },
+  "a-9": {
+    1: {
+      heading: "Deep Field Traversal",
+      body: "Long range deployment. You must traverse the full length of the sector.",
+      task: "Maintain heading for maximum distance."
+    },
+    2: {
+      heading: "Scan",
+      body: "8-unit distance path detected. Monitoring battery levels.",
+      tactical: {
+        grid_size: "5x5 Grid",
+        objective: "1x Uplink Core",
+        hazards: "Traversal Distance",
+        bonus: "1x Neural Node"
+      }
+    },
+    3: {
+      heading: "Code Protocol",
+      body: "Repetitive command stacking. Ensure the count is exact.",
+      task: "Check optimal move limit: 9."
+    },
+    4: {
+      heading: "Go",
+      body: "Path confirmed. Ready for long-range downlink.",
+      task: "Execute Drive."
+    }
+  },
+  "a-10": {
+    1: {
+      heading: "The U-Turn Override",
+      body: "Full directional reversal is required. The target is behind your initial heading.",
+      task: "Rotate 180 degrees using back-to-back turns."
+    },
+    2: {
+      heading: "Scan",
+      body: "Backtrack protocol required due to sector lockout.",
+      tactical: {
+        grid_size: "5x5 Grid",
+        objective: "1x Uplink Core",
+        hazards: "None",
+        bonus: "None"
+      }
+    },
+    3: {
+      heading: "Code Protocol",
+      body: "Applying two `turn_left()` or `turn_right()` calls in sequence.",
+      task: "Reverse heading vector."
+    },
+    4: {
+      heading: "Go",
+      body: "Orientation calibrated. Ready for reversal.",
+      task: "Initiate Flip."
+    }
+  },
+  "a-11": {
+    1: {
+      heading: "Binary Overload",
+      body: "Hazards detected. Corrupted sectors will cause immediate system integrity failure if touched.",
+      task: "Navigate around the RED hazard zones."
+    },
+    2: {
+      heading: "Scan",
+      body: "High-density hazard tiles active in the central corridor.",
+      tactical: {
+        grid_size: "5x5 Grid",
+        objective: "1x Uplink Core",
+        hazards: "Binary Corruption (RED)",
+        bonus: "None"
+      }
+    },
+    3: {
+      heading: "Code Protocol",
+      body: "Bypass sequence required. Do not attempt direct diagonal crossing.",
+      task: "Path: Right-Up-Left recommended."
+    },
+    4: {
+      heading: "Go",
+      body: "Firewall stable. Ready for hazard-field navigation.",
+      task: "Start Mission."
+    }
+  },
+  "a-12": {
+    1: {
+      heading: "Encrypted Vectors",
+      body: "Extreme corner deployment. You must traverse the full diagonal of the sector grid.",
+      task: "Navigate from start to opposite corner."
+    },
+    2: {
+      heading: "Scan",
+      body: "Maximum distance traversal required. Monitoring energy flux.",
+      tactical: {
+        grid_size: "5x5 Grid",
+        objective: "1x Uplink Core",
+        hazards: "Extreme Distance",
+        bonus: "3x Neural Nodes"
+      }
+    },
+    3: {
+      heading: "Code Protocol",
+      body: "Node collection loop active. Ensure all nodes are extracted before uplink.",
+      task: "Greedy optimization: collect as you move."
+    },
+    4: {
+      heading: "Go",
+      body: "Vector analysis complete. Ready for full-grid sweep.",
+      task: "Execute Scan."
+    }
+  },
+  "a-13": {
+    1: {
+      heading: "Multi-Node Sync",
+      body: "Power supply is being limited by the sector firewall. Minimal movement is required.",
+      task: "Reach the target Core in exactly the optimal move count."
+    },
+    2: {
+      heading: "Scan",
+      body: "Low energy threshold detected. Unit will power down if efficiency is lost.",
+      tactical: {
+        grid_size: "5x5 Grid",
+        objective: "1x Uplink Core",
+        hazards: "Energy Depletion",
+        bonus: "None"
+      }
+    },
+    3: {
+      heading: "Code Protocol",
+      body: "Exact count required. Do not add redundant commands.",
+      task: "Optimal moves: 6."
+    },
+    4: {
+      heading: "Go",
+      body: "Logic gates open. Ready for high-efficiency run.",
+      task: "Initiate Pulse."
+    }
+  },
+  "a-14": {
+    1: {
+      heading: "Circuit Saturation",
+      body: "Inward movement pattern required. The sector grid is closing in.",
+      task: "Spiral inward toward the central target."
+    },
+    2: {
+      heading: "Scan",
+      body: "Spiral path detected. Sequential rotations will become more frequent.",
+      tactical: {
+        grid_size: "5x5 Grid",
+        objective: "1x Uplink Core",
+        hazards: "Sector Lockout",
+        bonus: "2x Neural Nodes"
+      }
+    },
+    3: {
+      heading: "Code Protocol",
+      body: "Alternating rotation sequence: Left-Right-Left-Right.",
+      task: "Execute the inward spiral sequence."
+    },
+    4: {
+      heading: "Go",
+      body: "Inertia locked. Ready for spiral approach.",
+      task: "Begin Descent."
+    }
+  },
+  "a-15": {
+    1: {
+      heading: "Firewall Leap",
+      body: "New hardware upgrade detected. You can now use `jump()` to clear physical barriers.",
+      task: "Use jump() to clear the firewall walls and reach the node."
+    },
+    2: {
+      heading: "Scan",
+      body: "Physical barriers (BLUE) detected. Standard movement will be blocked.",
+      tactical: {
+        grid_size: "5x5 Grid",
+        objective: "1x Uplink Core",
+        hazards: "Firewall Walls (BLUE)",
+        bonus: "1x Neural Node"
+      }
+    },
+    3: {
+      heading: "Code Protocol",
+      body: "Protocol `jump()` moves you two spaces forward and over walls.",
+      task: "Note: You cannot jump over hazards."
+    },
+    4: {
+      heading: "Go",
+      body: "Hydraulics calibrated. Ready for vertical traversal.",
+      task: "Initiate Leap."
+    }
+  },
+  "a-16": {
+    1: {
+      heading: "Vertical Barriers",
+      body: "Sector Alpha 1-16 is a high-security gated sector. Direct paths are blocked by multiple wall layers.",
+      task: "Use a sequence of jumps to reach the uplink."
+    },
+    2: {
+      heading: "Scan",
+      body: "Multi-layered firewall detected. Standard locomotion is inefficient.",
+      tactical: {
+        grid_size: "5x5 Grid",
+        objective: "1x Uplink Core",
+        hazards: "Dense Wall Grid",
+        bonus: "None"
+      }
+    },
+    3: {
+      heading: "Code Protocol",
+      body: "Burst traversal: chain multiple `jump()` commands to move fast.",
+      task: "Efficiency check: Jump saves one command per barrier."
+    },
+    4: {
+      heading: "Go",
+      body: "Path sensors active. Ready for barrier bypass.",
+      task: "Execute Sprint."
+    }
+  },
+  "a-17": {
+    1: {
+      heading: "Hybrid Kinetics",
+      body: "Combining all active protocols. You must jump over walls and turn around hazards.",
+      task: "Collect all data nodes and reach the core target."
+    },
+    2: {
+      heading: "Scan",
+      body: "Geometric hazard and wall arrangement identified in the central sector.",
+      tactical: {
+        grid_size: "5x5 Grid",
+        objective: "1x Uplink Core",
+        hazards: "Binary Corruption",
+        bonus: "4x Neural Nodes"
+      }
+    },
+    3: {
+      heading: "Code Protocol",
+      body: "Symmetric logic: Balance your turns to stay within the movement limit.",
+      task: "Use jumps to bypass central walls."
+    },
+    4: {
+      heading: "Go",
+      body: "Systems synchronized. Ready for hybrid execution.",
+      task: "Start Mission."
+    }
+  },
+  "a-18": {
+    1: {
+      heading: "Momentum Shift",
+      body: "Complex corridor navigation. The path is non-linear and obscured by dead ends.",
+      task: "Find the route to the exit Uplink Core."
+    },
+    2: {
+      heading: "Scan",
+      body: "Labyrinthine wall layout detected. Internal mapping processor active.",
+      tactical: {
+        grid_size: "5x5 Grid",
+        objective: "1x Uplink Core",
+        hazards: "Dead End Flux",
+        bonus: "1x Neural Node"
+      }
+    },
+    3: {
+      heading: "Code Protocol",
+      body: "Decision logic required. Trust the tactical overlay to guide your command sequence.",
+      task: "Memory navigation: Remember the jump points."
+    },
+    4: {
+      heading: "Go",
+      body: "Mapping complete. Ready for labyrinth traversal.",
+      task: "Engage Logic."
+    }
+  },
+  "a-19": {
+    1: {
+      heading: "Core Override",
+      body: "The final approach to the Sector Alpha core. All navigation sensors and live feeds are being jammed.",
+      task: "Trust the code you have written. Sensor blackout imminent."
+    },
+    2: {
+      heading: "Scan",
+      body: "Warning: Low visibility environment. Static interference detected.",
+      tactical: {
+        grid_size: "5x5 Grid",
+        objective: "1x Uplink Core",
+        hazards: "Sensor Interference",
+        bonus: "None"
+      }
+    },
+    3: {
+      heading: "Code Protocol",
+      body: "Pre-planned sequence. Manual overrides are disabled during execution.",
+      task: "Develop a mental model of the grid before running."
+    },
+    4: {
+      heading: "Go",
+      body: "Encryption keys verified. Ready for the final override.",
+      task: "Lock and Execute."
+    }
+  },
+  "a-20": {
+    1: {
+      heading: "The Ultimate Exploit",
+      body: "Candidate Evaluation Finale. The corruption leader has been localized. You must eliminate the threat to save the network.",
+      task: "Secure the Logic Blade, Neutralize the Leader, and Override the Core."
+    },
+    2: {
+      heading: "Scan",
+      body: "Ultimate confrontation detected. High-value target located at central node.",
+      tactical: {
+        grid_size: "6x6 Core",
+        objective: "1x Uplink Core",
+        hazards: "Apex Corruption",
+        bonus: "Mastery Stars"
+      }
+    },
+    3: {
+      heading: "Code Protocol",
+      body: "Protocol `fight()` enabled. Requires the achromatic Logic Blade to execute.",
+      task: "Final Mastery: Sequence move, jump, and fight commands."
+    },
+    4: {
+      heading: "Go",
+      body: "Cadet, this is the final step. Graduation to Sector Beta depends on this success.",
+      task: "TERMINATE CORRUPTION."
+    }
+  },
 };

@@ -56,7 +56,7 @@ export const LEVEL_CONFIGS: Record<string, LevelConfig> = {
     stars: [{ x: 1, y: 1 }],
     optimalMoves: 2,
     allowedCommands: ["move_forward"],
-    starterCode: `# MISSION: NEURAL LINK ESTABLISHED\n# OBJECTIVE: Move forward to synchronize with the first Neural Node and reach the target.\n\nmove_forward()\nmove_forward()\n`,
+    starterCode: `# MISSION: INITIAL UPLINK\n# OBJECTIVE: Deploy Sprout-E unit. Move forward to sync with the Neural Node and reach the central target.\n\nmove_forward()\nmove_forward()\n`,
   },
   "a-2": {
     gridWidth: 5,
@@ -67,7 +67,7 @@ export const LEVEL_CONFIGS: Record<string, LevelConfig> = {
     stars: [{ x: 2, y: 1 }],
     optimalMoves: 4,
     allowedCommands: ["move_forward"],
-    starterCode: `# MISSION: LONG RANGE SCAN\n# OBJECTIVE: The target is further away. Maintain momentum to collect the node and reach the exit.\n\nmove_forward()\n`,
+    starterCode: `# MISSION: LINEAR TRAJECTORY\n# OBJECTIVE: Target detected at long range. Maintain linear momentum to secure the node and reach the uplink terminal.\n\nmove_forward()\n`,
   },
   "a-3": {
     gridWidth: 3,
@@ -78,7 +78,7 @@ export const LEVEL_CONFIGS: Record<string, LevelConfig> = {
     stars: [{ x: 2, y: 0 }],
     optimalMoves: 5,
     allowedCommands: ["move_forward", "turn_right"],
-    starterCode: `# MISSION: VECTOR ROTATION\n# OBJECTIVE: Use turn_right() to navigate the corner after collecting the node.\n\nmove_forward()\nmove_forward()\n`,
+    starterCode: `# MISSION: DIRECTIONAL SHIFT\n# OBJECTIVE: Use turn_right() to execute a 90-degree vector shift after Node synchronization. Exit via the target node.\n\nmove_forward()\nmove_forward()\n`,
   },
   "a-4": {
     gridWidth: 4,
@@ -89,7 +89,7 @@ export const LEVEL_CONFIGS: Record<string, LevelConfig> = {
     stars: [{ x: 2, y: 2 }],
     optimalMoves: 8,
     allowedCommands: ["move_forward", "turn_left", "turn_right"],
-    starterCode: `# MISSION: GRID COORDINATION\n# OBJECTIVE: Navigate the multi-axis path. Precision in turns is critical for node synchronization.\n`,
+    starterCode: `# MISSION: AXIS COORDINATION\n# OBJECTIVE: Navigate the multi-axis grid. Precision turns (turn_left/right) are required for full synchronization.\n`,
   },
   "a-5": {
     gridWidth: 4,
@@ -103,7 +103,7 @@ export const LEVEL_CONFIGS: Record<string, LevelConfig> = {
     stars: [{ x: 3, y: 1 }],
     optimalMoves: 11,
     allowedCommands: ["move_forward", "turn_left", "turn_right"],
-    starterCode: `# MISSION: FIREWALL CIRCUMVENTION\n# OBJECTIVE: Avoid the hazard zones. Path efficiency is required for the 3rd mastery node.\n`,
+    starterCode: `# MISSION: FIREWALL BREACH\n# OBJECTIVE: Danger! Red sectors are corrupted hazard zones. Move around the firewall to extract node data safely.\n`,
   },
   "a-6": {
     gridWidth: 5,
@@ -117,7 +117,7 @@ export const LEVEL_CONFIGS: Record<string, LevelConfig> = {
     stars: [{ x: 2, y: 4 }],
     optimalMoves: 11,
     allowedCommands: ["move_forward", "turn_right", "turn_left"],
-    starterCode: `# MISSION: CHOKEPOINT PROTOCOL\n# OBJECTIVE: A single gap exists in the firewall. Thread the needle to reach the mission target.\n`,
+    starterCode: `# MISSION: CHOKEPOINT EXTRACTION\n# OBJECTIVE: A single pathway exists through the corrupted data wall. Locate the gap and thread the needle.\n`,
   },
   "a-7": {
     gridWidth: 5,
@@ -131,7 +131,7 @@ export const LEVEL_CONFIGS: Record<string, LevelConfig> = {
     stars: [{ x: 2, y: 4 }],
     optimalMoves: 13,
     allowedCommands: ["move_forward", "turn_right", "turn_left"],
-    starterCode: `# MISSION: REVERSE TRAVERSAL\n# OBJECTIVE: Execute backward navigation through the firewall gap.\n`,
+    starterCode: `# MISSION: REVERSE VECTORS\n# OBJECTIVE: Exit point detected at the origin. Execute reverse navigation through the hazard gap to reach the target.\n`,
   },
   "a-8": {
     gridWidth: 5,
@@ -143,7 +143,7 @@ export const LEVEL_CONFIGS: Record<string, LevelConfig> = {
     stars: [{ x: 3, y: 2 }],
     optimalMoves: 10,
     allowedCommands: ["move_forward", "turn_right", "turn_left"],
-    starterCode: `# MISSION: TACTICAL DETOUR\n# OBJECTIVE: Route around the server corruption to sync with the node before exiting.\n`,
+    starterCode: `# MISSION: CORRUPTION BYPASS\n# OBJECTIVE: Dense server corruption detected. Reroute Sprout-E via the western sectors to secure the Neural Node.\n`,
   },
   "a-9": {
     gridWidth: 5,
@@ -155,7 +155,7 @@ export const LEVEL_CONFIGS: Record<string, LevelConfig> = {
     stars: [{ x: 4, y: 0 }],
     optimalMoves: 15,
     allowedCommands: ["move_forward", "turn_right", "turn_left"],
-    starterCode: `# MISSION: PERIMETER SCAN\n# OBJECTIVE: High-security sector. Follow the perimeter to extract the node data.\n`,
+    starterCode: `# MISSION: BOUNDARY PROTOCOL\n# OBJECTIVE: High-security sector detected. Follow the grid perimeter to bypass interior hazards and extract data.\n`,
   },
   
   "a-10": {
@@ -170,7 +170,7 @@ export const LEVEL_CONFIGS: Record<string, LevelConfig> = {
     stars: [{ x: 2, y: 3 }],
     optimalMoves: 20,
     allowedCommands: ["move_forward", "turn_left", "turn_right", "fight"],
-    starterCode: `# MISSION: APEX ELIMINATION\n# OBJECTIVE: Retrieve the Logic Blade first. Engage the Evil Sprout-E after securing the node.\n`,
+    starterCode: `# MISSION: ELIMINATE SPOUT-E\n# OBJECTIVE: Boss Detected! Retrieve the white Logic Blade first, then use fight() to neutralize the corrupted unit.\n`,
   },
   "a-11": {
     gridWidth: 5,
@@ -182,7 +182,7 @@ export const LEVEL_CONFIGS: Record<string, LevelConfig> = {
     stars: [{ x: 0, y: 3 }],
     optimalMoves: 12,
     allowedCommands: ["move_forward", "turn_right", "turn_left",],
-    starterCode: `# MISSION: OBSTACLE AVOIDANCE\n# OBJECTIVE: Maneuver around the binary hazards to complete the node extraction.\n`,
+    starterCode: `# MISSION: BINARY OVERLOAD\n# OBJECTIVE: Grid intensity increasing. Maneuver through the dense hazard field to complete Node extraction.\n`,
   },
   "a-12": {
     gridWidth: 5,
@@ -194,7 +194,7 @@ export const LEVEL_CONFIGS: Record<string, LevelConfig> = {
     stars: [{ x: 2, y: 0 }],
     optimalMoves: 14,
     allowedCommands: ["move_forward", "turn_right", "turn_left",],
-    starterCode: `# MISSION: ENCRYPTED PATHWAY\n# OBJECTIVE: Identify the safest route through the corrupted grid sectors.\n`,
+    starterCode: `# MISSION: ENCRYPTED VECTORS\n# OBJECTIVE: Identify the hidden pathway through corrupted sectors. Synchronization requires precise movement code.\n`,
   },
   "a-13": {
     gridWidth: 5,
@@ -206,7 +206,7 @@ export const LEVEL_CONFIGS: Record<string, LevelConfig> = {
     stars: [{ x: 4, y: 3 }],
     optimalMoves: 13,
     allowedCommands: ["move_forward", "turn_right", "turn_left",],
-    starterCode: `# MISSION: INTER-NODE SHUTTLE\n# OBJECTIVE: Secure the secondary node before returning to the primary uplink target.\n`,
+    starterCode: `# MISSION: MULTI-NODE SYNC\n# OBJECTIVE: Secondary node detected. Capture the Neural Node before returning to the primary uplink target.\n`,
   },
   "a-14": {
     gridWidth: 5,
@@ -218,7 +218,7 @@ export const LEVEL_CONFIGS: Record<string, LevelConfig> = {
     stars: [{ x: 4, y: 4 }],
     optimalMoves: 16,
     allowedCommands: ["move_forward", "turn_right", "turn_left",],
-    starterCode: `# MISSION: CIRCUIT BREAKER\n# OBJECTIVE: Break through the hazard-dense sector. Every move must be calculated.\n`,
+    starterCode: `# MISSION: CIRCUIT SATURATION\n# OBJECTIVE: Maximum hazard density. Every move must be calculated to prevent Sprout-E integrity failure.\n`,
   },
   "a-15": {
     gridWidth: 5,
@@ -233,7 +233,7 @@ export const LEVEL_CONFIGS: Record<string, LevelConfig> = {
     stars: [{ x: 3, y: 1 }],
     optimalMoves: 13,
     allowedCommands: ["move_forward", "turn_right", "turn_left", "jump"],
-    starterCode: `# MISSION: THE GREAT LEAP\n# OBJECTIVE: Access the Forbidden Sector. Use jump() to clear the firewall barrier and secure the node.\n`,
+    starterCode: `# MISSION: FIREWALL LEAP\n# OBJECTIVE: New Protocol: jump(). Use jump() to clear the firewall barriers and extract the Node from the Forbidden Sector.\n`,
   },
   "a-16": {
     gridWidth: 5,
@@ -248,7 +248,7 @@ export const LEVEL_CONFIGS: Record<string, LevelConfig> = {
     stars: [{ x: 0, y: 2 }],
     optimalMoves: 11,
     allowedCommands: ["move_forward", "turn_right", "turn_left","jump"],
-    starterCode: `# MISSION: BARRIER BYPASS\n# OBJECTIVE: Rapid jumps are required to navigate the high-security walls.\n`,
+    starterCode: `# MISSION: VERTICAL BARRIERS\n# OBJECTIVE: High-security walls detected. Rapid jumps are required to navigate this gated sector efficiently.\n`,
   },
   "a-17": {
     gridWidth: 5,
@@ -261,7 +261,7 @@ export const LEVEL_CONFIGS: Record<string, LevelConfig> = {
     stars: [{ x: 4, y: 4 }],
     optimalMoves: 15,
     allowedCommands: ["move_forward", "turn_right", "turn_left","jump"],
-    starterCode: `# MISSION: HYBRID NAVIGATION\n# OBJECTIVE: Combine jumping and precision turns to extract the node in minimum moves.\n`,
+    starterCode: `# MISSION: HYBRID KINETICS\n# OBJECTIVE: Combine jumping and precision turns to extract data nodes within the optimal move limit.\n`,
   },
   "a-18": {
     gridWidth: 5,
@@ -274,7 +274,7 @@ export const LEVEL_CONFIGS: Record<string, LevelConfig> = {
     stars: [{ x: 4, y: 4 }],
     optimalMoves: 16,
     allowedCommands: ["move_forward", "turn_right", "turn_left","jump"],
-    starterCode: `# MISSION: QUANTUM SHIFT\n# OBJECTIVE: Use walls as leverage for jumping to save on movement protocols.\n`,
+    starterCode: `# MISSION: MOMENTUM SHIFT\n# OBJECTIVE: Strategic jumping detected. Use the secure walls as leverage to reach the Node in the southern sector.\n`,
   },
   "a-19": {
     gridWidth: 5,
@@ -287,7 +287,7 @@ export const LEVEL_CONFIGS: Record<string, LevelConfig> = {
     stars: [{ x: 4, y: 1 }],
     optimalMoves: 14,
     allowedCommands: ["move_forward", "turn_right", "turn_left","jump"],
-    starterCode: `# MISSION: SYSTEM OVERRIDE\n# OBJECTIVE: Override the hazard sequence. Node extraction is priority one.\n`,
+    starterCode: `# MISSION: CORE OVERRIDE\n# OBJECTIVE: Final approach to the core. Override the hazard sequence. Node extraction is Priority One.\n`,
   },
   "a-20": {
     gridWidth: 6,
@@ -302,7 +302,7 @@ export const LEVEL_CONFIGS: Record<string, LevelConfig> = {
     stars: [{ x: 5, y: 4 }],
     optimalMoves: 22,
     allowedCommands: ["move_forward", "turn_left", "turn_right", "fight", "jump"],
-    starterCode: `# MISSION: NEURAL ANNIHILATION\n# OBJECTIVE: FINAL BOSS. Secure the blade, sync the node, and terminate the corruption.\n`,
+    starterCode: `# MISSION: THE ULTIMATE EXPLOIT\n# OBJECTIVE: Final Boss Sector. Secure the Logic Blade, eliminate the leader, and reach the core target.\n`,
   },
 };
 
