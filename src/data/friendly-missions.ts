@@ -70,6 +70,34 @@ export const FRIENDLY_MISSIONS: MissionIntel[] = [
     }
   },
   {
+    id: "py-01-03",
+    registryId: "py-01-03",
+    trackId: 'python',
+    visualLogic: {
+        nodes: [
+            { id: 'input', label: 'Scanner (input)', type: 'process-node', position: { x: 50, y: 150 } },
+            { id: 'beam', label: 'Link Stream', type: 'hologram', position: { x: 225, y: 150 } },
+            { id: 'store', label: 'Storage (Var)', type: 'memory-slot', position: { x: 400, y: 150 } }
+        ],
+        edges: [
+            { 
+                id: 'e1', 
+                source: 'input', 
+                target: 'beam', 
+                animated: true, 
+                style: { stroke: '#22d3ee', strokeWidth: '2' } 
+            },
+            { 
+                id: 'e2', 
+                source: 'beam', 
+                target: 'store', 
+                animated: true, 
+                style: { stroke: '#22d3ee', strokeDasharray: '5,5' } 
+            }
+        ]
+    }
+  },
+  {
     id: "py-01-boss",
     registryId: "py-01-boss",
     trackId: 'python',

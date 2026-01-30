@@ -104,10 +104,10 @@ export default function Sidebar() {
         }}
         onMouseLeave={() => setIsHovered(false)}
         transition={{ type: "spring", stiffness: 300, damping: 30 }}
-        className="fixed inset-y-0 left-0 flex flex-col border-r border-white/10 bg-slate-950/95 backdrop-blur-3xl shadow-2xl overflow-hidden shrink-0 transition-all duration-500 z-[100]"
+        className="fixed inset-y-0 left-0 flex flex-col border-none bg-slate-950/95 backdrop-blur-3xl shadow-2xl overflow-hidden shrink-0 transition-all duration-500 z-[100]"
       >
         {/* Brand & Pin Toggle */}
-        <div className="flex items-center justify-between h-16 px-6 border-b border-white/5 shrink-0">
+        <div className="flex items-center justify-between h-16 px-6 border-none shrink-0">
            <h2 className="text-xl font-black italic tracking-[0.1em] text-white">SPROUTSLY</h2>
           
            <button 

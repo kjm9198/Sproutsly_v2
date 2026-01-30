@@ -17,7 +17,7 @@ const StatPill = ({ icon: Icon, label, value, color = "purple" }: { icon: Lucide
     emerald: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
   };
   return (
-    <div className={`flex items-center gap-3 px-6 py-3 rounded-full border ${colors[color]}`}>
+    <div className={`flex items-center gap-3 px-6 py-3 rounded-none border ${colors[color]}`}>
       <Icon size={20} />
       <span className="text-base font-mono uppercase tracking-wide">{label}:</span>
       <span className="text-lg font-black text-white">{value}</span>
@@ -75,7 +75,7 @@ const HubTeaser = ({
 
   return (
     <Link href={href} className="block h-full group">
-      <div className={`relative h-full flex flex-col items-center justify-between p-8 lg:p-10 border border-white/5 ${scheme.border} transition-all rounded-[2.5rem] bg-slate-900/40 backdrop-blur-sm overflow-hidden`}>
+      <div className={`relative h-full flex flex-col items-center justify-between p-8 lg:p-10 border border-white/5 ${scheme.border} transition-all rounded-none bg-slate-900/40 backdrop-blur-sm overflow-hidden`}>
         
         {/* Background Glow Effect */}
         <div className={`absolute -top-24 -right-24 w-48 h-48 bg-gradient-to-br ${scheme.glow} to-transparent blur-[80px] group-hover:scale-150 transition-all duration-700`} />
@@ -84,7 +84,7 @@ const HubTeaser = ({
         <div className="text-center z-10 w-full">
           <div className="flex items-center justify-center gap-2 mb-2">
             {liveIndicator && (
-              <span className={`w-2.5 h-2.5 rounded-full ${scheme.pulse} animate-pulse shadow-lg`} />
+              <span className={`w-2.5 h-2.5 rounded-none ${scheme.pulse} animate-pulse shadow-lg`} />
             )}
             <p className="text-base font-mono text-slate-500 tracking-[0.3em] uppercase">{subtitle}</p>
           </div>
@@ -96,7 +96,7 @@ const HubTeaser = ({
         <div className="flex flex-col items-center gap-6 z-10 py-8 lg:py-12">
           <motion.div 
             whileHover={{ scale: 1.1, rotate: 3 }}
-            className={`p-6 lg:p-8 rounded-3xl bg-white/5 border border-white/10 group-hover:border-${color}-500/30 transition-all shadow-2xl`}
+            className={`p-6 lg:p-8 rounded-none bg-white/5 border border-white/10 group-hover:border-${color}-500/30 transition-all shadow-2xl`}
           >
             <Icon size={64} className={`${scheme.icon} drop-shadow-lg`} />
           </motion.div>
@@ -119,7 +119,7 @@ const HubTeaser = ({
         </div>
 
         {/* CTA Button */}
-        <button className={`w-full py-5 bg-white/5 border border-white/10 rounded-2xl text-base font-black tracking-[0.2em] uppercase ${scheme.button} group-hover:text-white transition-all z-10 flex items-center justify-center gap-3`}>
+        <button className={`w-full py-5 bg-white/5 border border-white/10 rounded-none text-base font-black tracking-[0.2em] uppercase ${scheme.button} group-hover:text-white transition-all z-10 flex items-center justify-center gap-3`}>
           <Play size={18} fill="currentColor" />
           {ctaLabel}
         </button>
@@ -130,8 +130,8 @@ const HubTeaser = ({
 
 // --- Mini Activity Card ---
 const ActivityCard = ({ icon: Icon, title, value, trend, color }: { icon: LucideIcon; title: string; value: string; trend?: string; color: string }) => (
-  <div className="bg-slate-900/60 border border-white/5 rounded-2xl p-5 flex items-center gap-4 hover:border-white/10 transition-all group">
-    <div className={`p-4 rounded-xl bg-${color}-500/10 border border-${color}-500/20 group-hover:scale-110 transition-transform`}>
+  <div className="bg-slate-900/60 border border-white/5 rounded-none p-5 flex items-center gap-4 hover:border-white/10 transition-all group">
+    <div className={`p-4 rounded-none bg-${color}-500/10 border border-${color}-500/20 group-hover:scale-110 transition-transform`}>
       <Icon size={32} className={`text-${color}-400`} />
     </div>
     <div className="flex-1">
@@ -198,12 +198,12 @@ export default function CommandDashboard() {
   ];
 
   return (
-    <div className="flex-1 w-full p-4 lg:p-10 flex flex-col gap-8">
+    <div className="flex-1 w-full p-4 lg:p-10 flex flex-col gap-12">
       
       {/* 1. System Header */}
       <header className="flex flex-col items-center pt-8 pb-4">
         <div className="flex items-center gap-3 mb-3">
-          <div className="w-3 h-3 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_10px_#10b981]" />
+          <div className="w-3 h-3 rounded-none bg-emerald-500 animate-pulse shadow-[0_0_10px_#10b981]" />
           <span className="text-sm font-mono text-emerald-400 tracking-[0.3em] uppercase">{t.commandCenter.systemsOnline}</span>
         </div>
         <h1 className="text-4xl lg:text-7xl font-black italic tracking-tighter text-white uppercase leading-tight text-center">
@@ -220,13 +220,13 @@ export default function CommandDashboard() {
       </header>
 
       {/* 2. Main Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 flex-1">
         
         {/* Left Column: Neural Summary (4 cols) */}
-        <div className="col-span-1 lg:col-span-4 flex flex-col gap-6">
+        <div className="col-span-1 lg:col-span-4 flex flex-col gap-8">
           
           {/* Neural Health Overview */}
-          <div className="bg-slate-900/40 border border-white/5 rounded-[2rem] p-6 lg:p-10">
+          <div className="bg-slate-900/40 border border-white/5 rounded-none p-6 lg:p-10">
             <div className="flex items-center justify-between mb-8">
               <div>
                 <p className="text-sm font-mono text-purple-400 tracking-[0.3em] uppercase mb-1">{t.commandCenter.neuralSync}</p>
@@ -250,12 +250,12 @@ export default function CommandDashboard() {
                       {sector.progress}%
                     </span>
                   </div>
-                  <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
+                  <div className="h-2 bg-slate-800 rounded-none overflow-hidden">
                     <motion.div 
                       initial={{ width: 0 }}
                       animate={{ width: `${sector.progress}%` }}
                       transition={{ duration: 1, delay: i * 0.2 }}
-                      className={`h-full rounded-full ${
+                      className={`h-full rounded-none ${
                         sector.status === t.commandCenter.active 
                           ? 'bg-purple-500 shadow-[0_0_10px_#a855f7]' 
                           : sector.status === t.commandCenter.inProgress
@@ -270,17 +270,17 @@ export default function CommandDashboard() {
           </div>
 
           {/* Quick Stats Grid */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-6">
             <ActivityCard icon={Brain} title={t.commandCenter.lessons} value={`${completedLevels}`} color="purple" />
             <ActivityCard icon={Clock} title={t.commandCenter.time} value="2.5h" trend="+15%" color="blue" />
           </div>
         </div>
 
         {/* Right Section: Hub Teasers (8 cols) */}
-        <div className="col-span-1 lg:col-span-8 flex flex-col gap-6">
+        <div className="col-span-1 lg:col-span-8 flex flex-col gap-8">
           
           {/* Hub Cards Row */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 flex-1">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 flex-1">
             <HubTeaser
               title={t.commandCenter.gameHub}
               subtitle={t.commandCenter.simulationActive}
@@ -315,7 +315,7 @@ export default function CommandDashboard() {
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="bg-gradient-to-br from-purple-900/30 via-slate-900/50 to-slate-900/30 border border-purple-500/20 rounded-[2rem] p-6 lg:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 relative overflow-hidden"
+            className="bg-gradient-to-br from-purple-900/30 via-slate-900/50 to-slate-900/30 border border-purple-500/20 rounded-none p-6 lg:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 relative overflow-hidden"
           >
             {/* Background Pattern */}
             <div className="absolute inset-0 opacity-5">
@@ -329,7 +329,7 @@ export default function CommandDashboard() {
             
             <div className="z-10">
               <div className="flex items-center gap-2 mb-2">
-                <span className="w-2 h-2 rounded-full bg-orange-500 animate-pulse" />
+                <span className="w-2 h-2 rounded-none bg-orange-500 animate-pulse" />
                 <p className="text-xs font-mono text-orange-400 tracking-[0.3em] uppercase">{t.commandCenter.priorityTask}</p>
               </div>
               <h4 className="text-xl lg:text-3xl font-black italic text-white uppercase leading-relaxed">{t.commandCenter.nextObjective}</h4>
@@ -342,7 +342,7 @@ export default function CommandDashboard() {
             
             <Link 
               href="/missions"
-              className="z-10 px-8 lg:px-12 py-5 bg-purple-600 rounded-2xl font-black text-white text-sm uppercase tracking-[0.25em] shadow-[0_0_25px_rgba(168,85,247,0.4)] hover:bg-purple-500 hover:scale-105 transition-all flex items-center gap-3 shrink-0"
+              className="z-10 px-8 lg:px-12 py-5 bg-purple-600 rounded-none font-black text-white text-sm uppercase tracking-[0.25em] shadow-[0_0_25px_rgba(168,85,247,0.4)] hover:bg-purple-500 hover:scale-105 transition-all flex items-center gap-3 shrink-0"
             >
               {t.commandCenter.initialize} <ChevronRight size={16} />
             </Link>

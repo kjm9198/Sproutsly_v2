@@ -760,7 +760,7 @@ function ProjectStage({ content: project, onFinish, onWrong, locale }: { content
 
   const fieldNames = fields.map(f => f.varName);
   const isLevel2 = fieldNames.includes('base_power') && fieldNames.includes('multiplier') && fieldNames.includes('total_energy');
-  const isLevel3 = fieldNames.includes('scanner_link') && fieldNames.includes('target_id');
+  const isLevel3 = fieldNames.includes('access_code') || (fieldNames.includes('scanner_link') && fieldNames.includes('target_id'));
 
   const getSimState = () => {
     const findInput = (name: string) => (inputs[fieldNames.indexOf(name)] || "").trim();
@@ -790,11 +790,16 @@ function ProjectStage({ content: project, onFinish, onWrong, locale }: { content
         }
         isError = anyQuotePresent;
     } else if (isLevel3) {
-        const scannerLink = findInput('scanner_link');
-        const targetId = findInput('target_id');
-        
-        isCorrect = hasInputKeyword(scannerLink) && hasQuotes(targetId);
-        isError = (scannerLink !== "" && !hasInputKeyword(scannerLink)) || (targetId !== "" && !hasQuotes(targetId));
+        if (fieldNames.includes('access_code')) {
+            const acRaw = findInput('access_code');
+            isCorrect = hasInputKeyword(acRaw);
+            isError = acRaw !== "" && !hasInputKeyword(acRaw);
+        } else {
+            const scannerLink = findInput('scanner_link');
+            const targetId = findInput('target_id');
+            isCorrect = hasInputKeyword(scannerLink) && hasQuotes(targetId);
+            isError = (scannerLink !== "" && !hasInputKeyword(scannerLink)) || (targetId !== "" && !hasQuotes(targetId));
+        }
     } else {
         isCorrect = inputs.every(v => v.trim() !== "" && hasQuotes(v.trim()));
         isError = anyQuoteMissing && inputs.some(v => v.trim() !== "");
@@ -810,7 +815,7 @@ function ProjectStage({ content: project, onFinish, onWrong, locale }: { content
     if (trimmed === "" || trimmed === "...") return false;
     if (isLevel2) return /^\d+$/.test(trimmed) || (fieldNames[idx] === 'total_energy' && trimmed.replace(/\s/g, '') === 'base_power*multiplier');
     if (isLevel3) {
-        if (fieldNames[idx] === 'scanner_link') return trimmed.includes('input(');
+        if (fieldNames[idx] === 'access_code' || fieldNames[idx] === 'scanner_link') return trimmed.includes('input(');
         if (fieldNames[idx] === 'target_id') return /^['"].*?['"]$/.test(trimmed);
     }
     return /^['"].*?['"]$/.test(trimmed);

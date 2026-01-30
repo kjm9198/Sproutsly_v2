@@ -25,7 +25,7 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
   const isLesson = pathname.includes('/lesson/');
 
   return (
-    <div className={`min-h-screen w-full bg-[#020617] ${isLesson ? "" : "p-2 lg:p-4"} overflow-hidden flex flex-col transition-all duration-500 relative`}>
+    <div className={`min-h-screen w-full bg-[#020617] ${isLesson ? "" : "p-8 lg:p-12 xl:p-16"} overflow-hidden flex flex-col transition-all duration-500 relative`}>
       {/* Global Scanline Overlay */}
       {scanlineEffect && (
         <div className="fixed inset-0 pointer-events-none z-[9999] opacity-[0.03] animate-pulse pointer-events-none"
@@ -38,11 +38,14 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
       
       <div 
         className={`flex-1 w-full max-w-[1920px] mx-auto flex relative h-full transition-all duration-300`}
-        style={{ paddingLeft: isPinned ? "280px" : "0px" }}
+        style={{ 
+          paddingLeft: isPinned ? "312px" : "32px",
+          paddingRight: "32px" 
+        }}
       >
         <Sidebar />
         <main
-          className={`flex-1 w-full transition-all duration-300 ease-in-out relative flex flex-col h-full overflow-hidden ${isLesson ? "" : "bg-slate-950/20 rounded-2xl border border-white/5 shadow-2xl"}`}
+          className={`flex-1 w-full transition-all duration-300 ease-in-out relative flex flex-col h-full overflow-hidden ${isLesson ? "" : "bg-transparent rounded-none border-none"}`}
         >
           {children}
           {showBot && (
