@@ -427,6 +427,7 @@ export interface Translations {
     missionHub: string;
     gameHub: string;
     playground: string;
+    typewriter: string;
     profile: string;
     neuralData: string;
     archives: string;
@@ -827,6 +828,7 @@ export const en: Translations = {
     missionHub: "Mission Hub",
     gameHub: "Game Hub",
     playground: "Playground",
+    typewriter: "Typewriter",
     profile: "Profile",
     neuralData: "Neural Data",
     archives: "Archives",
@@ -1234,6 +1236,7 @@ export const vi: Translations = {
     settings: "Cài Đặt",
     profile: "Hồ Sơ",
     playground: "Sân Thử",
+    typewriter: "Máy Đánh Chữ",
     adminConsole: "Bảng Quản Trị",
     disconnect: "Ngắt Kết Nối",
     sectorProgress: "Khu Vực Alpha",
@@ -1634,6 +1637,7 @@ export const pl: Translations = {
     settings: "Ustawienia",
     profile: "Profil",
     playground: "Plac Ćwiczeń",
+    typewriter: "Maszyna do Pisania",
     adminConsole: "Konsola Admina",
     disconnect: "Rozłącz",
     sectorProgress: "Sektor Alpha",

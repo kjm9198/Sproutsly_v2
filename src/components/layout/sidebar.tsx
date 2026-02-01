@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useUI } from "@/context/UIContext";
-import { LayoutDashboard, Target, Settings, Pin, PinOff, LogOut, Gamepad2, ShieldAlert, Terminal, Zap } from "lucide-react";
+import { LayoutDashboard, Target, Settings, Pin, PinOff, LogOut, Gamepad2, ShieldAlert, Terminal, Zap, Keyboard } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useClerk } from "@clerk/nextjs";
@@ -127,6 +127,7 @@ export default function Sidebar() {
                 <SidebarLink active={pathname === "/missions"} icon={Target} label={t.sidebar.missionHub} href="/missions" />
                 <SidebarLink active={pathname === "/game-hub"} icon={Gamepad2} label={t.sidebar.gameHub} href="/game-hub" />
               <SidebarLink active={pathname === "/playground"} icon={Terminal} label={t.sidebar.playground} href="/playground" sm />
+              <SidebarLink active={pathname === "/typewriter"} icon={Keyboard} label={t.sidebar.typewriter} href="/typewriter" sm />
             </SidebarGroup>
 
             <div className="px-3 space-y-3">

@@ -542,4 +542,38 @@ export default defineSchema({
     route: v.optional(v.string()),
   })
     .index("by_clerkId_date", ["clerkId", "date"]),
+
+  // ============================================
+  // Typewriter - Python Typing Practice Results
+  // Tracks WPM, accuracy, and progress for typing trainer
+  // ============================================
+  typingResults: defineTable({
+    userId: v.id("users"),
+    
+    // Core metrics
+    wpm: v.number(),                    // Words per minute
+    accuracy: v.number(),               // Percentage (0-100)
+    rawWpm: v.number(),                 // WPM without accuracy adjustment
+    
+    // Session info
+    difficulty: v.union(
+      v.literal("beginner"),
+      v.literal("intermediate"),
+      v.literal("advanced")
+    ),
+    duration: v.number(),               // Seconds (30s default)
+    
+    // Detailed stats
+    correctChars: v.number(),
+    incorrectChars: v.number(),
+    totalChars: v.number(),
+    
+    // Timeline data for progress graph (WPM at each second)
+    wpmTimeline: v.optional(v.array(v.number())),
+    
+    completedAt: v.number(),
+  })
+    .index("by_user", ["userId"])
+    .index("by_user_difficulty", ["userId", "difficulty"])
+    .index("by_completedAt", ["completedAt"]),
 });
