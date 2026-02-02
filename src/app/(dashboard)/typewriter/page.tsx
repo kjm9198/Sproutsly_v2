@@ -5,7 +5,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/../convex/_generated/api";
 import {
-  Keyboard,
   Volume2,
   VolumeX,
   RotateCcw,
@@ -20,11 +19,8 @@ import {
   Check,
   Terminal,
   Play,
-  Type,
   Hash,
   Shield,
-  Database,
-  Cpu,
 } from "lucide-react";
 import confetti from "canvas-confetti";
 import {
@@ -46,9 +42,9 @@ import {
 // Types
 // ============================================
 type FontSize = "sm" | "md" | "lg" | "xl";
-type TestMode = "time" | "words";
-type TimeOption = 30 | 60 | 120 | "custom";
-type WordOption = 10 | 25 | 50 | 100 | "custom";
+type TestMode = "time" | "lines";
+type TimeOption = 15 | 30 | 60 | 120 | "custom";
+type LineOption = 5 | 10 | 15 | 25 | "custom";
 
 interface LineState {
   index: number;
@@ -69,16 +65,6 @@ const FONT_SIZES: Record<FontSize, { active: string; ghost: string }> = {
   lg: { active: "text-3xl", ghost: "text-2xl" },
   xl: { active: "text-4xl", ghost: "text-3xl" },
 };
-
-const FONT_SIZE_LABELS: Record<FontSize, string> = {
-  sm: "Small",
-  md: "Medium",
-  lg: "Large",
-  xl: "Extra Large",
-};
-
-const TIME_OPTIONS: TimeOption[] = [30, 60, 120, "custom"];
-const WORD_OPTIONS: WordOption[] = [10, 25, 50, 100, "custom"];
 
 // ============================================
 // Audio Hook - Premium Thock System
@@ -224,35 +210,37 @@ const useTypewriterSound = () => {
 // ============================================
 const HighlightedLine = ({
   line,
-  typedLength,
+  typedText,
   showCaret,
   isActive,
   fontSize,
-  hasError,
 }: {
   line: string;
-  typedLength: number;
+  typedText: string;
   showCaret: boolean;
   isActive: boolean;
   fontSize: FontSize;
-  hasError: boolean;
 }) => {
   const chars = useMemo(() => getCharactersWithColors(line), [line]);
   const fontClass = isActive ? FONT_SIZES[fontSize].active : FONT_SIZES[fontSize].ghost;
   
   return (
     <div
-      className={`font-mono ${fontClass} leading-relaxed whitespace-pre relative ${
-        hasError ? "animate-shake" : ""
-      } ${isActive ? "drop-shadow-[0_0_8px_rgba(99,102,241,0.4)]" : ""}`}
+      className={`font-mono ${fontClass} leading-relaxed whitespace-pre relative ${isActive ? "drop-shadow-[0_0_8px_rgba(99,102,241,0.4)]" : ""}`}
     >
       {chars.map((c, i) => {
-        const isTyped = i < typedLength;
-        const isCurrent = i === typedLength && showCaret;
+        const typedChar = typedText[i];
+        const isTyped = i < typedText.length;
+        const isCorrect = typedChar === c.char;
+        const isCurrent = i === typedText.length && showCaret;
         
         let colorClass = c.className;
         if (isTyped) {
-          colorClass = "text-slate-600";
+          if (isCorrect) {
+            colorClass = "text-slate-500"; // Correctly typed - dimmed
+          } else {
+            colorClass = "text-red-500 bg-red-500/20"; // Wrong - red with highlight
+          }
         } else if (!isActive) {
           colorClass = "text-slate-400";
         }
@@ -263,14 +251,15 @@ const HighlightedLine = ({
             {isCurrent && (
               <span className="absolute left-0 top-0 bottom-0 w-0.5 bg-cyan-400 shadow-[0_0_15px_rgba(34,211,238,0.9),0_0_30px_rgba(34,211,238,0.5)] animate-blink" />
             )}
-            <span className={`${colorClass} transition-colors duration-75`}>
-              {c.char === " " ? "\u00A0" : c.char}
+            <span className={`${colorClass} transition-colors duration-75 rounded-sm`}>
+              {/* Show the wrong character that was typed, or the expected character */}
+              {isTyped && !isCorrect ? typedChar : (c.char === " " ? "\u00A0" : c.char)}
             </span>
           </span>
         );
       })}
       {/* Caret at end */}
-      {typedLength >= chars.length && showCaret && (
+      {typedText.length >= chars.length && showCaret && (
         <span className="inline-block w-0.5 h-[1.2em] bg-cyan-400 shadow-[0_0_15px_rgba(34,211,238,0.9),0_0_30px_rgba(34,211,238,0.5)] align-middle animate-blink" />
       )}
     </div>
@@ -358,220 +347,252 @@ const ConsolePanel = ({ outputs, isBooted = false, bootMessages = [] }: {
 };
 
 // ============================================
-// Mode Selector (Monkeytype Style)
+// Settings Bar - Fixed Width, Viewport Centered, No Jitter
 // ============================================
-const ModeSelector = ({
+const SettingsBar = ({
   mode,
   setMode,
   timeValue,
   setTimeValue,
-  wordValue,
-  setWordValue,
+  lineValue,
+  setLineValue,
   customTime,
   setCustomTime,
-  customWords,
-  setCustomWords,
+  customLines,
+  setCustomLines,
+  difficulty,
+  setDifficulty,
+  isMuted,
+  toggleMute,
   disabled,
 }: {
   mode: TestMode;
   setMode: (m: TestMode) => void;
   timeValue: TimeOption;
   setTimeValue: (v: TimeOption) => void;
-  wordValue: WordOption;
-  setWordValue: (v: WordOption) => void;
+  lineValue: LineOption;
+  setLineValue: (v: LineOption) => void;
   customTime: number;
   setCustomTime: (v: number) => void;
-  customWords: number;
-  setCustomWords: (v: number) => void;
-  disabled: boolean;
-}) => (
-  <div className="flex flex-col items-center gap-2">
-    {/* Mode Row */}
-    <div className="flex items-center gap-1 bg-slate-900/50 rounded-lg p-1">
-      <button
-        onClick={() => setMode("time")}
-        disabled={disabled}
-        className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-bold uppercase tracking-widest transition-all ${
-          mode === "time"
-            ? "bg-indigo-500/20 text-indigo-400"
-            : "text-slate-500 hover:text-white"
-        } ${disabled ? "opacity-50 cursor-not-allowed" : ""}`}
-      >
-        <Clock className="w-4 h-4" />
-        Time
-      </button>
-      <button
-        onClick={() => setMode("words")}
-        disabled={disabled}
-        className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-bold uppercase tracking-widest transition-all ${
-          mode === "words"
-            ? "bg-indigo-500/20 text-indigo-400"
-            : "text-slate-500 hover:text-white"
-        } ${disabled ? "opacity-50 cursor-not-allowed" : ""}`}
-      >
-        <Type className="w-4 h-4" />
-        Words
-      </button>
-    </div>
-    
-    {/* Options Row */}
-    <div className="flex items-center gap-1 bg-slate-900/50 rounded-lg p-1">
-      {mode === "time" ? (
-        <>
-          {TIME_OPTIONS.map((opt) => (
-            <button
-              key={String(opt)}
-              onClick={() => setTimeValue(opt)}
-              disabled={disabled}
-              className={`px-3 py-1.5 rounded-md text-sm font-mono transition-all ${
-                timeValue === opt
-                  ? "bg-cyan-500/20 text-cyan-400"
-                  : "text-slate-500 hover:text-white"
-              } ${disabled ? "opacity-50 cursor-not-allowed" : ""}`}
-            >
-              {opt === "custom" ? "⚙️" : `${opt}s`}
-            </button>
-          ))}
-          {timeValue === "custom" && (
-            <input
-              type="number"
-              min={10}
-              max={300}
-              value={customTime}
-              onChange={(e) => setCustomTime(Math.max(10, Math.min(300, parseInt(e.target.value) || 30)))}
-              disabled={disabled}
-              className="w-16 px-2 py-1 bg-slate-800 border border-slate-700 rounded text-sm text-white text-center"
-              placeholder="sec"
-            />
-          )}
-        </>
-      ) : (
-        <>
-          {WORD_OPTIONS.map((opt) => (
-            <button
-              key={String(opt)}
-              onClick={() => setWordValue(opt)}
-              disabled={disabled}
-              className={`px-3 py-1.5 rounded-md text-sm font-mono transition-all ${
-                wordValue === opt
-                  ? "bg-cyan-500/20 text-cyan-400"
-                  : "text-slate-500 hover:text-white"
-              } ${disabled ? "opacity-50 cursor-not-allowed" : ""}`}
-            >
-              {opt === "custom" ? "⚙️" : opt}
-            </button>
-          ))}
-          {wordValue === "custom" && (
-            <input
-              type="number"
-              min={5}
-              max={500}
-              value={customWords}
-              onChange={(e) => setCustomWords(Math.max(5, Math.min(500, parseInt(e.target.value) || 25)))}
-              disabled={disabled}
-              className="w-16 px-2 py-1 bg-slate-800 border border-slate-700 rounded text-sm text-white text-center"
-              placeholder="words"
-            />
-          )}
-        </>
-      )}
-    </div>
-  </div>
-);
-
-// ============================================
-// Difficulty Selector
-// ============================================
-const DifficultySelector = ({
-  selected,
-  onChange,
-  disabled,
-}: {
-  selected: Difficulty;
-  onChange: (d: Difficulty) => void;
+  customLines: number;
+  setCustomLines: (v: number) => void;
+  difficulty: Difficulty;
+  setDifficulty: (d: Difficulty) => void;
+  isMuted: boolean;
+  toggleMute: () => void;
   disabled: boolean;
 }) => {
-  const difficulties: { value: Difficulty; label: string }[] = [
-    { value: "beginner", label: "Beginner" },
-    { value: "intermediate", label: "Intermediate" },
-    { value: "advanced", label: "Advanced" },
-  ];
+  // Handler functions to ensure state actually changes
+  const handleDifficultyChange = useCallback((d: Difficulty) => {
+    if (!disabled && d !== difficulty) {
+      setDifficulty(d);
+    }
+  }, [disabled, difficulty, setDifficulty]);
+
+  const handleModeChange = useCallback((m: TestMode) => {
+    if (!disabled && m !== mode) {
+      setMode(m);
+    }
+  }, [disabled, mode, setMode]);
 
   return (
-    <div className="flex gap-1 bg-slate-900/50 rounded-lg p-1">
-      {difficulties.map((d) => (
-        <button
-          key={d.value}
-          onClick={() => onChange(d.value)}
-          disabled={disabled}
-          className={`px-3 py-1.5 rounded-md text-sm font-bold uppercase tracking-widest transition-all ${
-            selected === d.value
-              ? "bg-indigo-500/20 text-indigo-400"
-              : "text-slate-500 hover:text-white"
-          } ${disabled ? "opacity-50 cursor-not-allowed" : ""}`}
-        >
-          {d.label}
-        </button>
-      ))}
+    // Fixed position centering - uses viewport center, ignores sidebar
+    <div className="fixed top-16 left-1/2 -translate-x-1/2 z-40">
+      <div className="bg-slate-950/95 backdrop-blur-xl border border-slate-800/80 rounded-xl shadow-2xl shadow-black/50">
+        {/* Fixed width container - NEVER changes size */}
+        <div className="w-[900px] h-14 px-6 flex items-center justify-between">
+          
+          {/* SECTOR Toggle Group - Fixed Width */}
+          <div className="flex items-center gap-2">
+            <span className="text-[10px] font-mono uppercase tracking-widest text-slate-600 mr-2">
+              SECTOR
+            </span>
+            <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-900/80 border border-slate-800">
+              {(["beginner", "intermediate", "advanced"] as Difficulty[]).map((d) => (
+                <button
+                  key={d}
+                  onClick={() => handleDifficultyChange(d)}
+                  disabled={disabled}
+                  className={`w-[100px] py-1.5 rounded-md text-xs font-mono font-bold uppercase tracking-wider transition-all duration-200 ${
+                    difficulty === d
+                      ? "bg-emerald-500/25 text-emerald-400 border-2 border-emerald-400 shadow-lg shadow-emerald-500/20"
+                      : "text-slate-500 hover:text-slate-200 hover:bg-slate-800/50 border-2 border-transparent"
+                  } ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
+                >
+                  {d === "beginner" ? "ALPHA" : d === "intermediate" ? "BETA" : "GAMMA"}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Vertical Divider */}
+          <div className="h-8 w-px bg-slate-700" />
+
+          {/* Mode Toggle Group - Fixed Width */}
+          <div className="flex items-center gap-2">
+            <span className="text-[10px] font-mono uppercase tracking-widest text-slate-600 mr-2">
+              MODE
+            </span>
+            <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-900/80 border border-slate-800">
+              <button
+                onClick={() => handleModeChange("time")}
+                disabled={disabled}
+                className={`w-[70px] flex items-center justify-center gap-1.5 py-1.5 rounded-md text-xs font-mono font-bold uppercase tracking-wider transition-all duration-200 ${
+                  mode === "time"
+                    ? "bg-cyan-500/25 text-cyan-400 border-2 border-cyan-400 shadow-lg shadow-cyan-500/20"
+                    : "text-slate-500 hover:text-slate-200 hover:bg-slate-800/50 border-2 border-transparent"
+                } ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
+              >
+                <Clock className="w-3.5 h-3.5" />
+                TIME
+              </button>
+              <button
+                onClick={() => handleModeChange("lines")}
+                disabled={disabled}
+                className={`w-[70px] flex items-center justify-center gap-1.5 py-1.5 rounded-md text-xs font-mono font-bold uppercase tracking-wider transition-all duration-200 ${
+                  mode === "lines"
+                    ? "bg-cyan-500/25 text-cyan-400 border-2 border-cyan-400 shadow-lg shadow-cyan-500/20"
+                    : "text-slate-500 hover:text-slate-200 hover:bg-slate-800/50 border-2 border-transparent"
+                } ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
+              >
+                <Hash className="w-3.5 h-3.5" />
+                LINES
+              </button>
+            </div>
+          </div>
+
+          {/* Vertical Divider */}
+          <div className="h-8 w-px bg-slate-700" />
+
+          {/* Value Toggle Group - FIXED WIDTH regardless of mode */}
+          <div className="flex items-center gap-2">
+            {/* Fixed width label container so it doesn't shift */}
+            <div className="w-[70px]">
+              <span className="text-[10px] font-mono uppercase tracking-widest text-slate-600">
+                {mode === "time" ? "SECONDS" : "LINES"}
+              </span>
+            </div>
+            {/* Fixed width button container */}
+            <div className="w-[220px] flex items-center gap-1 p-1 rounded-lg bg-slate-900/80 border border-slate-800">
+              {mode === "time" ? (
+                <>
+                  {[15, 30, 60, 120].map((val) => (
+                    <button
+                      key={val}
+                      onClick={() => !disabled && setTimeValue(val as TimeOption)}
+                      disabled={disabled}
+                      className={`w-[42px] py-1.5 rounded-md text-xs font-mono font-bold transition-all duration-200 ${
+                        timeValue === val
+                          ? "bg-amber-500/25 text-amber-400 border-2 border-amber-400 shadow-lg shadow-amber-500/20"
+                          : "text-slate-500 hover:text-slate-200 hover:bg-slate-800/50 border-2 border-transparent"
+                      } ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
+                    >
+                      {val}
+                    </button>
+                  ))}
+                  <button
+                    onClick={() => !disabled && setTimeValue("custom")}
+                    disabled={disabled}
+                    className={`w-[32px] flex items-center justify-center py-1.5 rounded-md transition-all duration-200 ${
+                      timeValue === "custom"
+                        ? "bg-amber-500/25 text-amber-400 border-2 border-amber-400"
+                        : "text-slate-500 hover:text-slate-200 hover:bg-slate-800/50 border-2 border-transparent"
+                    } ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
+                  >
+                    <Settings className="w-3.5 h-3.5" />
+                  </button>
+                </>
+              ) : (
+                <>
+                  {[5, 10, 15, 25].map((val) => (
+                    <button
+                      key={val}
+                      onClick={() => !disabled && setLineValue(val as LineOption)}
+                      disabled={disabled}
+                      className={`w-[42px] py-1.5 rounded-md text-xs font-mono font-bold transition-all duration-200 ${
+                        lineValue === val
+                          ? "bg-amber-500/25 text-amber-400 border-2 border-amber-400 shadow-lg shadow-amber-500/20"
+                          : "text-slate-500 hover:text-slate-200 hover:bg-slate-800/50 border-2 border-transparent"
+                      } ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
+                    >
+                      {val}
+                    </button>
+                  ))}
+                  <button
+                    onClick={() => !disabled && setLineValue("custom")}
+                    disabled={disabled}
+                    className={`w-[32px] flex items-center justify-center py-1.5 rounded-md transition-all duration-200 ${
+                      lineValue === "custom"
+                        ? "bg-amber-500/25 text-amber-400 border-2 border-amber-400"
+                        : "text-slate-500 hover:text-slate-200 hover:bg-slate-800/50 border-2 border-transparent"
+                    } ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
+                  >
+                    <Settings className="w-3.5 h-3.5" />
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+
+          {/* Vertical Divider */}
+          <div className="h-8 w-px bg-slate-700" />
+
+          {/* Sound Toggle - Fixed Width */}
+          <button
+            onClick={toggleMute}
+            disabled={disabled}
+            className={`w-[60px] flex items-center justify-center gap-1.5 py-1.5 rounded-lg transition-all duration-200 border-2 ${
+              !isMuted
+                ? "bg-cyan-500/25 text-cyan-400 border-cyan-400 shadow-lg shadow-cyan-500/20"
+                : "bg-slate-900/80 text-slate-500 border-transparent hover:text-slate-200 hover:border-slate-700"
+            } ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
+          >
+            {isMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+            <span className="font-mono text-xs font-bold uppercase">
+              {isMuted ? "OFF" : "ON"}
+            </span>
+          </button>
+        </div>
+
+        {/* Custom Input Row - Only shows when custom is selected */}
+        {(timeValue === "custom" || lineValue === "custom") && (
+          <div className="w-[900px] h-10 px-6 flex items-center justify-center border-t border-slate-800/50 bg-slate-900/50">
+            {mode === "time" && timeValue === "custom" && (
+              <div className="flex items-center gap-3">
+                <span className="text-xs font-mono uppercase text-slate-500">Custom Duration:</span>
+                <input
+                  type="number"
+                  min={10}
+                  max={300}
+                  value={customTime}
+                  onChange={(e) => setCustomTime(Math.max(10, Math.min(300, parseInt(e.target.value) || 30)))}
+                  disabled={disabled}
+                  className="w-20 px-3 py-1.5 bg-slate-800 border-2 border-amber-500/50 rounded-md text-sm text-amber-400 text-center font-mono font-bold focus:outline-none focus:border-amber-400"
+                />
+                <span className="text-xs font-mono text-slate-600">seconds (10-300)</span>
+              </div>
+            )}
+            {mode === "lines" && lineValue === "custom" && (
+              <div className="flex items-center gap-3">
+                <span className="text-xs font-mono uppercase text-slate-500">Custom Lines:</span>
+                <input
+                  type="number"
+                  min={3}
+                  max={50}
+                  value={customLines}
+                  onChange={(e) => setCustomLines(Math.max(3, Math.min(50, parseInt(e.target.value) || 10)))}
+                  disabled={disabled}
+                  className="w-20 px-3 py-1.5 bg-slate-800 border-2 border-amber-500/50 rounded-md text-sm text-amber-400 text-center font-mono font-bold focus:outline-none focus:border-amber-400"
+                />
+                <span className="text-xs font-mono text-slate-600">lines (3-50)</span>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
     </div>
   );
 };
-
-// ============================================
-// Settings Dropdown
-// ============================================
-const SettingsDropdown = ({
-  fontSize,
-  setFontSize,
-  isOpen,
-  setIsOpen,
-}: {
-  fontSize: FontSize;
-  setFontSize: (size: FontSize) => void;
-  isOpen: boolean;
-  setIsOpen: (open: boolean) => void;
-}) => (
-  <div className="relative">
-    <button
-      onClick={() => setIsOpen(!isOpen)}
-      className="p-2 rounded-lg bg-slate-800/50 border border-slate-700/50 text-slate-400 hover:text-white transition-all"
-    >
-      <Settings className="w-4 h-4" />
-    </button>
-    <AnimatePresence>
-      {isOpen && (
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -10 }}
-          className="absolute right-0 top-10 w-40 bg-slate-900 border border-slate-700 rounded-lg shadow-xl z-50 overflow-hidden"
-        >
-          <div className="px-3 py-2 border-b border-slate-700">
-            <p className="text-xs font-bold uppercase tracking-widest text-slate-500">Font Size</p>
-          </div>
-          {(["sm", "md", "lg", "xl"] as FontSize[]).map((size) => (
-            <button
-              key={size}
-              onClick={() => {
-                setFontSize(size);
-                localStorage.setItem("typewriter-fontsize", size);
-                setIsOpen(false);
-              }}
-              className={`w-full flex items-center justify-between px-3 py-2 text-sm transition-colors ${
-                fontSize === size
-                  ? "bg-indigo-500/20 text-indigo-400"
-                  : "text-slate-300 hover:bg-slate-800"
-              }`}
-            >
-              {FONT_SIZE_LABELS[size]}
-              {fontSize === size && <Check className="w-4 h-4" />}
-            </button>
-          ))}
-        </motion.div>
-      )}
-    </AnimatePresence>
-  </div>
-);
 
 // ============================================
 // Animated Counter Component
@@ -602,135 +623,65 @@ const AnimatedCounter = ({ value, duration = 1500 }: { value: number; duration?:
 };
 
 // ============================================
-// WPM Graph Component
-// ============================================
-const WpmGraph = ({ data, delay = 0.5 }: { data: number[]; delay?: number }) => {
-  const [isDrawn, setIsDrawn] = useState(false);
-  
-  useEffect(() => {
-    const timer = setTimeout(() => setIsDrawn(true), delay * 1000);
-    return () => clearTimeout(timer);
-  }, [delay]);
-  
-  if (data.length < 2) return null;
-  
-  const max = Math.max(...data, 1);
-  const min = Math.min(...data);
-  const range = max - min || 1;
-  const width = 300;
-  const height = 80;
-  const padding = 10;
-  
-  const points = data.map((val, i) => {
-    const x = padding + (i / (data.length - 1)) * (width - 2 * padding);
-    const y = height - padding - ((val - min) / range) * (height - 2 * padding);
-    return `${x},${y}`;
-  }).join(" ");
-  
-  const pathD = `M ${points.split(" ").join(" L ")}`;
-  
-  return (
-    <div className="relative">
-      <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-20">
-        {/* Grid lines */}
-        <g className="text-slate-800">
-          {[0, 1, 2, 3].map((i) => (
-            <line
-              key={i}
-              x1={padding}
-              y1={padding + (i * (height - 2 * padding)) / 3}
-              x2={width - padding}
-              y2={padding + (i * (height - 2 * padding)) / 3}
-              stroke="currentColor"
-              strokeWidth="0.5"
-              strokeDasharray="4"
-            />
-          ))}
-        </g>
-        
-        {/* The line */}
-        <motion.path
-          d={pathD}
-          fill="none"
-          stroke="url(#wpm-gradient)"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          initial={{ pathLength: 0, opacity: 0 }}
-          animate={{ pathLength: isDrawn ? 1 : 0, opacity: isDrawn ? 1 : 0 }}
-          transition={{ duration: 1.5, ease: "easeOut" }}
-        />
-        
-        {/* Glow effect */}
-        <motion.path
-          d={pathD}
-          fill="none"
-          stroke="url(#wpm-gradient)"
-          strokeWidth="6"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          filter="blur(4px)"
-          initial={{ pathLength: 0, opacity: 0 }}
-          animate={{ pathLength: isDrawn ? 1 : 0, opacity: isDrawn ? 0.5 : 0 }}
-          transition={{ duration: 1.5, ease: "easeOut" }}
-        />
-        
-        <defs>
-          <linearGradient id="wpm-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#06b6d4" />
-            <stop offset="50%" stopColor="#8b5cf6" />
-            <stop offset="100%" stopColor="#6366f1" />
-          </linearGradient>
-        </defs>
-      </svg>
-      
-      {/* Labels */}
-      <div className="flex justify-between text-[10px] text-slate-600 mt-1 px-2">
-        <span>START</span>
-        <span>WPM OVER TIME</span>
-        <span>END</span>
-      </div>
-    </div>
-  );
-};
-
-// ============================================
 // Full-Width Tactical Graph
 // ============================================
 const TacticalGraph = ({ data, delay = 0.5 }: { data: number[]; delay?: number }) => {
   const [isDrawn, setIsDrawn] = useState(false);
+  const [hoveredPoint, setHoveredPoint] = useState<number | null>(null);
   
   useEffect(() => {
     const timer = setTimeout(() => setIsDrawn(true), delay * 1000);
     return () => clearTimeout(timer);
   }, [delay]);
   
-  if (data.length < 2) {
-    // Generate fake data for visual
-    data = Array.from({ length: 10 }, (_, i) => 20 + Math.random() * 30 + i * 2);
-  }
+  // Generate sample data if not enough
+  const displayData = data.length >= 3 ? data : Array.from({ length: 12 }, (_, i) => {
+    const base = 15 + i * 2;
+    const variance = Math.sin(i * 0.8) * 8;
+    return Math.max(5, Math.round(base + variance));
+  });
   
-  const max = Math.max(...data, 1);
-  const min = Math.min(...data, 0);
+  const max = Math.max(...displayData, 1);
+  const min = Math.min(...displayData, 0);
+  const avg = Math.round(displayData.reduce((a, b) => a + b, 0) / displayData.length);
+  const peak = Math.max(...displayData);
   const range = max - min || 1;
   const width = 800;
-  const height = 120;
-  const padding = 20;
+  const height = 140;
+  const padding = 30;
   
-  const points = data.map((val, i) => {
-    const x = padding + (i / (data.length - 1)) * (width - 2 * padding);
+  const getPoint = (val: number, i: number) => {
+    const x = padding + (i / (displayData.length - 1)) * (width - 2 * padding);
     const y = height - padding - ((val - min) / range) * (height - 2 * padding);
+    return { x, y };
+  };
+  
+  const points = displayData.map((val, i) => {
+    const { x, y } = getPoint(val, i);
     return `${x},${y}`;
   }).join(" ");
   
   const pathD = `M ${points.split(" ").join(" L ")}`;
-  
-  // Area fill path
   const areaPath = `${pathD} L ${width - padding},${height - padding} L ${padding},${height - padding} Z`;
+  
+  // Average line Y position
+  const avgY = height - padding - ((avg - min) / range) * (height - 2 * padding);
   
   return (
     <div className="relative w-full">
-      <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-32" preserveAspectRatio="none">
+      {/* Stats overlay */}
+      <div className="absolute top-2 right-4 flex gap-4 z-10">
+        <div className="flex items-center gap-2 px-3 py-1 bg-slate-800/80 rounded-lg border border-slate-700/50">
+          <div className="w-2 h-2 rounded-full bg-cyan-400" />
+          <span className="text-xs text-slate-400">Peak: <span className="text-cyan-400 font-bold">{peak}</span></span>
+        </div>
+        <div className="flex items-center gap-2 px-3 py-1 bg-slate-800/80 rounded-lg border border-slate-700/50">
+          <div className="w-2 h-2 rounded-full bg-amber-400" />
+          <span className="text-xs text-slate-400">Avg: <span className="text-amber-400 font-bold">{avg}</span></span>
+        </div>
+      </div>
+      
+      <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-36" preserveAspectRatio="none">
         {/* Grid lines */}
         <g className="text-slate-800">
           {[0, 1, 2, 3, 4].map((i) => (
@@ -746,27 +697,41 @@ const TacticalGraph = ({ data, delay = 0.5 }: { data: number[]; delay?: number }
               opacity="0.3"
             />
           ))}
-          {Array.from({ length: 10 }, (_, i) => (
+          {Array.from({ length: displayData.length }, (_, i) => (
             <line
               key={`v-${i}`}
-              x1={padding + (i * (width - 2 * padding)) / 9}
+              x1={padding + (i * (width - 2 * padding)) / (displayData.length - 1)}
               y1={padding}
-              x2={padding + (i * (width - 2 * padding)) / 9}
+              x2={padding + (i * (width - 2 * padding)) / (displayData.length - 1)}
               y2={height - padding}
               stroke="currentColor"
               strokeWidth="0.5"
               strokeDasharray="4"
-              opacity="0.2"
+              opacity="0.15"
             />
           ))}
         </g>
         
-        {/* Area fill */}
+        {/* Average line */}
+        <motion.line
+          x1={padding}
+          y1={avgY}
+          x2={width - padding}
+          y2={avgY}
+          stroke="#f59e0b"
+          strokeWidth="1"
+          strokeDasharray="6 4"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: isDrawn ? 0.6 : 0 }}
+          transition={{ duration: 0.5, delay: 1.5 }}
+        />
+        
+        {/* Area fill with animated gradient */}
         <motion.path
           d={areaPath}
           fill="url(#tactical-gradient-fill)"
           initial={{ opacity: 0 }}
-          animate={{ opacity: isDrawn ? 0.3 : 0 }}
+          animate={{ opacity: isDrawn ? 0.4 : 0 }}
           transition={{ duration: 1, delay: 0.5 }}
         />
         
@@ -781,24 +746,86 @@ const TacticalGraph = ({ data, delay = 0.5 }: { data: number[]; delay?: number }
           filter="url(#glow)"
           initial={{ pathLength: 0, opacity: 0 }}
           animate={{ pathLength: isDrawn ? 1 : 0, opacity: isDrawn ? 1 : 0 }}
-          transition={{ duration: 2, ease: "easeOut" }}
+          transition={{ duration: 1.5, ease: "easeOut" }}
         />
         
-        {/* Data points */}
-        {data.map((val, i) => {
-          const x = padding + (i / (data.length - 1)) * (width - 2 * padding);
-          const y = height - padding - ((val - min) / range) * (height - 2 * padding);
+        {/* Interactive data points */}
+        {displayData.map((val, i) => {
+          const { x, y } = getPoint(val, i);
+          const isHovered = hoveredPoint === i;
+          const isPeak = val === peak;
           return (
-            <motion.circle
-              key={i}
-              cx={x}
-              cy={y}
-              r="4"
-              fill="#06b6d4"
-              initial={{ scale: 0, opacity: 0 }}
-              animate={{ scale: isDrawn ? 1 : 0, opacity: isDrawn ? 1 : 0 }}
-              transition={{ duration: 0.3, delay: 1 + i * 0.1 }}
-            />
+            <g key={i}>
+              {/* Pulse effect for peak */}
+              {isPeak && isDrawn && (
+                <motion.circle
+                  cx={x}
+                  cy={y}
+                  r="12"
+                  fill="none"
+                  stroke="#06b6d4"
+                  strokeWidth="2"
+                  initial={{ scale: 0.5, opacity: 1 }}
+                  animate={{ scale: 2, opacity: 0 }}
+                  transition={{ duration: 1.5, repeat: Infinity }}
+                />
+              )}
+              
+              {/* Vertical line on hover */}
+              {isHovered && (
+                <line
+                  x1={x}
+                  y1={padding}
+                  x2={x}
+                  y2={height - padding}
+                  stroke="#06b6d4"
+                  strokeWidth="1"
+                  opacity="0.5"
+                />
+              )}
+              
+              {/* Data point */}
+              <motion.circle
+                cx={x}
+                cy={y}
+                r={isHovered ? 7 : isPeak ? 6 : 4}
+                fill={isPeak ? "#06b6d4" : isHovered ? "#8b5cf6" : "#06b6d4"}
+                stroke={isPeak || isHovered ? "#fff" : "transparent"}
+                strokeWidth="2"
+                initial={{ scale: 0, opacity: 0 }}
+                animate={{ scale: isDrawn ? 1 : 0, opacity: isDrawn ? 1 : 0 }}
+                transition={{ duration: 0.3, delay: 0.8 + i * 0.05 }}
+                onMouseEnter={() => setHoveredPoint(i)}
+                onMouseLeave={() => setHoveredPoint(null)}
+                style={{ cursor: "pointer" }}
+              />
+              
+              {/* Value tooltip */}
+              {isHovered && (
+                <g>
+                  <rect
+                    x={x - 25}
+                    y={y - 35}
+                    width="50"
+                    height="24"
+                    rx="6"
+                    fill="#1e293b"
+                    stroke="#475569"
+                    strokeWidth="1"
+                  />
+                  <text
+                    x={x}
+                    y={y - 18}
+                    textAnchor="middle"
+                    fill="#f1f5f9"
+                    fontSize="12"
+                    fontWeight="bold"
+                  >
+                    {val} WPM
+                  </text>
+                </g>
+              )}
+            </g>
           );
         })}
         
@@ -809,7 +836,7 @@ const TacticalGraph = ({ data, delay = 0.5 }: { data: number[]; delay?: number }
             <stop offset="100%" stopColor="#f59e0b" />
           </linearGradient>
           <linearGradient id="tactical-gradient-fill" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#06b6d4" stopOpacity="0.5" />
+            <stop offset="0%" stopColor="#06b6d4" stopOpacity="0.6" />
             <stop offset="100%" stopColor="#06b6d4" stopOpacity="0" />
           </linearGradient>
           <filter id="glow">
@@ -823,10 +850,10 @@ const TacticalGraph = ({ data, delay = 0.5 }: { data: number[]; delay?: number }
       </svg>
       
       {/* Axis labels */}
-      <div className="absolute bottom-0 left-0 right-0 flex justify-between px-6 text-[10px] text-slate-500 uppercase tracking-widest">
-        <span>0s</span>
-        <span className="text-cyan-400">Neural Activity Monitor</span>
-        <span>{data.length * 3}s</span>
+      <div className="absolute bottom-0 left-0 right-0 flex justify-between px-8 text-[10px] text-slate-500 uppercase tracking-widest">
+        <span>Start</span>
+        <span className="text-cyan-400 font-medium">WPM Over Time</span>
+        <span>End</span>
       </div>
     </div>
   );
@@ -836,68 +863,128 @@ const TacticalGraph = ({ data, delay = 0.5 }: { data: number[]; delay?: number }
 // Grade Rank Component
 // ============================================
 const GradeRank = ({ wpm, accuracy }: { wpm: number; accuracy: number }) => {
-  const score = wpm * (accuracy / 100);
+  // Multi-factor scoring: 60% speed, 40% accuracy (beginner-friendly)
+  // This allows slow but accurate typers to still pass
+  const speedScore = Math.min(wpm / 40, 1) * 60;  // Max 60 points for 40+ WPM
+  const accuracyScore = (accuracy / 100) * 40;    // Max 40 points for 100% accuracy
+  const totalScore = speedScore + accuracyScore;
   
   let grade: string;
   let gradeColor: string;
   let gradeShadow: string;
   let gradeLabel: string;
+  let ringColor: string;
   
-  if (score >= 49 && accuracy >= 95) {
+  // Grade thresholds based on combined score (0-100)
+  if (totalScore >= 90 && accuracy >= 95) {
     grade = "S";
     gradeColor = "from-amber-400 via-yellow-300 to-amber-500";
     gradeShadow = "drop-shadow-[0_0_60px_rgba(251,191,36,0.8)]";
     gradeLabel = "LEGENDARY";
-  } else if (score >= 36) {
+    ringColor = "#fbbf24";
+  } else if (totalScore >= 75) {
     grade = "A";
     gradeColor = "from-emerald-400 to-cyan-400";
     gradeShadow = "drop-shadow-[0_0_40px_rgba(16,185,129,0.6)]";
     gradeLabel = "EXCELLENT";
-  } else if (score >= 24) {
+    ringColor = "#10b981";
+  } else if (totalScore >= 60) {
     grade = "B";
     gradeColor = "from-blue-400 to-indigo-500";
     gradeShadow = "drop-shadow-[0_0_30px_rgba(99,102,241,0.5)]";
     gradeLabel = "GOOD";
-  } else if (score >= 15) {
+    ringColor = "#6366f1";
+  } else if (totalScore >= 45) {
     grade = "C";
     gradeColor = "from-orange-400 to-amber-500";
     gradeShadow = "drop-shadow-[0_0_20px_rgba(249,115,22,0.5)]";
-    gradeLabel = "AVERAGE";
+    gradeLabel = "PASSING";
+    ringColor = "#f97316";
+  } else if (totalScore >= 30) {
+    grade = "D";
+    gradeColor = "from-slate-400 to-slate-500";
+    gradeShadow = "drop-shadow-[0_0_15px_rgba(148,163,184,0.4)]";
+    gradeLabel = "NEEDS WORK";
+    ringColor = "#94a3b8";
   } else {
     grade = "F";
     gradeColor = "from-red-500 to-rose-600";
     gradeShadow = "drop-shadow-[0_0_20px_rgba(239,68,68,0.5)]";
-    gradeLabel = "FAILED";
+    gradeLabel = "TRY AGAIN";
+    ringColor = "#ef4444";
   }
+
+  const scorePercent = Math.min(totalScore, 100);
+  const circumference = 2 * Math.PI * 85;
+  const strokeDashoffset = circumference - (scorePercent / 100) * circumference;
   
   return (
     <motion.div
-      initial={{ scale: 3, opacity: 0, rotate: -20, x: -100 }}
-      animate={{ scale: 1, opacity: 1, rotate: -12, x: 0 }}
+      initial={{ scale: 0.5, opacity: 0 }}
+      animate={{ scale: 1, opacity: 1 }}
       transition={{ 
         type: "spring", 
         stiffness: 200, 
         damping: 15,
         delay: 0.3 
       }}
-      className="relative"
+      className="relative flex items-center justify-center"
     >
-      {/* Grade Letter */}
-      <div className={`text-[180px] font-black bg-gradient-to-br ${gradeColor} bg-clip-text text-transparent ${gradeShadow} leading-none select-none`}>
-        {grade}
-      </div>
+      {/* Circular Score Ring */}
+      <svg width="220" height="220" className="absolute -rotate-90">
+        {/* Background ring */}
+        <circle
+          cx="110"
+          cy="110"
+          r="85"
+          fill="none"
+          stroke="#1e293b"
+          strokeWidth="8"
+        />
+        {/* Score progress ring */}
+        <motion.circle
+          cx="110"
+          cy="110"
+          r="85"
+          fill="none"
+          stroke={ringColor}
+          strokeWidth="8"
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          initial={{ strokeDashoffset: circumference }}
+          animate={{ strokeDashoffset }}
+          transition={{ duration: 1.5, delay: 0.5, ease: "easeOut" }}
+          style={{ filter: `drop-shadow(0 0 10px ${ringColor})` }}
+        />
+      </svg>
       
-      {/* Grade Label */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.8 }}
-        className="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap"
-      >
-        <span className={`text-xs font-black uppercase tracking-[0.3em] bg-gradient-to-r ${gradeColor} bg-clip-text text-transparent`}>
-          {gradeLabel}
-        </span>
-      </motion.div>
+      {/* Grade Letter */}
+      <div className="relative z-10 flex flex-col items-center">
+        <div className={`text-[100px] font-black bg-gradient-to-br ${gradeColor} bg-clip-text text-transparent ${gradeShadow} leading-none select-none`}>
+          {grade}
+        </div>
+        
+        {/* Grade Label */}
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.8 }}
+        >
+          <span className={`text-[10px] font-black uppercase tracking-[0.25em] bg-gradient-to-r ${gradeColor} bg-clip-text text-transparent`}>
+            {gradeLabel}
+          </span>
+        </motion.div>
+        
+        {/* Score breakdown */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1.2 }}
+          className="mt-2 flex items-center gap-2 text-[9px] text-slate-500"
+        >
+          <span>Score: {Math.round(totalScore)}/100</span>
+        </motion.div>
+      </div>
     </motion.div>
   );
 };
@@ -1023,7 +1110,6 @@ const MissionReport = ({
   wpm,
   accuracy,
   linesComplete,
-  wordsTyped,
   difficulty,
   mode,
   duration,
@@ -1040,7 +1126,6 @@ const MissionReport = ({
   wpm: number;
   accuracy: number;
   linesComplete: number;
-  wordsTyped: number;
   difficulty: Difficulty;
   mode: TestMode;
   duration: number;
@@ -1150,7 +1235,7 @@ const MissionReport = ({
                     Mission Report
                   </h1>
                   <p className="text-sm text-slate-400 uppercase tracking-widest mt-1">
-                    Post-Action Analysis • {difficulty} • {mode === "time" ? `${duration}s` : `${wordsTyped} words`}
+                    Post-Action Analysis • {difficulty} • {mode === "time" ? `${duration}s` : `${linesComplete} lines`}
                   </p>
                 </div>
                 
@@ -1256,14 +1341,13 @@ const MissionReport = ({
                 initial={{ y: 20, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 transition={{ delay: 0.6 }}
-                className="grid grid-cols-4 gap-3"
+                className="grid grid-cols-3 gap-3"
               >
                 {[
                   { label: "Lines", value: linesComplete, icon: Hash },
-                  { label: "Words", value: wordsTyped, icon: Type },
-                  { label: "Chars", value: wordsTyped * 5, icon: Keyboard },
+                  { label: "Duration", value: `${duration}s`, icon: Clock },
                   { label: "Errors", value: totalErrors, icon: Target, isError: true },
-                ].map((stat, idx) => (
+                ].map((stat) => (
                   <div 
                     key={stat.label}
                     className={`bg-slate-900/50 border ${stat.isError ? 'border-red-500/30' : 'border-slate-700/50'} rounded-xl p-4 text-center backdrop-blur-sm`}
@@ -1362,20 +1446,19 @@ const createInitialLines = (diff: Difficulty, targetCount: number): LineState[] 
 export default function TypewriterPage() {
   // Settings
   const [difficulty, setDifficulty] = useState<Difficulty>("beginner");
-  const [fontSize, setFontSize] = useState<FontSize>(() => {
+  const [fontSize] = useState<FontSize>(() => {
     if (typeof window !== "undefined") {
       return (localStorage.getItem("typewriter-fontsize") as FontSize) || "lg";
     }
     return "lg";
   });
-  const [settingsOpen, setSettingsOpen] = useState(false);
   
   // Mode settings
   const [mode, setMode] = useState<TestMode>("time");
   const [timeValue, setTimeValue] = useState<TimeOption>(30);
-  const [wordValue, setWordValue] = useState<WordOption>(25);
+  const [lineValue, setLineValue] = useState<LineOption>(10);
   const [customTime, setCustomTime] = useState(45);
-  const [customWords, setCustomWords] = useState(30);
+  const [customLines, setCustomLines] = useState(15);
 
   // Session state - with lazy initialization
   const [allLines, setAllLines] = useState<LineState[]>(() => createInitialLines("beginner", 100));
@@ -1383,8 +1466,7 @@ export default function TypewriterPage() {
   const [typedText, setTypedText] = useState("");
   const [totalCorrect, setTotalCorrect] = useState(0);
   const [totalErrors, setTotalErrors] = useState(0);
-  const [hasError, setHasError] = useState(false);
-  const [wordsTyped, setWordsTyped] = useState(0);
+  const [linesCompleted, setLinesCompleted] = useState(0);
 
   // Timer
   const [timeLeft, setTimeLeft] = useState(30);
@@ -1424,14 +1506,14 @@ export default function TypewriterPage() {
 
   // Get effective values
   const effectiveTime = timeValue === "custom" ? customTime : timeValue;
-  const effectiveWords = wordValue === "custom" ? customWords : wordValue;
+  const effectiveLines = lineValue === "custom" ? customLines : lineValue;
   const targetDuration = mode === "time" ? effectiveTime : 999;
 
   // Initialize session
   const initSession = useCallback(() => {
-    // Generate enough lines
-    const targetLines = mode === "words" ? Math.ceil(effectiveWords * 1.5) : 100;
-    const rawLines = generateSession(difficulty, targetLines);
+    // Generate enough lines for the mode
+    const targetLineCount = mode === "lines" ? effectiveLines + 5 : 100;
+    const rawLines = generateSession(difficulty, targetLineCount);
     
     const lines: LineState[] = rawLines.map((line, index) => ({
       index,
@@ -1448,14 +1530,13 @@ export default function TypewriterPage() {
     setTypedText("");
     setTotalCorrect(0);
     setTotalErrors(0);
-    setWordsTyped(0);
+    setLinesCompleted(0);
     setTimeLeft(targetDuration);
     setElapsedTime(0);
     setIsActive(false);
     setStartTime(null);
     setIsComplete(false);
     setShowResults(false);
-    setHasError(false);
     setSimState(resetSimulator());
     setWpmHistory([]);
     setIsBooted(false);
@@ -1480,7 +1561,29 @@ export default function TypewriterPage() {
     });
     
     playBoot();
-  }, [difficulty, mode, effectiveWords, targetDuration, playBoot]);
+  }, [difficulty, mode, effectiveLines, targetDuration, playBoot]);
+
+  // Track previous settings for comparison
+  const prevSettingsRef = useRef({ difficulty, mode, effectiveLines });
+  
+  // Auto-reinitialize when settings change (while not active)
+  useEffect(() => {
+    const prev = prevSettingsRef.current;
+    const hasChanged = 
+      prev.difficulty !== difficulty || 
+      prev.mode !== mode || 
+      prev.effectiveLines !== effectiveLines;
+    
+    if (hasChanged && !isActive && !isComplete) {
+      // Update ref first
+      prevSettingsRef.current = { difficulty, mode, effectiveLines };
+      // Schedule init on next tick to avoid cascading renders
+      const timer = setTimeout(() => {
+        initSession();
+      }, 0);
+      return () => clearTimeout(timer);
+    }
+  }, [difficulty, mode, effectiveLines, isActive, isComplete, initSession]);
 
   // Current line info
   const currentLine = allLines[currentLineIndex];
@@ -1581,12 +1684,11 @@ export default function TypewriterPage() {
         setStartTime(Date.now());
       }
 
-      // Clear error state
-      setHasError(false);
-
-      // Handle Enter - advance to next line
+      // Handle Enter - advance to next line (only if all chars are correct)
       if (e.key === "Enter") {
         e.preventDefault();
+        
+        // Check if typed text matches target exactly
         if (typedText === targetContent) {
           playEnter();
           
@@ -1594,13 +1696,12 @@ export default function TypewriterPage() {
           const { state: newSimState } = executeLine(currentLine.line, simState);
           setSimState(newSimState);
           
-          // Count words in completed line
-          const lineWords = currentLine.line.split(/\s+/).filter(w => w.length > 0).length;
-          const newWordsTyped = wordsTyped + lineWords;
-          setWordsTyped(newWordsTyped);
+          // Track completed lines
+          const newLinesCompleted = linesCompleted + 1;
+          setLinesCompleted(newLinesCompleted);
           
-          // Check word completion (for words mode)
-          if (mode === "words" && newWordsTyped >= effectiveWords) {
+          // Check line completion (for lines mode)
+          if (mode === "lines" && newLinesCompleted >= effectiveLines) {
             setIsComplete(true);
             setIsActive(false);
             return;
@@ -1641,16 +1742,21 @@ export default function TypewriterPage() {
 
       e.preventDefault();
 
+      // Don't allow typing past the line length
+      if (typedText.length >= targetContent.length) return;
+
       const expectedChar = targetContent[typedText.length];
       
+      // Always allow typing the character (even if wrong)
+      playClick();
+      setTypedText((prev) => prev + e.key);
+      
       if (e.key === expectedChar) {
-        playClick();
-        setTypedText((prev) => prev + e.key);
         setTotalCorrect((prev) => prev + 1);
       } else {
+        // Track error
         playError();
         setTotalErrors((prev) => prev + 1);
-        setHasError(true);
         
         setAllLines((prev) =>
           prev.map((l, i) =>
@@ -1675,8 +1781,8 @@ export default function TypewriterPage() {
     playError,
     simState,
     mode,
-    wordsTyped,
-    effectiveWords,
+    linesCompleted,
+    effectiveLines,
   ]);
 
   // Focus container
@@ -1686,11 +1792,19 @@ export default function TypewriterPage() {
 
   const personalBest = stats?.bestWpm ?? 0;
 
+  // Check if all typed characters so far are correct (for Enter key validation)
+  const allTypedCorrect = useMemo(() => {
+    for (let i = 0; i < typedText.length; i++) {
+      if (typedText[i] !== targetContent[i]) return false;
+    }
+    return true;
+  }, [typedText, targetContent]);
+
   return (
     <div 
       ref={containerRef}
       tabIndex={0}
-      className="min-h-full flex flex-col outline-none relative pb-20"
+      className="h-[calc(100vh-64px)] flex flex-col outline-none relative bg-slate-950"
     >
       {/* Add shake animation and CRT effects */}
       <style jsx global>{`
@@ -1718,245 +1832,196 @@ export default function TypewriterPage() {
         }
       `}</style>
 
-      {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center gap-4">
-          <div className="p-3 bg-indigo-500/10 border border-indigo-500/20 rounded-lg">
-            <Keyboard className="w-7 h-7 text-indigo-400" />
-          </div>
-          <div>
-            <h1 className="text-xl font-black uppercase tracking-widest text-white">
-              Typewriter 2.0
-            </h1>
-            <p className="text-xs text-slate-400 uppercase tracking-widest">
-              The Infinite Terminal
-            </p>
-          </div>
-        </div>
+      {/* Settings Bar - Shadcn Style */}
+      <SettingsBar
+        mode={mode}
+        setMode={setMode}
+        timeValue={timeValue}
+        setTimeValue={setTimeValue}
+        lineValue={lineValue}
+        setLineValue={setLineValue}
+        customTime={customTime}
+        setCustomTime={setCustomTime}
+        customLines={customLines}
+        setCustomLines={setCustomLines}
+        difficulty={difficulty}
+        setDifficulty={setDifficulty}
+        isMuted={isMuted}
+        toggleMute={toggleMute}
+        disabled={isActive}
+      />
 
-        <div className="flex items-center gap-3">
-          {personalBest > 0 && (
-            <div className="flex items-center gap-2 px-3 py-1.5 bg-amber-500/10 border border-amber-500/20 rounded-lg">
-              <Trophy className="w-4 h-4 text-amber-400" />
-              <span className="text-sm font-bold text-amber-400">{personalBest}</span>
-            </div>
-          )}
-          
-          <button
-            onClick={toggleMute}
-            className={`p-2 rounded-lg border transition-all ${
-              isMuted
-                ? "bg-slate-800/50 border-slate-700/50 text-slate-400"
-                : "bg-indigo-500/10 border-indigo-500/20 text-indigo-400"
-            }`}
-          >
-            {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
-          </button>
-
-          <SettingsDropdown
-            fontSize={fontSize}
-            setFontSize={setFontSize}
-            isOpen={settingsOpen}
-            setIsOpen={setSettingsOpen}
-          />
-
-          <button
-            onClick={initSession}
-            className="p-2 rounded-lg bg-slate-800/50 border border-slate-700/50 text-slate-400 hover:text-white transition-all"
-          >
-            <RotateCcw className="w-4 h-4" />
-          </button>
-        </div>
-      </div>
-
-      {/* Mode & Difficulty Selectors */}
-      <div className="flex flex-col items-center gap-4 mb-6">
-        <ModeSelector
-          mode={mode}
-          setMode={setMode}
-          timeValue={timeValue}
-          setTimeValue={setTimeValue}
-          wordValue={wordValue}
-          setWordValue={setWordValue}
-          customTime={customTime}
-          setCustomTime={setCustomTime}
-          customWords={customWords}
-          setCustomWords={setCustomWords}
-          disabled={isActive}
-        />
-        <DifficultySelector
-          selected={difficulty}
-          onChange={(d) => { setDifficulty(d); }}
-          disabled={isActive}
-        />
-      </div>
-
-      {/* Main Terminal Container - Expanded with CRT Effects */}
-      <div className="flex-1 max-w-7xl mx-auto w-full bg-slate-950/90 border border-slate-700/50 rounded-2xl overflow-hidden relative shadow-[0_0_60px_rgba(99,102,241,0.15)]">
+      {/* Main Content Area - Full Height with padding for fixed settings bar */}
+      <div className="flex-1 flex flex-col items-center justify-center relative overflow-hidden pt-20">
         {/* CRT Scanlines Overlay */}
         <div 
-          className="absolute inset-0 pointer-events-none z-10 opacity-[0.03]"
+          className="absolute inset-0 pointer-events-none z-10 opacity-[0.02]"
           style={{
-            background: "repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.4) 2px, rgba(0,0,0,0.4) 4px)"
+            background: "repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.3) 2px, rgba(0,0,0,0.3) 4px)"
           }}
         />
         
         {/* Screen flicker effect */}
-        <div className="absolute inset-0 pointer-events-none z-10 bg-gradient-to-b from-transparent via-indigo-500/[0.02] to-transparent animate-flicker" />
-        
-        {/* Terminal Title Bar */}
-        <div className="flex items-center justify-between px-4 py-3 bg-slate-900/50 border-b border-slate-800">
-          <div className="flex items-center gap-2">
-            <div className="flex gap-1.5">
-              <div className="w-3 h-3 rounded-full bg-red-500/80" />
-              <div className="w-3 h-3 rounded-full bg-amber-500/80" />
-              <div className="w-3 h-3 rounded-full bg-emerald-500/80" />
-            </div>
-            <span className="ml-3 text-xs font-mono text-slate-500">
-              ~/sprout/playground/session.py
+        <div className="absolute inset-0 pointer-events-none z-10 bg-gradient-to-b from-transparent via-indigo-500/[0.01] to-transparent animate-flicker" />
+
+        {/* Stats Bar */}
+        <div className="w-full max-w-5xl px-8 py-4 flex items-center justify-center gap-8 text-sm font-mono">
+          {mode === "time" ? (
+            <span className={`flex items-center gap-2 ${
+              timeLeft <= 10 ? "text-red-400 animate-pulse" : "text-slate-500"
+            }`}>
+              <Clock className="w-4 h-4" />
+              <span className="text-2xl font-bold">{timeLeft}</span>
             </span>
-          </div>
-          <div className="flex items-center gap-4 text-xs font-mono">
-            {mode === "time" ? (
-              <span className={`${timeLeft <= 10 ? "text-red-400 animate-pulse" : "text-slate-400"}`}>
-                <Clock className="w-3 h-3 inline mr-1" />
-                {timeLeft}s
+          ) : (
+            <span className="flex items-center gap-2 text-slate-500">
+              <Hash className="w-4 h-4" />
+              <span className="text-2xl font-bold">{linesCompleted}/{effectiveLines}</span>
+            </span>
+          )}
+          
+          <div className="h-6 w-px bg-slate-800" />
+          
+          <span className="flex items-center gap-2 text-amber-500">
+            <Zap className="w-4 h-4" />
+            <span className="text-2xl font-bold">{wpm}</span>
+            <span className="text-xs text-slate-600">WPM</span>
+          </span>
+          
+          <span className="flex items-center gap-2 text-emerald-500">
+            <Target className="w-4 h-4" />
+            <span className="text-2xl font-bold">{accuracy}</span>
+            <span className="text-xs text-slate-600">%</span>
+          </span>
+          
+          {personalBest > 0 && (
+            <>
+              <div className="h-6 w-px bg-slate-800" />
+              <span className="flex items-center gap-2 text-slate-600">
+                <Trophy className="w-4 h-4 text-amber-500/50" />
+                <span className="text-lg">{personalBest}</span>
               </span>
-            ) : (
-              <span className="text-slate-400">
-                <Type className="w-3 h-3 inline mr-1" />
-                {wordsTyped}/{effectiveWords}
-              </span>
-            )}
-            <span className="text-amber-400">
-              <Zap className="w-3 h-3 inline mr-1" />
-              {wpm} WPM
-            </span>
-            <span className="text-emerald-400">
-              <Target className="w-3 h-3 inline mr-1" />
-              {accuracy}%
-            </span>
+            </>
+          )}
+        </div>
+
+        {/* Typing Area - Centered and Full Width */}
+        <div className="flex-1 w-full max-w-5xl px-8 flex flex-col justify-center">
+          {/* Start Prompt Overlay */}
+          {!isActive && !isComplete && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="absolute inset-0 flex items-center justify-center z-20"
+            >
+              <div className="text-center">
+                <motion.div
+                  initial={{ scale: 0.8, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                >
+                  <Play className="w-16 h-16 text-indigo-500/50 mx-auto mb-4" />
+                </motion.div>
+                <p className="text-lg text-slate-500 tracking-wider">
+                  Press any key to start
+                </p>
+              </div>
+            </motion.div>
+          )}
+
+          {/* Lines Display */}
+          <div className="space-y-3">
+            <AnimatePresence mode="popLayout">
+              {allLines.map((line, index) => {
+                const isCurrentLine = index === currentLineIndex;
+                const isPastLine = index < currentLineIndex;
+
+                // Only show window of lines
+                if (index < currentLineIndex - 1 || index > currentLineIndex + 2) {
+                  return null;
+                }
+
+                return (
+                  <motion.div
+                    key={`line-${index}`}
+                    layout
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{
+                      opacity: isCurrentLine ? 1 : isPastLine ? 0.3 : 0.5,
+                      y: 0,
+                    }}
+                    exit={{ opacity: 0, y: -20 }}
+                    transition={{ duration: 0.15 }}
+                    className="py-1"
+                  >
+                    <div className="flex">
+                      {/* Indentation */}
+                      <span className={`font-mono ${FONT_SIZES[fontSize].ghost} text-slate-700 whitespace-pre`}>
+                        {line.indentation}
+                      </span>
+                      
+                      {/* Content */}
+                      <HighlightedLine
+                        line={isCurrentLine ? targetContent : line.content}
+                        typedText={isCurrentLine ? typedText : (isPastLine ? line.content : "")}
+                        showCaret={isCurrentLine && isActive}
+                        isActive={isCurrentLine}
+                        fontSize={fontSize}
+                      />
+                    </div>
+
+                    {/* Enter hint - only show when ALL characters are correct */}
+                    {isCurrentLine && typedText.length === targetContent.length && allTypedCorrect && (
+                      <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        className="mt-1 text-xs text-emerald-500/70 font-mono ml-4"
+                      >
+                        ↵ enter
+                      </motion.div>
+                    )}
+                  </motion.div>
+                );
+              })}
+            </AnimatePresence>
           </div>
         </div>
 
-        {/* Split Pane - Expanded Height */}
-        <div className="flex h-[calc(80vh-120px)] min-h-[500px]">
-          {/* Left: Editor */}
-          <div className="w-[60%] p-8 overflow-hidden relative border-r border-slate-800/50">
-            {/* Start Prompt */}
-            {!isActive && !isComplete && (
-              <div className="absolute inset-0 flex items-center justify-center bg-slate-950/95 z-20 backdrop-blur-sm">
-                <div className="text-center">
-                  <motion.div
-                    initial={{ scale: 0.8, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                  >
-                    <Play className="w-20 h-20 text-indigo-400 mx-auto mb-6 drop-shadow-[0_0_20px_rgba(99,102,241,0.5)]" />
-                  </motion.div>
-                  <p className="text-2xl font-black text-white mb-2 tracking-wider">Initialize Session</p>
-                  <p className="text-sm text-slate-400 uppercase tracking-widest">
-                    Press any key to begin
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {/* Lines Display */}
-            <div className="space-y-2">
-              <AnimatePresence mode="popLayout">
-                {allLines.map((line, index) => {
-                  const isCurrentLine = index === currentLineIndex;
-                  const isPastLine = index < currentLineIndex;
-
-                  // Only show window of lines
-                  if (index < currentLineIndex - 2 || index > currentLineIndex + 3) {
-                    return null;
-                  }
-
-                  return (
-                    <motion.div
-                      key={`line-${index}`}
-                      layout
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{
-                        opacity: isCurrentLine ? 1 : 0.6,
-                        y: 0,
-                      }}
-                      exit={{ opacity: 0, y: -20 }}
-                      transition={{ duration: 0.15 }}
-                      className={`py-2 px-4 rounded-lg ${
-                        isCurrentLine ? "bg-indigo-500/10 border border-indigo-500/20" : ""
-                      }`}
-                    >
-                      <div className="flex">
-                        {/* Indentation */}
-                        <span className={`font-mono ${FONT_SIZES[fontSize].ghost} text-slate-700 whitespace-pre`}>
-                          {line.indentation}
-                        </span>
-                        
-                        {/* Content */}
-                        <HighlightedLine
-                          line={isCurrentLine ? targetContent : line.content}
-                          typedLength={isCurrentLine ? typedText.length : (isPastLine ? line.content.length : 0)}
-                          showCaret={isCurrentLine && isActive}
-                          isActive={isCurrentLine}
-                          fontSize={fontSize}
-                          hasError={isCurrentLine && hasError}
-                        />
-                      </div>
-
-                      {/* Enter hint */}
-                      {isCurrentLine && typedText === targetContent && (
-                        <motion.div
-                          initial={{ opacity: 0 }}
-                          animate={{ opacity: 1 }}
-                          className="mt-1 text-xs text-emerald-400 font-mono pl-4"
-                        >
-                          Press Enter ↵
-                        </motion.div>
-                      )}
-                    </motion.div>
-                  );
-                })}
-              </AnimatePresence>
-            </div>
-          </div>
-
-          {/* Right: Console */}
-          <div className="w-[40%] p-4">
-            <ConsolePanel outputs={simState.outputs} isBooted={isBooted} bootMessages={bootMessages} />
-          </div>
+        {/* Console Panel - Collapsible on right side */}
+        <div className="absolute right-4 top-20 bottom-20 w-80 opacity-60 hover:opacity-100 transition-opacity">
+          <ConsolePanel outputs={simState.outputs} isBooted={isBooted} bootMessages={bootMessages} />
         </div>
       </div>
 
-      {/* Footer Stats */}
-      <div className="fixed bottom-0 left-0 right-0 bg-slate-950/90 border-t border-slate-800 backdrop-blur-sm z-30">
-        <div className="max-w-7xl mx-auto px-8 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-6 text-sm">
-            <div className="flex items-center gap-2 text-slate-400">
-              <Hash className="w-4 h-4 text-indigo-400" />
-              <span>{currentLineIndex}/{totalLines} lines</span>
-            </div>
-            <div className="flex items-center gap-2 text-slate-400">
-              <Type className="w-4 h-4 text-cyan-400" />
-              <span>{wordsTyped} words</span>
-            </div>
-          </div>
-          
-          {stats && stats.totalTests > 0 && (
-            <div className="flex items-center gap-6 text-sm text-slate-500">
-              <div className="flex items-center gap-2">
-                <TrendingUp className="w-4 h-4 text-emerald-400" />
-                <span>Avg: {stats.averageWpm} WPM</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Zap className="w-4 h-4 text-amber-400" />
-                <span>{stats.totalTests} tests</span>
-              </div>
-            </div>
-          )}
+      {/* Footer Stats - Minimal */}
+      <div className="py-3 flex items-center justify-center gap-8 text-xs text-slate-600 border-t border-slate-900">
+        <div className="flex items-center gap-2">
+          <Hash className="w-3 h-3" />
+          <span>{linesCompleted}/{mode === "lines" ? effectiveLines : totalLines} lines</span>
         </div>
+        <div className="flex items-center gap-2">
+          <Target className="w-3 h-3" />
+          <span>{accuracy}% accuracy</span>
+        </div>
+        {stats && stats.totalTests > 0 && (
+          <>
+            <div className="flex items-center gap-2">
+              <TrendingUp className="w-3 h-3" />
+              <span>avg {stats.averageWpm} wpm</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Zap className="w-3 h-3" />
+              <span>{stats.totalTests} tests</span>
+            </div>
+          </>
+        )}
+        <button
+          onClick={initSession}
+          className="flex items-center gap-1.5 text-slate-500 hover:text-slate-300 transition-colors"
+        >
+          <RotateCcw className="w-3 h-3" />
+          <span>restart</span>
+        </button>
       </div>
 
       {/* Mission Report (Results Screen) */}
@@ -1965,8 +2030,7 @@ export default function TypewriterPage() {
           <MissionReport
             wpm={Math.round(wpm * (accuracy / 100))}
             accuracy={accuracy}
-            linesComplete={currentLineIndex + 1}
-            wordsTyped={wordsTyped}
+            linesComplete={linesCompleted}
             difficulty={difficulty}
             mode={mode}
             duration={mode === "time" ? effectiveTime : elapsedTime}

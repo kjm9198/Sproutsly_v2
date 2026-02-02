@@ -129,29 +129,34 @@ export const getTypingHistory = query({
     limit: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
-    const identity = await ctx.auth.getUserIdentity();
-    if (!identity) {
+    try {
+      const identity = await ctx.auth.getUserIdentity();
+      if (!identity) {
+        return [];
+      }
+
+      const user = await ctx.db
+        .query("users")
+        .withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
+        .first();
+
+      if (!user) {
+        return [];
+      }
+
+      const limit = args.limit ?? 10;
+      
+      const results = await ctx.db
+        .query("typingResults")
+        .withIndex("by_user", (q) => q.eq("userId", user._id))
+        .order("desc")
+        .take(limit);
+
+      return results;
+    } catch (error) {
+      console.error("Error in getTypingHistory:", error);
       return [];
     }
-
-    const user = await ctx.db
-      .query("users")
-      .withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
-      .first();
-
-    if (!user) {
-      return [];
-    }
-
-    const limit = args.limit ?? 10;
-    
-    const results = await ctx.db
-      .query("typingResults")
-      .withIndex("by_user", (q) => q.eq("userId", user._id))
-      .order("desc")
-      .take(limit);
-
-    return results;
   },
 });
 
@@ -161,26 +166,96 @@ export const getTypingHistory = query({
 export const getTypingStats = query({
   args: {},
   handler: async (ctx) => {
-    const identity = await ctx.auth.getUserIdentity();
-    if (!identity) {
-      return null;
-    }
+    try {
+      const identity = await ctx.auth.getUserIdentity();
+      if (!identity) {
+        return null;
+      }
 
-    const user = await ctx.db
-      .query("users")
-      .withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
-      .first();
+      const user = await ctx.db
+        .query("users")
+        .withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
+        .first();
 
-    if (!user) {
-      return null;
-    }
+      if (!user) {
+        return null;
+      }
 
-    const allResults = await ctx.db
-      .query("typingResults")
-      .withIndex("by_user", (q) => q.eq("userId", user._id))
-      .collect();
+      const allResults = await ctx.db
+        .query("typingResults")
+        .withIndex("by_user", (q) => q.eq("userId", user._id))
+        .collect();
 
-    if (allResults.length === 0) {
+      // Filter out any invalid results (defensive programming)
+      const validResults = allResults.filter((r) => 
+        r.wpm != null && 
+        r.accuracy != null && 
+        r.totalChars != null &&
+        r.difficulty != null
+      );
+
+      if (validResults.length === 0) {
+        return {
+          totalTests: 0,
+          averageWpm: 0,
+          averageAccuracy: 0,
+          bestWpm: 0,
+          bestAccuracy: 0,
+          totalCharsTyped: 0,
+          byDifficulty: {
+            beginner: { count: 0, avgWpm: 0, bestWpm: 0 },
+            intermediate: { count: 0, avgWpm: 0, bestWpm: 0 },
+            advanced: { count: 0, avgWpm: 0, bestWpm: 0 },
+          },
+        };
+      }
+
+      const totalTests = validResults.length;
+      const averageWpm = Math.round(
+        validResults.reduce((sum, r) => sum + (r.wpm || 0), 0) / totalTests
+      );
+      const averageAccuracy = Math.round(
+        validResults.reduce((sum, r) => sum + (r.accuracy || 0), 0) / totalTests
+      );
+      const bestWpm = Math.max(...validResults.map((r) => r.wpm || 0), 0);
+      const bestAccuracy = Math.max(...validResults.map((r) => r.accuracy || 0), 0);
+      const totalCharsTyped = validResults.reduce(
+        (sum, r) => sum + (r.totalChars || 0),
+        0
+      );
+
+      // Stats by difficulty
+      const byDifficulty = {
+        beginner: { count: 0, avgWpm: 0, bestWpm: 0 },
+        intermediate: { count: 0, avgWpm: 0, bestWpm: 0 },
+        advanced: { count: 0, avgWpm: 0, bestWpm: 0 },
+      };
+
+      for (const diff of ["beginner", "intermediate", "advanced"] as const) {
+        const filtered = validResults.filter((r) => r.difficulty === diff);
+        if (filtered.length > 0) {
+          byDifficulty[diff] = {
+            count: filtered.length,
+            avgWpm: Math.round(
+              filtered.reduce((sum, r) => sum + (r.wpm || 0), 0) / filtered.length
+            ),
+            bestWpm: Math.max(...filtered.map((r) => r.wpm || 0), 0),
+          };
+        }
+      }
+
+      return {
+        totalTests,
+        averageWpm,
+        averageAccuracy,
+        bestWpm,
+        bestAccuracy,
+        totalCharsTyped,
+        byDifficulty,
+      };
+    } catch (error) {
+      console.error("Error in getTypingStats:", error);
+      // Return default stats instead of throwing
       return {
         totalTests: 0,
         averageWpm: 0,
@@ -195,50 +270,6 @@ export const getTypingStats = query({
         },
       };
     }
-
-    const totalTests = allResults.length;
-    const averageWpm = Math.round(
-      allResults.reduce((sum, r) => sum + r.wpm, 0) / totalTests
-    );
-    const averageAccuracy = Math.round(
-      allResults.reduce((sum, r) => sum + r.accuracy, 0) / totalTests
-    );
-    const bestWpm = Math.max(...allResults.map((r) => r.wpm));
-    const bestAccuracy = Math.max(...allResults.map((r) => r.accuracy));
-    const totalCharsTyped = allResults.reduce(
-      (sum, r) => sum + r.totalChars,
-      0
-    );
-
-    // Stats by difficulty
-    const byDifficulty = {
-      beginner: { count: 0, avgWpm: 0, bestWpm: 0 },
-      intermediate: { count: 0, avgWpm: 0, bestWpm: 0 },
-      advanced: { count: 0, avgWpm: 0, bestWpm: 0 },
-    };
-
-    for (const diff of ["beginner", "intermediate", "advanced"] as const) {
-      const filtered = allResults.filter((r) => r.difficulty === diff);
-      if (filtered.length > 0) {
-        byDifficulty[diff] = {
-          count: filtered.length,
-          avgWpm: Math.round(
-            filtered.reduce((sum, r) => sum + r.wpm, 0) / filtered.length
-          ),
-          bestWpm: Math.max(...filtered.map((r) => r.wpm)),
-        };
-      }
-    }
-
-    return {
-      totalTests,
-      averageWpm,
-      averageAccuracy,
-      bestWpm,
-      bestAccuracy,
-      totalCharsTyped,
-      byDifficulty,
-    };
   },
 });
 
@@ -257,55 +288,68 @@ export const getTypingLeaderboard = query({
     limit: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
-    const limit = args.limit ?? 10;
+    try {
+      const limit = args.limit ?? 10;
 
-    // Get all results
-    let results = await ctx.db.query("typingResults").collect();
+      // Get all results
+      let results = await ctx.db.query("typingResults").collect();
 
-    // Filter by difficulty if specified
-    if (args.difficulty) {
-      results = results.filter((r) => r.difficulty === args.difficulty);
-    }
+      // Filter out invalid results
+      results = results.filter((r) => 
+        r.wpm != null && 
+        r.accuracy != null && 
+        r.userId != null &&
+        r.difficulty != null
+      );
 
-    // Group by user and get best WPM
-    const userBests = new Map<
-      string,
-      { wpm: number; accuracy: number; userId: string }
-    >();
-    
-    for (const result of results) {
-      const existing = userBests.get(result.userId);
-      if (!existing || result.wpm > existing.wpm) {
-        userBests.set(result.userId, {
-          wpm: result.wpm,
-          accuracy: result.accuracy,
-          userId: result.userId,
-        });
+      // Filter by difficulty if specified
+      if (args.difficulty) {
+        results = results.filter((r) => r.difficulty === args.difficulty);
       }
+
+      // Group by user and get best WPM
+      const userBests = new Map<
+        string,
+        { wpm: number; accuracy: number; userId: string }
+      >();
+      
+      for (const result of results) {
+        const existing = userBests.get(result.userId);
+        if (!existing || result.wpm > existing.wpm) {
+          userBests.set(result.userId, {
+            wpm: result.wpm,
+            accuracy: result.accuracy,
+            userId: result.userId,
+          });
+        }
+      }
+
+      // Sort by WPM and take top N
+      const sorted = Array.from(userBests.values())
+        .sort((a, b) => b.wpm - a.wpm)
+        .slice(0, limit);
+
+      // Get user details
+      const leaderboard = await Promise.all(
+        sorted.map(async (entry, index) => {
+          const user = await ctx.db
+            .query("users")
+            .filter((q) => q.eq(q.field("_id"), entry.userId))
+            .first();
+          return {
+            rank: index + 1,
+            wpm: entry.wpm,
+            accuracy: entry.accuracy,
+            displayName: user?.displayName ?? "Unknown",
+            avatar: user?.avatar,
+          };
+        })
+      );
+
+      return leaderboard;
+    } catch (error) {
+      console.error("Error in getTypingLeaderboard:", error);
+      return [];
     }
-
-    // Sort by WPM and take top N
-    const sorted = Array.from(userBests.values())
-      .sort((a, b) => b.wpm - a.wpm)
-      .slice(0, limit);
-
-    // Get user details
-    const leaderboard = await Promise.all(
-      sorted.map(async (entry, index) => {
-        const user = await ctx.db
-          .query("users")
-          .filter((q) => q.eq(q.field("_id"), entry.userId))
-          .first();
-        return {
-          rank: index + 1,
-          wpm: entry.wpm,
-          accuracy: entry.accuracy,
-          displayName: user?.displayName ?? "Unknown",
-          avatar: user?.avatar,
-        };
-      })
-    );
-
-    return leaderboard;
   },
 });
