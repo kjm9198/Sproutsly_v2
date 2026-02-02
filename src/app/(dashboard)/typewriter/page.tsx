@@ -862,58 +862,71 @@ const TacticalGraph = ({ data, delay = 0.5 }: { data: number[]; delay?: number }
 // Grade Rank Component
 // ============================================
 const GradeRank = ({ wpm, accuracy }: { wpm: number; accuracy: number }) => {
-  // Multi-factor scoring: 60% speed, 40% accuracy (beginner-friendly)
-  // This allows slow but accurate typers to still pass
-  const speedScore = Math.min(wpm / 40, 1) * 60;  // Max 60 points for 40+ WPM
-  const accuracyScore = (accuracy / 100) * 40;    // Max 40 points for 100% accuracy
-  const totalScore = speedScore + accuracyScore;
+  // Humanized scoring system: Speed + Accuracy
+  // 95%+ accuracy = Gold tier (A/S ranks)
+  // 85-94% accuracy = Success tier (B/C ranks) 
+  // Below 85% = Needs improvement (D/F ranks)
   
   let grade: string;
   let gradeColor: string;
   let gradeShadow: string;
   let gradeLabel: string;
   let ringColor: string;
+  let statusMessage: string;
   
-  // Grade thresholds based on combined score (0-100)
-  if (totalScore >= 90 && accuracy >= 95) {
+  // Grade based on accuracy thresholds (more forgiving)
+  if (accuracy >= 95 && wpm >= 40) {
     grade = "S";
     gradeColor = "from-amber-400 via-yellow-300 to-amber-500";
     gradeShadow = "drop-shadow-[0_0_60px_rgba(251,191,36,0.8)]";
     gradeLabel = "LEGENDARY";
+    statusMessage = "SYSTEM SECURED";
     ringColor = "#fbbf24";
-  } else if (totalScore >= 75) {
+  } else if (accuracy >= 95 && wpm >= 25) {
     grade = "A";
     gradeColor = "from-emerald-400 to-cyan-400";
     gradeShadow = "drop-shadow-[0_0_40px_rgba(16,185,129,0.6)]";
     gradeLabel = "EXCELLENT";
+    statusMessage = "LINK ESTABLISHED";
     ringColor = "#10b981";
-  } else if (totalScore >= 60) {
+  } else if (accuracy >= 90) {
+    grade = "A";
+    gradeColor = "from-emerald-400 to-cyan-400";
+    gradeShadow = "drop-shadow-[0_0_40px_rgba(16,185,129,0.6)]";
+    gradeLabel = "EXCELLENT";
+    statusMessage = "LINK ESTABLISHED";
+    ringColor = "#10b981";
+  } else if (accuracy >= 85) {
     grade = "B";
     gradeColor = "from-blue-400 to-indigo-500";
     gradeShadow = "drop-shadow-[0_0_30px_rgba(99,102,241,0.5)]";
     gradeLabel = "GOOD";
+    statusMessage = "STABILIZING LINK";
     ringColor = "#6366f1";
-  } else if (totalScore >= 45) {
+  } else if (accuracy >= 75) {
     grade = "C";
     gradeColor = "from-orange-400 to-amber-500";
     gradeShadow = "drop-shadow-[0_0_20px_rgba(249,115,22,0.5)]";
     gradeLabel = "PASSING";
+    statusMessage = "WEAK SIGNAL";
     ringColor = "#f97316";
-  } else if (totalScore >= 30) {
+  } else if (accuracy >= 60) {
     grade = "D";
     gradeColor = "from-slate-400 to-slate-500";
     gradeShadow = "drop-shadow-[0_0_15px_rgba(148,163,184,0.4)]";
     gradeLabel = "NEEDS WORK";
+    statusMessage = "SIGNAL UNSTABLE";
     ringColor = "#94a3b8";
   } else {
     grade = "F";
     gradeColor = "from-red-500 to-rose-600";
     gradeShadow = "drop-shadow-[0_0_20px_rgba(239,68,68,0.5)]";
     gradeLabel = "TRY AGAIN";
+    statusMessage = "CONNECTION LOST";
     ringColor = "#ef4444";
   }
 
-  const scorePercent = Math.min(totalScore, 100);
+  const scorePercent = Math.min(accuracy, 100);
   const circumference = 2 * Math.PI * 85;
   const strokeDashoffset = circumference - (scorePercent / 100) * circumference;
   
@@ -974,14 +987,17 @@ const GradeRank = ({ wpm, accuracy }: { wpm: number; accuracy: number }) => {
           </span>
         </motion.div>
         
-        {/* Score breakdown */}
+        {/* Status message */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1.2 }}
-          className="mt-2 flex items-center gap-2 text-[9px] text-slate-500"
+          className="mt-2 flex flex-col items-center gap-1"
         >
-          <span>Score: {Math.round(totalScore)}/100</span>
+          <span className={`text-[9px] font-mono uppercase tracking-widest bg-gradient-to-r ${gradeColor} bg-clip-text text-transparent`}>
+            {statusMessage}
+          </span>
+          <span className="text-[9px] text-slate-500">{accuracy}% Accuracy</span>
         </motion.div>
       </div>
     </motion.div>
@@ -1443,6 +1459,15 @@ const createInitialLines = (diff: Difficulty, targetCount: number): LineState[] 
 // Main Typewriter 2.0 Component
 // ============================================
 export default function TypewriterPage() {
+  // Prevent hydration errors - only render after client mount
+  const [mounted, setMounted] = useState(false);
+  
+  useEffect(() => {
+    // Use setTimeout to avoid React warning about setState in effect
+    const timer = setTimeout(() => setMounted(true), 0);
+    return () => clearTimeout(timer);
+  }, []);
+
   // Settings
   const [difficulty, setDifficulty] = useState<Difficulty>("beginner");
   const [fontSize] = useState<FontSize>(() => {
@@ -1798,6 +1823,15 @@ export default function TypewriterPage() {
     }
     return true;
   }, [typedText, targetContent]);
+
+  // Prevent hydration mismatch - only render after mount
+  if (!mounted) {
+    return (
+      <div className="h-[calc(100vh-64px)] flex items-center justify-center bg-slate-950">
+        <div className="text-slate-500 font-mono">Loading...</div>
+      </div>
+    );
+  }
 
   return (
     <div 
