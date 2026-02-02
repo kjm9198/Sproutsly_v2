@@ -13,7 +13,6 @@ import {
   Target,
   Clock,
   Zap,
-  Sparkles,
   TrendingUp,
   Settings,
   Check,
@@ -1269,9 +1268,9 @@ const MissionReport = ({
                   transition={{ delay: 0.5, type: "spring" }}
                   className="flex items-center gap-3 px-6 py-3 bg-gradient-to-r from-amber-500/20 to-orange-500/20 border border-amber-500/50 rounded-xl"
                 >
-                  <Sparkles className="w-6 h-6 text-amber-400" />
+                  <Trophy className="w-6 h-6 text-amber-400" />
                   <span className="text-lg font-black uppercase tracking-widest text-amber-400">
-                    🏆 New Personal Record!
+                    NEW PERSONAL RECORD
                   </span>
                 </motion.div>
               )}
@@ -1286,7 +1285,7 @@ const MissionReport = ({
                 >
                   <TrendingUp className="w-6 h-6 text-purple-400" />
                   <span className="text-lg font-black uppercase tracking-widest text-purple-400">
-                    🎉 Level Up! Now Level {newLevel}
+                    NEURAL UPGRADE // LEVEL {newLevel}
                   </span>
                 </motion.div>
               )}

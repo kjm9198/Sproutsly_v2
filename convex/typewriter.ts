@@ -166,10 +166,26 @@ export const getTypingHistory = query({
 export const getTypingStats = query({
   args: {},
   handler: async (ctx) => {
+    // Default empty stats response
+    const emptyStats = {
+      totalTests: 0,
+      averageWpm: 0,
+      averageAccuracy: 0,
+      bestWpm: 0,
+      bestAccuracy: 0,
+      totalCharsTyped: 0,
+      byDifficulty: {
+        beginner: { count: 0, avgWpm: 0, bestWpm: 0 },
+        intermediate: { count: 0, avgWpm: 0, bestWpm: 0 },
+        advanced: { count: 0, avgWpm: 0, bestWpm: 0 },
+      },
+    };
+
     try {
       const identity = await ctx.auth.getUserIdentity();
       if (!identity) {
-        return null;
+        // Not logged in - return empty stats (not an error)
+        return emptyStats;
       }
 
       const user = await ctx.db
@@ -178,54 +194,68 @@ export const getTypingStats = query({
         .first();
 
       if (!user) {
-        return null;
+        // User not found - return empty stats (not an error)
+        return emptyStats;
       }
 
-      const allResults = await ctx.db
-        .query("typingResults")
-        .withIndex("by_user", (q) => q.eq("userId", user._id))
-        .collect();
+      let allResults;
+      try {
+        allResults = await ctx.db
+          .query("typingResults")
+          .withIndex("by_user", (q) => q.eq("userId", user._id))
+          .collect();
+      } catch (dbError) {
+        console.error("Database query error in getTypingStats:", dbError);
+        return emptyStats;
+      }
 
-      // Filter out any invalid results (defensive programming)
-      const validResults = allResults.filter((r) => 
-        r.wpm != null && 
-        r.accuracy != null && 
-        r.totalChars != null &&
-        r.difficulty != null
-      );
+      // Safety check - if no results or invalid data
+      if (!allResults || !Array.isArray(allResults)) {
+        return emptyStats;
+      }
+
+      // Filter out any invalid results (very defensive)
+      const validResults = allResults.filter((r) => {
+        if (!r) return false;
+        if (typeof r.wpm !== "number" || isNaN(r.wpm)) return false;
+        if (typeof r.accuracy !== "number" || isNaN(r.accuracy)) return false;
+        if (typeof r.totalChars !== "number") return false;
+        if (!r.difficulty) return false;
+        return true;
+      });
 
       if (validResults.length === 0) {
-        return {
-          totalTests: 0,
-          averageWpm: 0,
-          averageAccuracy: 0,
-          bestWpm: 0,
-          bestAccuracy: 0,
-          totalCharsTyped: 0,
-          byDifficulty: {
-            beginner: { count: 0, avgWpm: 0, bestWpm: 0 },
-            intermediate: { count: 0, avgWpm: 0, bestWpm: 0 },
-            advanced: { count: 0, avgWpm: 0, bestWpm: 0 },
-          },
-        };
+        return emptyStats;
       }
 
+      // Safe calculations with fallbacks
       const totalTests = validResults.length;
-      const averageWpm = Math.round(
-        validResults.reduce((sum, r) => sum + (r.wpm || 0), 0) / totalTests
-      );
-      const averageAccuracy = Math.round(
-        validResults.reduce((sum, r) => sum + (r.accuracy || 0), 0) / totalTests
-      );
-      const bestWpm = Math.max(...validResults.map((r) => r.wpm || 0), 0);
-      const bestAccuracy = Math.max(...validResults.map((r) => r.accuracy || 0), 0);
+      
+      // Avoid division by zero
+      const wpmSum = validResults.reduce((sum, r) => sum + (r.wpm ?? 0), 0);
+      const averageWpm = totalTests > 0 ? Math.round(wpmSum / totalTests) : 0;
+      
+      const accSum = validResults.reduce((sum, r) => sum + (r.accuracy ?? 0), 0);
+      const averageAccuracy = totalTests > 0 ? Math.round(accSum / totalTests) : 0;
+      
+      // Safe max calculations
+      const wpmValues = validResults.map((r) => r.wpm ?? 0);
+      const bestWpm = wpmValues.length > 0 ? Math.max(...wpmValues) : 0;
+      
+      const accValues = validResults.map((r) => r.accuracy ?? 0);
+      const bestAccuracy = accValues.length > 0 ? Math.max(...accValues) : 0;
+      
       const totalCharsTyped = validResults.reduce(
-        (sum, r) => sum + (r.totalChars || 0),
+        (sum, r) => sum + (r.totalChars ?? 0),
         0
       );
 
-      // Stats by difficulty
-      const byDifficulty = {
+      // Stats by difficulty - with safe calculations
+      const byDifficulty: {
+        beginner: { count: number; avgWpm: number; bestWpm: number };
+        intermediate: { count: number; avgWpm: number; bestWpm: number };
+        advanced: { count: number; avgWpm: number; bestWpm: number };
+      } = {
         beginner: { count: 0, avgWpm: 0, bestWpm: 0 },
         intermediate: { count: 0, avgWpm: 0, bestWpm: 0 },
         advanced: { count: 0, avgWpm: 0, bestWpm: 0 },
@@ -234,12 +264,12 @@ export const getTypingStats = query({
       for (const diff of ["beginner", "intermediate", "advanced"] as const) {
         const filtered = validResults.filter((r) => r.difficulty === diff);
         if (filtered.length > 0) {
+          const diffWpmSum = filtered.reduce((sum, r) => sum + (r.wpm ?? 0), 0);
+          const diffWpmValues = filtered.map((r) => r.wpm ?? 0);
           byDifficulty[diff] = {
             count: filtered.length,
-            avgWpm: Math.round(
-              filtered.reduce((sum, r) => sum + (r.wpm || 0), 0) / filtered.length
-            ),
-            bestWpm: Math.max(...filtered.map((r) => r.wpm || 0), 0),
+            avgWpm: Math.round(diffWpmSum / filtered.length),
+            bestWpm: diffWpmValues.length > 0 ? Math.max(...diffWpmValues) : 0,
           };
         }
       }
@@ -254,21 +284,9 @@ export const getTypingStats = query({
         byDifficulty,
       };
     } catch (error) {
-      console.error("Error in getTypingStats:", error);
-      // Return default stats instead of throwing
-      return {
-        totalTests: 0,
-        averageWpm: 0,
-        averageAccuracy: 0,
-        bestWpm: 0,
-        bestAccuracy: 0,
-        totalCharsTyped: 0,
-        byDifficulty: {
-          beginner: { count: 0, avgWpm: 0, bestWpm: 0 },
-          intermediate: { count: 0, avgWpm: 0, bestWpm: 0 },
-          advanced: { count: 0, avgWpm: 0, bestWpm: 0 },
-        },
-      };
+      console.error("Unexpected error in getTypingStats:", error);
+      // Return default stats instead of throwing - never crash the frontend
+      return emptyStats;
     }
   },
 });
