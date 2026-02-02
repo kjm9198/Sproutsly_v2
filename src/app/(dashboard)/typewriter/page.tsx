@@ -42,7 +42,7 @@ import {
 // ============================================
 type FontSize = "sm" | "md" | "lg" | "xl";
 type TestMode = "time" | "lines";
-type TimeOption = 15 | 30 | 60 | 120 | "custom";
+type TimeOption = 30 | 60 | 120 | "custom";
 type LineOption = 5 | 10 | 15 | 25 | "custom";
 
 interface LineState {
@@ -475,12 +475,12 @@ const SettingsBar = ({
             <div className="w-[220px] flex items-center gap-1 p-1 rounded-lg bg-slate-900/80 border border-slate-800">
               {mode === "time" ? (
                 <>
-                  {[15, 30, 60, 120].map((val) => (
+                  {[30, 60, 120].map((val) => (
                     <button
                       key={val}
                       onClick={() => !disabled && setTimeValue(val as TimeOption)}
                       disabled={disabled}
-                      className={`w-[42px] py-1.5 rounded-md text-xs font-mono font-bold transition-all duration-200 ${
+                      className={`w-[52px] py-1.5 rounded-md text-xs font-mono font-bold transition-all duration-200 ${
                         timeValue === val
                           ? "bg-amber-500/30 text-amber-400 border-2 border-amber-400 shadow-[0_0_15px_rgba(245,158,11,0.4)]"
                           : "text-slate-500 hover:text-slate-200 hover:bg-slate-800/50 border-2 border-transparent"
@@ -492,7 +492,7 @@ const SettingsBar = ({
                   <button
                     onClick={() => !disabled && setTimeValue("custom")}
                     disabled={disabled}
-                    className={`w-[32px] flex items-center justify-center py-1.5 rounded-md transition-all duration-200 ${
+                    className={`w-[36px] flex items-center justify-center py-1.5 rounded-md transition-all duration-200 ${
                       timeValue === "custom"
                         ? "bg-amber-500/30 text-amber-400 border-2 border-amber-400 shadow-[0_0_15px_rgba(245,158,11,0.4)]"
                         : "text-slate-500 hover:text-slate-200 hover:bg-slate-800/50 border-2 border-transparent"
@@ -1511,6 +1511,12 @@ export default function TypewriterPage() {
   // WPM History for graph
   const [wpmHistory, setWpmHistory] = useState<number[]>([]);
   
+  // Live WPM state - updated every second by timer
+  const [liveWpm, setLiveWpm] = useState(0);
+  
+  // Alias for compatibility with existing code
+  const wpm = liveWpm;
+  
   // Boot sequence
   const [isBooted, setIsBooted] = useState(false);
   const [bootMessages, setBootMessages] = useState<string[]>([]);
@@ -1563,6 +1569,7 @@ export default function TypewriterPage() {
     setShowResults(false);
     setSimState(resetSimulator());
     setWpmHistory([]);
+    setLiveWpm(0);
     setIsBooted(false);
     setBootMessages([]);
     setXpResult(null);
@@ -1614,15 +1621,6 @@ export default function TypewriterPage() {
   const targetContent = currentLine?.content || "";
   const totalLines = allLines.length;
 
-  // Calculate WPM
-  const wpm = useMemo(() => {
-    if (!startTime || totalCorrect === 0) return 0;
-    const elapsed = (targetDuration - timeLeft) / 60;
-    if (elapsed <= 0) return 0;
-    const words = totalCorrect / 5;
-    return Math.round(words / elapsed);
-  }, [startTime, totalCorrect, targetDuration, timeLeft]);
-
   // Calculate accuracy
   const accuracy = useMemo(() => {
     const total = totalCorrect + totalErrors;
@@ -1649,12 +1647,18 @@ export default function TypewriterPage() {
         setElapsedTime((prev) => prev + 1);
       }
       
-      // Track WPM history every 3 seconds for graph
+      // Calculate and update live WPM every second
       if (startTime && totalCorrect > 0) {
-        const elapsedSec = (Date.now() - startTime) / 1000;
-        if (elapsedSec > 0) {
-          const currentWpm = Math.round((totalCorrect / 5) / (elapsedSec / 60));
-          setWpmHistory(prev => [...prev.slice(-19), currentWpm]); // Keep last 20 points
+        const elapsedMs = Date.now() - startTime;
+        const elapsedMinutes = elapsedMs / 60000;
+        
+        if (elapsedMinutes >= 0.05) { // At least 3 seconds for stable reading
+          const words = totalCorrect / 5;
+          const currentWpm = Math.round(words / elapsedMinutes);
+          setLiveWpm(currentWpm);
+          
+          // Track WPM history for graph
+          setWpmHistory(prev => [...prev.slice(-19), currentWpm]);
         }
       }
     }, 1000);
