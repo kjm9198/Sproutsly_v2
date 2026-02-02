@@ -403,7 +403,7 @@ const SettingsBar = ({
           
           {/* SECTOR Toggle Group - Fixed Width */}
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-mono uppercase tracking-widest text-slate-600 mr-2">
+            <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-400 mr-2">
               SECTOR
             </span>
             <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-900/80 border border-slate-800">
@@ -414,7 +414,7 @@ const SettingsBar = ({
                   disabled={disabled}
                   className={`w-[100px] py-1.5 rounded-md text-xs font-mono font-bold uppercase tracking-wider transition-all duration-200 ${
                     difficulty === d
-                      ? "bg-emerald-500/25 text-emerald-400 border-2 border-emerald-400 shadow-lg shadow-emerald-500/20"
+                      ? "bg-emerald-500/30 text-emerald-400 border-2 border-emerald-400 shadow-[0_0_15px_rgba(16,185,129,0.4)]"
                       : "text-slate-500 hover:text-slate-200 hover:bg-slate-800/50 border-2 border-transparent"
                   } ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
                 >
@@ -429,7 +429,7 @@ const SettingsBar = ({
 
           {/* Mode Toggle Group - Fixed Width */}
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-mono uppercase tracking-widest text-slate-600 mr-2">
+            <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-400 mr-2">
               MODE
             </span>
             <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-900/80 border border-slate-800">
@@ -438,7 +438,7 @@ const SettingsBar = ({
                 disabled={disabled}
                 className={`w-[70px] flex items-center justify-center gap-1.5 py-1.5 rounded-md text-xs font-mono font-bold uppercase tracking-wider transition-all duration-200 ${
                   mode === "time"
-                    ? "bg-cyan-500/25 text-cyan-400 border-2 border-cyan-400 shadow-lg shadow-cyan-500/20"
+                    ? "bg-cyan-500/30 text-cyan-400 border-2 border-cyan-400 shadow-[0_0_15px_rgba(34,211,238,0.4)]"
                     : "text-slate-500 hover:text-slate-200 hover:bg-slate-800/50 border-2 border-transparent"
                 } ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
               >
@@ -450,7 +450,7 @@ const SettingsBar = ({
                 disabled={disabled}
                 className={`w-[70px] flex items-center justify-center gap-1.5 py-1.5 rounded-md text-xs font-mono font-bold uppercase tracking-wider transition-all duration-200 ${
                   mode === "lines"
-                    ? "bg-cyan-500/25 text-cyan-400 border-2 border-cyan-400 shadow-lg shadow-cyan-500/20"
+                    ? "bg-cyan-500/30 text-cyan-400 border-2 border-cyan-400 shadow-[0_0_15px_rgba(34,211,238,0.4)]"
                     : "text-slate-500 hover:text-slate-200 hover:bg-slate-800/50 border-2 border-transparent"
                 } ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
               >
@@ -467,7 +467,7 @@ const SettingsBar = ({
           <div className="flex items-center gap-2">
             {/* Fixed width label container so it doesn't shift */}
             <div className="w-[70px]">
-              <span className="text-[10px] font-mono uppercase tracking-widest text-slate-600">
+              <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-400">
                 {mode === "time" ? "SECONDS" : "LINES"}
               </span>
             </div>
@@ -482,7 +482,7 @@ const SettingsBar = ({
                       disabled={disabled}
                       className={`w-[42px] py-1.5 rounded-md text-xs font-mono font-bold transition-all duration-200 ${
                         timeValue === val
-                          ? "bg-amber-500/25 text-amber-400 border-2 border-amber-400 shadow-lg shadow-amber-500/20"
+                          ? "bg-amber-500/30 text-amber-400 border-2 border-amber-400 shadow-[0_0_15px_rgba(245,158,11,0.4)]"
                           : "text-slate-500 hover:text-slate-200 hover:bg-slate-800/50 border-2 border-transparent"
                       } ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
                     >
@@ -494,7 +494,7 @@ const SettingsBar = ({
                     disabled={disabled}
                     className={`w-[32px] flex items-center justify-center py-1.5 rounded-md transition-all duration-200 ${
                       timeValue === "custom"
-                        ? "bg-amber-500/25 text-amber-400 border-2 border-amber-400"
+                        ? "bg-amber-500/30 text-amber-400 border-2 border-amber-400 shadow-[0_0_15px_rgba(245,158,11,0.4)]"
                         : "text-slate-500 hover:text-slate-200 hover:bg-slate-800/50 border-2 border-transparent"
                     } ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
                   >
@@ -510,7 +510,7 @@ const SettingsBar = ({
                       disabled={disabled}
                       className={`w-[42px] py-1.5 rounded-md text-xs font-mono font-bold transition-all duration-200 ${
                         lineValue === val
-                          ? "bg-amber-500/25 text-amber-400 border-2 border-amber-400 shadow-lg shadow-amber-500/20"
+                          ? "bg-amber-500/30 text-amber-400 border-2 border-amber-400 shadow-[0_0_15px_rgba(245,158,11,0.4)]"
                           : "text-slate-500 hover:text-slate-200 hover:bg-slate-800/50 border-2 border-transparent"
                       } ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
                     >
@@ -522,7 +522,7 @@ const SettingsBar = ({
                     disabled={disabled}
                     className={`w-[32px] flex items-center justify-center py-1.5 rounded-md transition-all duration-200 ${
                       lineValue === "custom"
-                        ? "bg-amber-500/25 text-amber-400 border-2 border-amber-400"
+                        ? "bg-amber-500/30 text-amber-400 border-2 border-amber-400 shadow-[0_0_15px_rgba(245,158,11,0.4)]"
                         : "text-slate-500 hover:text-slate-200 hover:bg-slate-800/50 border-2 border-transparent"
                     } ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
                   >
@@ -542,7 +542,7 @@ const SettingsBar = ({
             disabled={disabled}
             className={`w-[60px] flex items-center justify-center gap-1.5 py-1.5 rounded-lg transition-all duration-200 border-2 ${
               !isMuted
-                ? "bg-cyan-500/25 text-cyan-400 border-cyan-400 shadow-lg shadow-cyan-500/20"
+                ? "bg-cyan-500/30 text-cyan-400 border-cyan-400 shadow-[0_0_15px_rgba(34,211,238,0.4)]"
                 : "bg-slate-900/80 text-slate-500 border-transparent hover:text-slate-200 hover:border-slate-700"
             } ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
           >
@@ -558,7 +558,7 @@ const SettingsBar = ({
           <div className="w-[900px] h-10 px-6 flex items-center justify-center border-t border-slate-800/50 bg-slate-900/50">
             {mode === "time" && timeValue === "custom" && (
               <div className="flex items-center gap-3">
-                <span className="text-xs font-mono uppercase text-slate-500">Custom Duration:</span>
+                <span className="text-xs font-mono uppercase tracking-wider text-slate-400">CUSTOM DURATION:</span>
                 <input
                   type="number"
                   min={10}
@@ -568,12 +568,12 @@ const SettingsBar = ({
                   disabled={disabled}
                   className="w-20 px-3 py-1.5 bg-slate-800 border-2 border-amber-500/50 rounded-md text-sm text-amber-400 text-center font-mono font-bold focus:outline-none focus:border-amber-400"
                 />
-                <span className="text-xs font-mono text-slate-600">seconds (10-300)</span>
+                <span className="text-xs font-mono text-slate-500">SEC (10-300)</span>
               </div>
             )}
             {mode === "lines" && lineValue === "custom" && (
               <div className="flex items-center gap-3">
-                <span className="text-xs font-mono uppercase text-slate-500">Custom Lines:</span>
+                <span className="text-xs font-mono uppercase tracking-wider text-slate-400">CUSTOM LINES:</span>
                 <input
                   type="number"
                   min={3}
@@ -583,7 +583,7 @@ const SettingsBar = ({
                   disabled={disabled}
                   className="w-20 px-3 py-1.5 bg-slate-800 border-2 border-amber-500/50 rounded-md text-sm text-amber-400 text-center font-mono font-bold focus:outline-none focus:border-amber-400"
                 />
-                <span className="text-xs font-mono text-slate-600">lines (3-50)</span>
+                <span className="text-xs font-mono text-slate-500">LINES (3-50)</span>
               </div>
             )}
           </div>
@@ -1246,11 +1246,11 @@ const MissionReport = ({
                 className="flex items-center justify-between"
               >
                 <div>
-                  <h1 className="text-4xl md:text-5xl font-black uppercase tracking-wider text-white">
-                    Mission Report
+                  <h1 className="text-4xl md:text-5xl font-black uppercase tracking-wider text-white font-mono">
+                    MISSION REPORT
                   </h1>
-                  <p className="text-sm text-slate-400 uppercase tracking-widest mt-1">
-                    Post-Action Analysis • {difficulty} • {mode === "time" ? `${duration}s` : `${linesComplete} lines`}
+                  <p className="text-sm text-slate-400 uppercase tracking-[0.2em] mt-1 font-mono">
+                    POST-ACTION ANALYSIS • SECTOR {difficulty === "beginner" ? "ALPHA" : difficulty === "intermediate" ? "BETA" : "GAMMA"} • {mode === "time" ? `${duration}S` : `${linesComplete} LINES`}
                   </p>
                 </div>
                 
