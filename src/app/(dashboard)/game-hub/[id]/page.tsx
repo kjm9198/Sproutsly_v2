@@ -182,7 +182,13 @@ export default function LevelPage() {
       };
 
   if (isPlaying) {
-    return <CommandCenter levelId={levelId} onLifeLoss={() => router.refresh()} />;
+    return (
+      <CommandCenter 
+        levelId={levelId} 
+        onExit={() => setIsPlaying(false)}
+        onLifeLoss={() => router.refresh()} 
+      />
+    );
   }
 
   return (

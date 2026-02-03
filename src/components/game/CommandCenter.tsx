@@ -20,6 +20,7 @@ import { api } from "../../../convex/_generated/api";
 interface CommandCenterProps {
   levelId: string;
   onExit?: () => void;
+  onLifeLoss?: () => void;
 }
 
 interface LogMessage {
@@ -320,7 +321,7 @@ const DEFAULT_LEVEL_CONFIG: LevelConfig = {
 // MAIN COMPONENT
 // ============================================
 
-export default function CommandCenter({ levelId, onExit }: CommandCenterProps) {
+export default function CommandCenter({ levelId, onExit, onLifeLoss }: CommandCenterProps) {
   // -- Convex Data --
   const router = useRouter();
   const user = useQuery(api.functions.getCurrentUser);
@@ -542,8 +543,14 @@ export default function CommandCenter({ levelId, onExit }: CommandCenterProps) {
       if (!result.success && result.message) {
          addLog(`CRITICAL: ${result.message}`, "error");
       } else {
-         addLog(`HEALTH STATUS: Integrity at ${result.lives}/3. Syncing progress...`, "system");
-         setSimulatedLives(result.lives);
+         const previousLives = simulatedLives !== null
+           ? simulatedLives
+           : Math.min(user?.gameState?.lives ?? 3, 3);
+        addLog(`HEALTH STATUS: Integrity at ${result.lives}/3. Syncing progress...`, "system");
+        if (result.lives < previousLives) {
+          onLifeLoss?.();
+        }
+        setSimulatedLives(result.lives);
       }
       
       // If out of lives, trigger shutdown and redirect to preview
