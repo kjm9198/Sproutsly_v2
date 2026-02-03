@@ -11,7 +11,8 @@ import {
   Box, 
   Zap,
   Play,
-  ChevronDown
+  ChevronDown,
+  Code
 } from 'lucide-react';
 import { SproutEIcon } from "@/components/game/SproutEIcon";
 import { HazardBlock } from "@/components/game/GameEntities";
@@ -915,22 +916,21 @@ function GameHubVignette({ onInteract }: { onInteract: () => void }) {
       {/* Purple accent background */}
       <div className="absolute top-1/2 right-0 w-[700px] h-[700px] bg-purple-500/10 blur-[180px] rounded-full pointer-events-none" />
 
-      <div className="w-full max-w-7xl px-8 lg:px-16 grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+      <div className="w-full max-w-7xl px-8 lg:px-16">
         
-        {/* Left: Game Grid + Terminal */}
-        <div className="relative order-2 lg:order-1 flex flex-col gap-4">
+        {/* Main Game Layout - 3 column like real game */}
+        <div className="flex gap-4 items-start justify-center">
           
-          {/* Grid + Terminal Row */}
-          <div className="flex gap-4 items-start">
+          {/* Left Column: Grid + Code Editor */}
+          <div className="flex flex-col gap-4">
             
             {/* Grid Container */}
             <div 
               ref={gridRef}
-              onClick={executeCommands}
-              className={`relative bg-slate-950/80 backdrop-blur-xl border-2 rounded-2xl p-4 cursor-pointer transition-all duration-500 flex-shrink-0 ${
+              className={`relative bg-slate-950/80 backdrop-blur-xl border-2 rounded-2xl p-4 transition-all duration-500 flex-shrink-0 ${
                 completed 
                   ? 'border-purple-500 shadow-[0_0_60px_rgba(168,85,247,0.4)]' 
-                  : 'border-purple-500/30 hover:border-purple-500/60 hover:shadow-[0_0_40px_rgba(168,85,247,0.3)]'
+                  : 'border-purple-500/30'
               }`}
             >
               {/* Grid Header */}
@@ -972,27 +972,60 @@ function GameHubVignette({ onInteract }: { onInteract: () => void }) {
               {/* Command Display */}
               <div className="mt-3 pt-3 border-t border-purple-500/20">
                 <span className="text-[9px] text-slate-500 font-mono uppercase">
-                  {completed ? '✓ COMPLETE' : isAnimating ? currentCommand : 'CLICK TO RUN'}
+                  {completed ? '✓ COMPLETE' : isAnimating ? currentCommand : 'READY'}
                 </span>
               </div>
             </div>
 
-            {/* Terminal Panel - Like in real game */}
-            <div className="flex-1 bg-slate-950/90 border border-slate-700/50 rounded-lg overflow-hidden min-h-[320px] max-h-[400px]">
+            {/* Code Panel Below Grid */}
+            <div className="bg-slate-950/90 border border-slate-700/50 rounded-lg overflow-hidden">
+              {/* Code Header */}
+              <div className="flex items-center gap-2 px-3 py-2 bg-slate-900/80 border-b border-slate-700/50">
+                <Code className="w-3.5 h-3.5 text-cyan-400" />
+                <span className="text-[10px] text-cyan-400 font-mono uppercase tracking-wider">NEURAL_SCRIPT.PY</span>
+              </div>
+              
+              {/* Code Content - Show commands with highlighting */}
+              <div className="p-3 font-mono text-[11px] space-y-0.5 max-h-[180px] overflow-y-auto">
+                <div className="text-slate-500"># MISSION: CHOKEPOINT EXTRACTION</div>
+                <div className="text-slate-600 text-[10px]"># Navigate through the gap in the hazard wall</div>
+                <div className="h-2" />
+                {SOLUTION_COMMANDS.map((cmd, i) => (
+                  <div 
+                    key={i} 
+                    className={`transition-all duration-200 ${
+                      currentCmdIndex === i 
+                        ? 'text-cyan-400 bg-cyan-500/10 -mx-3 px-3 py-0.5' 
+                        : currentCmdIndex > i 
+                          ? 'text-slate-600' 
+                          : 'text-purple-400'
+                    }`}
+                  >
+                    {cmd}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Middle Column: Terminal Output */}
+          <div className="flex flex-col gap-4 w-[260px]">
+            {/* Terminal Panel */}
+            <div className="bg-slate-950/90 border border-slate-700/50 rounded-lg overflow-hidden h-full">
               {/* Terminal Header */}
               <div className="flex items-center gap-2 px-3 py-2 bg-slate-900/80 border-b border-slate-700/50">
                 <div className="flex gap-1">
-                  <div className="w-2.5 h-2.5 rounded-full bg-red-500/80" />
-                  <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/80" />
-                  <div className="w-2.5 h-2.5 rounded-full bg-emerald-500/80" />
+                  <div className="w-2 h-2 rounded-full bg-red-500/80" />
+                  <div className="w-2 h-2 rounded-full bg-yellow-500/80" />
+                  <div className="w-2 h-2 rounded-full bg-emerald-500/80" />
                 </div>
                 <span className="text-[10px] text-cyan-400 font-mono uppercase tracking-wider">{'>'}_SYSTEM OUTPUT</span>
               </div>
               
               {/* Terminal Content */}
-              <div className="p-3 font-mono text-[11px] space-y-1 overflow-y-auto max-h-[340px]">
+              <div className="p-3 font-mono text-[10px] space-y-1 overflow-y-auto h-[280px]">
                 {terminalLogs.length === 0 ? (
-                  <div className="text-slate-600 italic">Click grid to execute...</div>
+                  <div className="text-slate-600 italic">Waiting for execution...</div>
                 ) : (
                   terminalLogs.map((log, i) => (
                     <div 
@@ -1014,71 +1047,119 @@ function GameHubVignette({ onInteract }: { onInteract: () => void }) {
             </div>
           </div>
 
-          {/* Code Panel Below */}
-          <div className="bg-slate-950/90 border border-slate-700/50 rounded-lg overflow-hidden">
-            {/* Code Header */}
-            <div className="flex items-center gap-2 px-3 py-2 bg-slate-900/80 border-b border-slate-700/50">
-              <Terminal className="w-3.5 h-3.5 text-cyan-400" />
-              <span className="text-[10px] text-cyan-400 font-mono uppercase tracking-wider">NEURAL_SCRIPT.PY</span>
-            </div>
+          {/* Right Column: Control Panel + Info */}
+          <div className="flex flex-col gap-4 w-[200px]">
             
-            {/* Code Content - Show commands with highlighting */}
-            <div className="p-3 font-mono text-[11px] space-y-0.5">
-              <div className="text-slate-500"># MISSION: CHOKEPOINT EXTRACTION</div>
-              <div className="text-slate-500"># Navigate through the gap in the hazard wall</div>
-              <div className="h-2" />
-              {SOLUTION_COMMANDS.map((cmd, i) => (
-                <div 
-                  key={i} 
-                  className={`transition-all duration-200 ${
-                    currentCmdIndex === i 
-                      ? 'text-cyan-400 bg-cyan-500/10 -mx-3 px-3 py-0.5' 
-                      : currentCmdIndex > i 
-                        ? 'text-slate-600' 
-                        : 'text-purple-400'
+            {/* Neural Sync Status */}
+            <div className="bg-slate-950/90 border border-purple-500/30 rounded-lg p-4">
+              <div className="text-[10px] text-purple-400 font-mono uppercase tracking-wider mb-3">NEURAL SYNC</div>
+              <div className="flex flex-col gap-1">
+                {[1, 2, 3, 4, 5, 6].map((i) => (
+                  <div 
+                    key={i}
+                    className={`h-2 rounded-sm transition-all duration-500 ${
+                      completed ? 'bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)]' : 
+                      isAnimating ? 'bg-purple-500 animate-pulse' : 'bg-purple-500/60'
+                    }`}
+                  />
+                ))}
+              </div>
+              <div className="text-[9px] text-emerald-400 font-mono mt-2 text-center">
+                {completed ? 'SYNCED' : isAnimating ? 'SYNCING...' : 'ONLINE_STABLE'}
+              </div>
+            </div>
+
+            {/* Health Monitor */}
+            <div className="bg-slate-950/90 border border-slate-700/50 rounded-lg p-4">
+              <div className="text-[10px] text-slate-400 font-mono uppercase tracking-wider mb-3">HEALTH MONITOR</div>
+              <div className="flex justify-center gap-3">
+                {[1, 2, 3].map((i) => (
+                  <div 
+                    key={i}
+                    className="w-6 h-8 border-2 border-purple-500/40 rounded-sm bg-purple-500/10"
+                  />
+                ))}
+              </div>
+            </div>
+
+            {/* Neural Node Display */}
+            <div className="bg-slate-950/90 border border-slate-700/50 rounded-lg p-4">
+              <div className="text-[10px] text-slate-400 font-mono uppercase tracking-wider mb-3 text-center">NEURAL NODE</div>
+              <div className="flex justify-center">
+                <motion.div 
+                  animate={{ 
+                    scale: starCollected ? [1, 1.3, 1] : [1, 1.1, 1], 
+                    rotate: [45, 225, 405] 
+                  }}
+                  transition={{ duration: 3, repeat: Infinity }}
+                  className={`w-8 h-8 border-2 rotate-45 flex items-center justify-center ${
+                    starCollected 
+                      ? 'border-emerald-400 shadow-[0_0_20px_rgba(52,211,153,0.5)]' 
+                      : 'border-slate-600'
                   }`}
                 >
-                  {cmd}
-                </div>
-              ))}
+                  <div className={`w-2 h-2 blur-[2px] ${starCollected ? 'bg-emerald-400' : 'bg-slate-600'}`} />
+                </motion.div>
+              </div>
+              <div className="text-[9px] font-mono mt-2 text-center">
+                {starCollected ? (
+                  <span className="text-emerald-400">COLLECTED</span>
+                ) : (
+                  <span className="text-slate-600">PENDING</span>
+                )}
+              </div>
             </div>
-          </div>
 
-          {/* Reset button */}
-          {completed && (
-            <button
-              onClick={handleReset}
-              className="text-xs text-slate-500 hover:text-purple-400 transition-colors uppercase tracking-widest text-center"
+            {/* Execute Buttons */}
+            <div className="flex flex-col gap-2 mt-2">
+              <button
+                onClick={executeCommands}
+                disabled={isAnimating || completed}
+                className={`w-full py-3 px-4 font-mono text-[11px] font-bold uppercase tracking-wider rounded transition-all ${
+                  isAnimating || completed
+                    ? 'bg-slate-800 text-slate-600 cursor-not-allowed border border-slate-700'
+                    : 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/50 hover:bg-emerald-500/30 hover:shadow-[0_0_20px_rgba(16,185,129,0.3)]'
+                }`}
+              >
+                {isAnimating ? 'EXECUTING...' : completed ? 'COMPLETE' : 'INITIATE PROTOCOL'}
+              </button>
+              
+              <button
+                onClick={handleReset}
+                disabled={isAnimating}
+                className="w-full py-2 px-4 font-mono text-[10px] uppercase tracking-wider rounded bg-red-500/10 text-red-400 border border-red-500/30 hover:bg-red-500/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                EMERGENCY RESET
+              </button>
+            </div>
+
+            {/* Game Hub CTA */}
+            <Link
+              href="/game-hub"
+              className="mt-4 flex items-center justify-center gap-2 py-3 px-4 bg-purple-500/10 border border-purple-500/30 text-purple-400 text-[10px] font-bold uppercase tracking-widest rounded hover:bg-purple-500/20 hover:border-purple-500/50 transition-all group"
             >
-              Reset Demo
-            </button>
-          )}
+              PLAY NOW
+              <span className="group-hover:translate-x-1 transition-transform">→</span>
+            </Link>
+          </div>
         </div>
 
-        {/* Right: Info */}
-        <div className="relative z-10 order-1 lg:order-2">
-          <div className="flex items-center gap-3 mb-6">
-            <div className="p-3 bg-purple-500/10 border border-purple-500/20 rounded-lg shadow-[0_0_20px_rgba(168,85,247,0.2)]">
-              <Gamepad2 className="w-8 h-8 text-purple-400" />
+        {/* Title Section Below */}
+        <div className="text-center mt-8">
+          <div className="flex items-center justify-center gap-3 mb-4">
+            <div className="p-2 bg-purple-500/10 border border-purple-500/20 rounded-lg">
+              <Gamepad2 className="w-6 h-6 text-purple-400" />
             </div>
             <span className="text-xs font-bold uppercase tracking-[0.3em] text-purple-400">{CONTENT.gameHub.subtitle}</span>
           </div>
           
-          <h2 className="text-5xl lg:text-7xl font-black uppercase tracking-tighter text-slate-200 mb-6">
+          <h2 className="text-4xl lg:text-5xl font-black uppercase tracking-tighter text-slate-200 mb-4">
             {CONTENT.gameHub.title}
           </h2>
           
-          <p className="text-lg text-slate-400 font-light leading-relaxed mb-10 max-w-md">
+          <p className="text-base text-slate-400 font-light leading-relaxed max-w-xl mx-auto">
             {CONTENT.gameHub.desc}
           </p>
-
-          <Link
-            href="/game-hub"
-            className="inline-flex items-center gap-3 px-10 py-4 bg-purple-500/10 border border-purple-500/30 text-purple-400 text-sm font-black uppercase tracking-widest rounded-sm hover:bg-purple-500/20 hover:border-purple-500/50 hover:shadow-[0_0_30px_rgba(168,85,247,0.3)] transition-all group"
-          >
-            {CONTENT.gameHub.cta}
-            <span className="group-hover:translate-x-1 transition-transform">→</span>
-          </Link>
         </div>
       </div>
     </section>
