@@ -1,7 +1,8 @@
 // FILE: src/app/(marketing)/auth/sign-up/[[...sign-up]]/page.tsx
-// UPDATED: 2026-02-04 - Neural Gateway Masterpiece
-// CHANGES: Neural Core with interactive sync, full-page scanline reveal,
-//          DataShards, GhostReadouts, ShimmerCTA - Maximum fidelity
+// UPDATED: 2026-02-04 - Auth Masterpiece - Neural Ritual Edition
+// CHANGES: Algorithm snippets rotation, Sector Alpha tactical map,
+//          Magnetic Data Shards, Card-hover Neural Core expansion,
+//          Neural Certification Status - Maximum fidelity
 
 'use client';
 
@@ -9,12 +10,65 @@ import { SignUp } from '@clerk/nextjs';
 import { dark } from '@clerk/themes';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { Rocket, Trophy, Users, ArrowLeft } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { useI18n } from '@/providers/i18n-provider';
 import { LANGUAGES } from '@/lib/language-config';
 import { Locale } from '@/lib/i18n';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import anime from 'animejs';
+
+// ============================================
+// ALGORITHM SNIPPETS - Real code from curriculum
+// ============================================
+const ALGORITHM_SNIPPETS = [
+  {
+    name: 'QuickSort',
+    code: `def quicksort(arr):
+    if len(arr) <= 1:
+        return arr
+    pivot = arr[len(arr) // 2]
+    left = [x for x in arr if x < pivot]
+    middle = [x for x in arr if x == pivot]
+    right = [x for x in arr if x > pivot]
+    return quicksort(left) + middle + quicksort(right)`,
+  },
+  {
+    name: 'RSA_Encrypt',
+    code: `def rsa_encrypt(message, e, n):
+    # Convert message to integer
+    m = int.from_bytes(message.encode(), 'big')
+    # c = m^e mod n
+    cipher = pow(m, e, n)
+    return cipher
+
+# Public key: (e, n) | Private key: (d, n)`,
+  },
+  {
+    name: 'Dijkstra',
+    code: `def dijkstra(graph, start):
+    distances = {node: float('inf') for node in graph}
+    distances[start] = 0
+    visited = set()
+    
+    while len(visited) < len(graph):
+        current = min(
+            (n for n in graph if n not in visited),
+            key=lambda n: distances[n]
+        )
+        visited.add(current)`,
+  },
+];
+
+// ============================================
+// SECTOR ALPHA DATA - From sector-alpha-phases.ts
+// ============================================
+const SECTOR_ALPHA_MISSIONS = [
+  { id: 'A-1', name: 'INITIAL_UPLINK', status: 'READY', grid: '3x3' },
+  { id: 'A-2', name: 'LINEAR_TRAJECTORY', status: 'READY', grid: '5x3' },
+  { id: 'A-3', name: 'DIRECTIONAL_SHIFT', status: 'LOCKED', grid: '3x3' },
+  { id: 'A-4', name: 'AXIS_COORDINATION', status: 'LOCKED', grid: '4x4' },
+  { id: 'A-5', name: 'FIREWALL_BREACH', status: 'LOCKED', grid: '4x4' },
+];
 
 // ============================================
 // GLOBAL STYLES FOR NEURAL GATEWAY
@@ -29,6 +83,10 @@ function NeuralGatewayStyles() {
       @keyframes neural-pulse-fast {
         0%, 100% { transform: scale(1); opacity: 0.7; }
         50% { transform: scale(1.2); opacity: 1; }
+      }
+      @keyframes neural-core-hover {
+        0%, 100% { transform: scale(1.15); opacity: 0.85; }
+        50% { transform: scale(1.25); opacity: 1; }
       }
       @keyframes float-shard {
         0%, 100% { transform: translateY(0px) rotate(0deg); }
@@ -46,50 +104,80 @@ function NeuralGatewayStyles() {
         0% { top: 0%; }
         100% { top: 100%; }
       }
+      @keyframes typing-cursor {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0; }
+      }
+      @keyframes progress-pulse {
+        0%, 100% { box-shadow: 0 0 10px rgba(139, 92, 246, 0.5); }
+        50% { box-shadow: 0 0 25px rgba(139, 92, 246, 0.8), 0 0 40px rgba(16, 185, 129, 0.3); }
+      }
+      @keyframes node-pulse {
+        0%, 100% { box-shadow: 0 0 5px rgba(139, 92, 246, 0.3); }
+        50% { box-shadow: 0 0 15px rgba(139, 92, 246, 0.6); }
+      }
       .neural-core-slow { animation: neural-pulse 4s ease-in-out infinite; }
       .neural-core-fast { animation: neural-pulse-fast 1.5s ease-in-out infinite; }
+      .neural-core-hover { animation: neural-core-hover 1.2s ease-in-out infinite; }
     `}</style>
   );
 }
 
 // ============================================
-// NEURAL CORE - Massive Pulsing Purple Orb
+// NEURAL CORE - Massive Pulsing Purple Orb with Hover Expansion
 // ============================================
-function NeuralCore({ isFocused }: { isFocused: boolean }) {
+function NeuralCore({ isFocused, isHovered }: { isFocused: boolean; isHovered: boolean }) {
+  const getAnimationClass = () => {
+    if (isHovered) return 'neural-core-hover';
+    if (isFocused) return 'neural-core-fast';
+    return 'neural-core-slow';
+  };
+
+  const scaleMultiplier = isHovered ? 1.15 : 1;
+
   return (
-    <div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden">
-      {/* Outer glow ring */}
+    <div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden transition-all duration-500">
       <div 
-        className={`absolute w-[800px] h-[800px] rounded-full bg-gradient-radial from-violet-500/20 via-purple-600/10 to-transparent blur-[100px] ${
-          isFocused ? 'neural-core-fast' : 'neural-core-slow'
-        }`}
+        className={`absolute rounded-full bg-gradient-radial from-violet-500/20 via-purple-600/10 to-transparent blur-[100px] ${getAnimationClass()}`}
+        style={{ 
+          width: `${800 * scaleMultiplier}px`, 
+          height: `${800 * scaleMultiplier}px`,
+          transition: 'width 0.5s ease-out, height 0.5s ease-out',
+        }}
       />
-      {/* Middle glow ring */}
       <div 
-        className={`absolute w-[500px] h-[500px] rounded-full bg-gradient-radial from-violet-500/30 via-purple-600/15 to-transparent blur-[60px] ${
-          isFocused ? 'neural-core-fast' : 'neural-core-slow'
-        }`}
-        style={{ animationDelay: '0.5s' }}
+        className={`absolute rounded-full bg-gradient-radial from-violet-500/30 via-purple-600/15 to-transparent blur-[60px] ${getAnimationClass()}`}
+        style={{ 
+          width: `${500 * scaleMultiplier}px`, 
+          height: `${500 * scaleMultiplier}px`,
+          animationDelay: '0.5s',
+          transition: 'width 0.5s ease-out, height 0.5s ease-out',
+        }}
       />
-      {/* Inner core */}
       <div 
-        className={`absolute w-[250px] h-[250px] rounded-full bg-gradient-radial from-violet-400/50 via-purple-500/30 to-transparent blur-[30px] ${
-          isFocused ? 'neural-core-fast' : 'neural-core-slow'
-        }`}
-        style={{ animationDelay: '1s' }}
+        className={`absolute rounded-full bg-gradient-radial from-violet-400/50 via-purple-500/30 to-transparent blur-[30px] ${getAnimationClass()}`}
+        style={{ 
+          width: `${250 * scaleMultiplier}px`, 
+          height: `${250 * scaleMultiplier}px`,
+          animationDelay: '1s',
+          transition: 'width 0.5s ease-out, height 0.5s ease-out',
+        }}
       />
-      {/* Bright center point */}
       <div 
-        className={`absolute w-[80px] h-[80px] rounded-full bg-violet-400/60 blur-[15px] ${
-          isFocused ? 'neural-core-fast' : 'neural-core-slow'
-        }`}
+        className={`absolute rounded-full blur-[15px] ${getAnimationClass()}`}
+        style={{ 
+          width: `${80 * scaleMultiplier}px`, 
+          height: `${80 * scaleMultiplier}px`,
+          backgroundColor: isHovered ? 'rgba(167, 139, 250, 0.8)' : 'rgba(167, 139, 250, 0.6)',
+          transition: 'width 0.5s ease-out, height 0.5s ease-out, background-color 0.3s',
+        }}
       />
     </div>
   );
 }
 
 // ============================================
-// NEURAL FIRING CANVAS - Orbiting particles
+// NEURAL FIRING CANVAS - Magnetic Orbiting Particles
 // ============================================
 function NeuralFiringCanvas({ isFocused }: { isFocused: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -115,24 +203,30 @@ function NeuralFiringCanvas({ isFocused }: { isFocused: boolean }) {
 
     interface Particle {
       angle: number;
-      radius: number;
+      baseRadius: number;
+      targetRadius: number;
+      currentRadius: number;
       speed: number;
+      baseSpeed: number;
       size: number;
       opacity: number;
       trail: { x: number; y: number }[];
     }
 
     const particles: Particle[] = [];
-    const particleCount = 30;
+    const particleCount = 35;
     const centerX = () => canvas.width / 2;
     const centerY = () => canvas.height / 2;
 
-    // Initialize orbiting particles
     for (let i = 0; i < particleCount; i++) {
+      const baseRadius = 150 + Math.random() * 200;
       particles.push({
         angle: (Math.PI * 2 / particleCount) * i,
-        radius: 150 + Math.random() * 200,
+        baseRadius,
+        targetRadius: baseRadius,
+        currentRadius: baseRadius,
         speed: 0.002 + Math.random() * 0.003,
+        baseSpeed: 0.002 + Math.random() * 0.003,
         size: 1 + Math.random() * 2,
         opacity: 0.3 + Math.random() * 0.4,
         trail: []
@@ -143,57 +237,68 @@ function NeuralFiringCanvas({ isFocused }: { isFocused: boolean }) {
     const animate = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       
-      const speedMultiplier = isFocusedRef.current ? 3 : 1;
+      const focused = isFocusedRef.current;
       const cx = centerX();
       const cy = centerY();
 
       particles.forEach((p) => {
-        // Update angle
-        p.angle += p.speed * speedMultiplier;
+        if (focused) {
+          p.targetRadius = p.baseRadius * 0.5;
+          p.speed = p.baseSpeed * 4;
+        } else {
+          p.targetRadius = p.baseRadius;
+          p.speed = p.baseSpeed;
+        }
         
-        // Calculate position
-        const x = cx + Math.cos(p.angle) * p.radius;
-        const y = cy + Math.sin(p.angle) * p.radius;
+        p.currentRadius += (p.targetRadius - p.currentRadius) * 0.03;
+        p.angle += p.speed;
         
-        // Store trail
+        const x = cx + Math.cos(p.angle) * p.currentRadius;
+        const y = cy + Math.sin(p.angle) * p.currentRadius;
+        
         p.trail.push({ x, y });
-        if (p.trail.length > 15) p.trail.shift();
+        if (p.trail.length > (focused ? 25 : 15)) p.trail.shift();
         
-        // Draw trail
         p.trail.forEach((point, idx) => {
-          const trailOpacity = (idx / p.trail.length) * p.opacity * 0.5;
+          const trailOpacity = (idx / p.trail.length) * p.opacity * (focused ? 0.7 : 0.5);
           ctx.beginPath();
-          ctx.arc(point.x, point.y, p.size * 0.5, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(139, 92, 246, ${trailOpacity})`;
+          ctx.arc(point.x, point.y, p.size * (focused ? 0.7 : 0.5), 0, Math.PI * 2);
+          ctx.fillStyle = focused 
+            ? `rgba(16, 185, 129, ${trailOpacity})`
+            : `rgba(139, 92, 246, ${trailOpacity})`;
           ctx.fill();
         });
         
-        // Draw particle
         ctx.beginPath();
-        ctx.arc(x, y, p.size, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(139, 92, 246, ${p.opacity})`;
+        ctx.arc(x, y, p.size * (focused ? 1.2 : 1), 0, Math.PI * 2);
+        ctx.fillStyle = focused
+          ? `rgba(16, 185, 129, ${p.opacity * 1.2})`
+          : `rgba(139, 92, 246, ${p.opacity})`;
         ctx.fill();
         
-        // Draw glow
-        const gradient = ctx.createRadialGradient(x, y, 0, x, y, p.size * 4);
-        gradient.addColorStop(0, `rgba(139, 92, 246, ${p.opacity * 0.3})`);
+        const gradient = ctx.createRadialGradient(x, y, 0, x, y, p.size * 5);
+        gradient.addColorStop(0, focused 
+          ? `rgba(16, 185, 129, ${p.opacity * 0.5})`
+          : `rgba(139, 92, 246, ${p.opacity * 0.3})`);
         gradient.addColorStop(1, 'rgba(139, 92, 246, 0)');
         ctx.beginPath();
-        ctx.arc(x, y, p.size * 4, 0, Math.PI * 2);
+        ctx.arc(x, y, p.size * 5, 0, Math.PI * 2);
         ctx.fillStyle = gradient;
         ctx.fill();
 
-        // Draw connections to nearby particles
         particles.forEach((p2) => {
-          const x2 = cx + Math.cos(p2.angle) * p2.radius;
-          const y2 = cy + Math.sin(p2.angle) * p2.radius;
+          const x2 = cx + Math.cos(p2.angle) * p2.currentRadius;
+          const y2 = cy + Math.sin(p2.angle) * p2.currentRadius;
           const dist = Math.hypot(x - x2, y - y2);
-          if (dist < 100 && dist > 0) {
+          const connectionDist = focused ? 150 : 100;
+          if (dist < connectionDist && dist > 0) {
             ctx.beginPath();
             ctx.moveTo(x, y);
             ctx.lineTo(x2, y2);
-            ctx.strokeStyle = `rgba(139, 92, 246, ${(1 - dist / 100) * 0.15})`;
-            ctx.lineWidth = 0.5;
+            ctx.strokeStyle = focused
+              ? `rgba(16, 185, 129, ${(1 - dist / connectionDist) * 0.25})`
+              : `rgba(139, 92, 246, ${(1 - dist / connectionDist) * 0.15})`;
+            ctx.lineWidth = focused ? 0.8 : 0.5;
             ctx.stroke();
           }
         });
@@ -214,12 +319,17 @@ function NeuralFiringCanvas({ isFocused }: { isFocused: boolean }) {
 }
 
 // ============================================
-// DATA SHARDS - Floating pixels with mouse parallax
+// DATA SHARDS - Magnetic pixels with focus-based orbit
 // ============================================
-function DataShards() {
+function DataShards({ isFocused }: { isFocused: boolean }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const shardsRef = useRef<HTMLDivElement[]>([]);
   const mouseRef = useRef({ x: 0, y: 0 });
+  const isFocusedRef = useRef(isFocused);
+
+  useEffect(() => {
+    isFocusedRef.current = isFocused;
+  }, [isFocused]);
 
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
@@ -228,23 +338,44 @@ function DataShards() {
     window.addEventListener('mousemove', handleMouseMove);
 
     let animationId: number;
+    const centerX = window.innerWidth / 2;
+    const centerY = window.innerHeight / 2;
+
     const animate = () => {
-      shardsRef.current.forEach((shard) => {
+      const focused = isFocusedRef.current;
+      
+      shardsRef.current.forEach((shard, i) => {
         if (!shard) return;
         const rect = shard.getBoundingClientRect();
         const shardX = rect.left + rect.width / 2;
         const shardY = rect.top + rect.height / 2;
-        const dx = mouseRef.current.x - shardX;
-        const dy = mouseRef.current.y - shardY;
-        const dist = Math.hypot(dx, dy);
         
-        if (dist < 200) {
-          const force = (200 - dist) / 200;
-          const moveX = -(dx / dist) * force * 30;
-          const moveY = -(dy / dist) * force * 30;
-          shard.style.transform = `translate(${moveX}px, ${moveY}px)`;
+        if (focused) {
+          const dx = centerX - shardX;
+          const dy = centerY - shardY;
+          const dist = Math.hypot(dx, dy);
+          
+          const targetDist = 100 + (i % 5) * 30;
+          const pullStrength = Math.max(0, (dist - targetDist) / dist) * 0.15;
+          const moveX = dx * pullStrength + Math.cos(Date.now() / 1000 + i) * 5;
+          const moveY = dy * pullStrength + Math.sin(Date.now() / 1000 + i) * 5;
+          
+          shard.style.transform = `translate(${moveX}px, ${moveY}px) scale(1.2)`;
+          shard.style.opacity = '0.7';
         } else {
-          shard.style.transform = 'translate(0, 0)';
+          const dx = mouseRef.current.x - shardX;
+          const dy = mouseRef.current.y - shardY;
+          const dist = Math.hypot(dx, dy);
+          
+          if (dist < 200) {
+            const force = (200 - dist) / 200;
+            const moveX = -(dx / dist) * force * 30;
+            const moveY = -(dy / dist) * force * 30;
+            shard.style.transform = `translate(${moveX}px, ${moveY}px)`;
+          } else {
+            shard.style.transform = 'translate(0, 0)';
+          }
+          shard.style.opacity = '';
         }
       });
       animationId = requestAnimationFrame(animate);
@@ -257,7 +388,7 @@ function DataShards() {
     };
   }, []);
 
-  const shards = Array.from({ length: 40 }, (_, i) => ({
+  const shards = Array.from({ length: 50 }, (_, i) => ({
     id: i,
     size: 1 + Math.random() * 2,
     left: Math.random() * 100,
@@ -273,14 +404,18 @@ function DataShards() {
         <div
           key={shard.id}
           ref={(el) => { if (el) shardsRef.current[shard.id] = el; }}
-          className="absolute transition-transform duration-300 ease-out"
+          className="absolute transition-all duration-500 ease-out"
           style={{
             width: shard.size,
             height: shard.size,
             left: `${shard.left}%`,
             top: `${shard.top}%`,
-            backgroundColor: `rgba(139, 92, 246, ${shard.opacity})`,
-            boxShadow: `0 0 ${shard.size * 2}px rgba(139, 92, 246, ${shard.opacity * 0.5})`,
+            backgroundColor: isFocused 
+              ? `rgba(16, 185, 129, ${shard.opacity})`
+              : `rgba(139, 92, 246, ${shard.opacity})`,
+            boxShadow: isFocused
+              ? `0 0 ${shard.size * 3}px rgba(16, 185, 129, ${shard.opacity * 0.7})`
+              : `0 0 ${shard.size * 2}px rgba(139, 92, 246, ${shard.opacity * 0.5})`,
             animation: `float-shard ${shard.duration}s ease-in-out infinite`,
             animationDelay: `${shard.delay}s`,
           }}
@@ -298,6 +433,219 @@ function GhostReadouts() {
     recruitLevel: 'INITIATE',
     neuralLink: 'AWAITING',
     protocol: 'STANDARD',
+    capacity: '100%',
+  });
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setValues({
+        recruitLevel: ['INITIATE', 'CADET', 'AGENT', 'ELITE'][Math.floor(Math.random() * 4)],
+        neuralLink: ['AWAITING', 'PREPARING', 'READY', 'STANDBY'][Math.floor(Math.random() * 4)],
+        protocol: ['STANDARD', 'ADVANCED', 'ELITE'][Math.floor(Math.random() * 3)],
+        capacity: `${(95 + Math.random() * 4.9).toFixed(1)}%`,
+      });
+    }, 10000);
+    return () => clearInterval(interval);
+  }, []);
+
+  return (
+    <>
+      <div 
+        className="absolute top-6 left-6 font-mono text-[9px] text-purple-400/5 uppercase tracking-widest pointer-events-none z-20"
+        style={{ animation: 'pulse-readout 8s ease-in-out infinite' }}
+      >
+        <div>RECRUIT_LEVEL: {values.recruitLevel}</div>
+        <div>NEURAL_LINK: {values.neuralLink}</div>
+      </div>
+      <div 
+        className="absolute top-6 right-24 font-mono text-[9px] text-purple-400/5 uppercase tracking-widest pointer-events-none z-20 text-right"
+        style={{ animation: 'pulse-readout 8s ease-in-out infinite', animationDelay: '2s' }}
+      >
+        <div>TRAINING_PROTOCOL: {values.protocol}</div>
+        <div>NEURAL_CAPACITY: {values.capacity}</div>
+      </div>
+      <div 
+        className="absolute bottom-6 left-6 font-mono text-[9px] text-purple-400/5 uppercase tracking-widest pointer-events-none z-20"
+        style={{ animation: 'pulse-readout 8s ease-in-out infinite', animationDelay: '4s' }}
+      >
+        <div>GATEWAY: RECRUITMENT_v3.1</div>
+        <div>SESSION: NEW_AGENT_INIT</div>
+      </div>
+    </>
+  );
+}
+
+// ============================================
+// ALGORITHM SNIPPET DISPLAY - Rotating code preview
+// ============================================
+function AlgorithmSnippetDisplay() {
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [isTransitioning, setIsTransitioning] = useState(false);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setIsTransitioning(true);
+      setTimeout(() => {
+        setCurrentIndex((prev) => (prev + 1) % ALGORITHM_SNIPPETS.length);
+        setIsTransitioning(false);
+      }, 400);
+    }, 8000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const snippet = ALGORITHM_SNIPPETS[currentIndex];
+
+  return (
+    <div className="relative bg-slate-900/30 border border-slate-800/50 rounded-sm p-4 overflow-hidden backdrop-blur-sm">
+      <div className="flex items-center gap-2 mb-3 pb-2 border-b border-slate-800/50">
+        <div className="flex gap-1">
+          <div className="w-2 h-2 rounded-full bg-purple-500/50" />
+          <div className="w-2 h-2 rounded-full bg-violet-500/50" />
+          <div className="w-2 h-2 rounded-full bg-emerald-500/50" />
+        </div>
+        <span className="text-[8px] font-mono text-purple-400/60 uppercase tracking-widest">
+          CURRICULUM_PREVIEW // {snippet.name}
+        </span>
+      </div>
+      
+      <div 
+        className={`transition-opacity duration-400 ${isTransitioning ? 'opacity-0' : 'opacity-100'}`}
+      >
+        <pre className="text-[9px] font-mono text-slate-500/70 leading-relaxed overflow-hidden max-h-[120px]">
+          {snippet.code}
+        </pre>
+      </div>
+
+      <div className="absolute inset-0 pointer-events-none bg-gradient-to-b from-purple-500/5 via-transparent to-purple-500/5" />
+    </div>
+  );
+}
+
+// ============================================
+// SECTOR ALPHA TACTICAL MAP - Real mission data
+// ============================================
+function SectorAlphaTacticalMap() {
+  return (
+    <div className="bg-slate-900/30 border border-slate-800/50 rounded-sm p-4 backdrop-blur-sm">
+      {/* Header */}
+      <div className="flex items-center justify-between mb-4">
+        <span className="text-[9px] font-mono text-purple-400/80 uppercase tracking-widest">
+          SECTOR_ALPHA_OVERVIEW
+        </span>
+        <span className="text-[9px] font-mono text-emerald-400/80 uppercase tracking-widest animate-pulse">
+          5 MISSIONS
+        </span>
+      </div>
+
+      {/* Visual Grid Map */}
+      <div className="relative mb-4 p-3 bg-slate-950/50 border border-slate-800/30 rounded-sm">
+        <div className="flex items-center justify-between gap-2">
+          {SECTOR_ALPHA_MISSIONS.map((mission, idx) => (
+            <div key={mission.id} className="flex flex-col items-center">
+              {/* Node */}
+              <div 
+                className={`w-6 h-6 rounded-sm flex items-center justify-center text-[8px] font-bold ${
+                  mission.status === 'READY' 
+                    ? 'bg-emerald-500/20 border border-emerald-500/50 text-emerald-400' 
+                    : 'bg-slate-800/50 border border-slate-700/50 text-slate-500'
+                }`}
+                style={{ animation: mission.status === 'READY' ? 'node-pulse 2s ease-in-out infinite' : 'none' }}
+              >
+                {idx + 1}
+              </div>
+              {/* Connector line */}
+              {idx < SECTOR_ALPHA_MISSIONS.length - 1 && (
+                <div className="absolute top-1/2 w-4 h-px bg-slate-700/50" style={{ left: `${(idx + 1) * 20}%` }} />
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Mission List */}
+      <div className="space-y-1.5">
+        {SECTOR_ALPHA_MISSIONS.slice(0, 3).map((mission) => (
+          <div key={mission.id} className="flex items-center justify-between text-[8px] font-mono">
+            <div className="flex items-center gap-2">
+              <span className="text-purple-400/60">[{mission.id}]</span>
+              <span className="text-slate-500">{mission.name}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-slate-600">{mission.grid}</span>
+              <span className={mission.status === 'READY' ? 'text-emerald-400' : 'text-slate-600'}>
+                {mission.status}
+              </span>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Footer */}
+      <div className="mt-3 pt-3 border-t border-slate-800/50 flex items-center justify-between">
+        <span className="text-[8px] font-mono text-slate-600 uppercase">
+          [PROJECT]: SPROUTLY
+        </span>
+        <span className="text-[8px] font-mono text-slate-600 uppercase">
+          [LOCATION]: SECTOR_ALPHA
+        </span>
+      </div>
+    </div>
+  );
+}
+
+// ============================================
+// NEURAL CERTIFICATION STATUS - Progress tracker
+// ============================================
+function NeuralCertificationStatus() {
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setProgress(75), 500);
+    return () => clearTimeout(timer);
+  }, []);
+
+  return (
+    <div className="bg-slate-900/30 border border-slate-800/50 rounded-sm p-4 backdrop-blur-sm">
+      <div className="flex items-center justify-between mb-4">
+        <span className="text-[9px] font-mono text-purple-400/80 uppercase tracking-widest">
+          NEURAL_CERTIFICATION_STATUS
+        </span>
+        <span className="text-[9px] font-mono text-emerald-400/80 uppercase tracking-widest animate-pulse">
+          ONLINE
+        </span>
+      </div>
+
+      <div className="mb-3">
+        <div className="text-[10px] font-mono text-slate-400 uppercase tracking-wider mb-1">
+          CERTIFICATION_TRACK:
+        </div>
+        <div className="text-sm font-black text-purple-400 uppercase tracking-wider">
+          ALGORITHMIC_EXPERT
+        </div>
+      </div>
+
+      <div className="relative h-2 bg-slate-800/50 rounded-sm overflow-hidden mb-2">
+        <motion.div
+          initial={{ width: 0 }}
+          animate={{ width: `${progress}%` }}
+          transition={{ duration: 1.5, ease: "easeOut" }}
+          className="absolute inset-y-0 left-0 bg-gradient-to-r from-purple-600 via-violet-500 to-emerald-500 rounded-sm"
+          style={{ animation: 'progress-pulse 2s ease-in-out infinite' }}
+        />
+        <div className="absolute inset-0 bg-[linear-gradient(90deg,transparent_0%,rgba(255,255,255,0.1)_50%,transparent_100%)]" />
+      </div>
+
+      <div className="flex items-center justify-between">
+        <div className="text-[9px] font-mono text-slate-500 uppercase tracking-wider">
+          STATUS: <span className="text-emerald-400">READY_FOR_ENROLLMENT</span>
+        </div>
+        <div className="text-[9px] font-mono text-purple-400/60">
+          {progress}%
+        </div>
+      </div>
+    </div>
+  );
+}
     capacity: '100%',
   });
 
@@ -362,7 +710,6 @@ function FullPageScanlineReveal({ children, onComplete }: { children: React.Reac
       }
     });
 
-    // Scanline sweep from top to bottom
     timeline.add({
       targets: scanlineRef.current,
       top: ['0%', '100%'],
@@ -370,7 +717,6 @@ function FullPageScanlineReveal({ children, onComplete }: { children: React.Reac
       easing: 'linear',
     });
 
-    // Reveal content behind scanline
     timeline.add({
       targets: contentRef.current,
       clipPath: ['inset(0 0 100% 0)', 'inset(0 0 0% 0)'],
@@ -382,7 +728,6 @@ function FullPageScanlineReveal({ children, onComplete }: { children: React.Reac
 
   return (
     <div className="relative min-h-screen">
-      {/* Scanline */}
       {phase === 'scanning' && (
         <div 
           ref={scanlineRef}
@@ -392,11 +737,9 @@ function FullPageScanlineReveal({ children, onComplete }: { children: React.Reac
             boxShadow: '0 0 30px rgba(139, 92, 246, 0.9), 0 0 60px rgba(139, 92, 246, 0.5), 0 0 90px rgba(139, 92, 246, 0.3)',
           }}
         >
-          {/* Trailing gradient */}
           <div className="absolute top-0 left-0 right-0 h-32 bg-gradient-to-b from-violet-500/20 to-transparent -translate-y-full" />
         </div>
       )}
-      {/* Content */}
       <div 
         ref={contentRef}
         style={{ clipPath: phase === 'revealed' ? 'none' : 'inset(0 0 100% 0)' }}
@@ -412,9 +755,9 @@ export default function SignUpPage() {
   const [bootComplete, setBootComplete] = useState(false);
   const [scanComplete, setScanComplete] = useState(false);
   const [isFormFocused, setIsFormFocused] = useState(false);
+  const [isCardHovered, setIsCardHovered] = useState(false);
   const formContainerRef = useRef<HTMLDivElement>(null);
 
-  // Detect focus within Clerk form container
   useEffect(() => {
     const container = formContainerRef.current;
     if (!container) return;
@@ -445,14 +788,14 @@ export default function SignUpPage() {
       <NeuralGatewayStyles />
       <FullPageScanlineReveal onComplete={handleScanComplete}>
         <div className="min-h-screen flex bg-slate-950 relative overflow-hidden">
-          {/* Neural Core - Massive pulsing center */}
-          <NeuralCore isFocused={isFormFocused} />
+          {/* Neural Core - Massive pulsing center with hover expansion */}
+          <NeuralCore isFocused={isFormFocused} isHovered={isCardHovered} />
           
-          {/* Neural Firing Canvas - Orbiting particles */}
+          {/* Neural Firing Canvas - Magnetic orbiting particles */}
           <NeuralFiringCanvas isFocused={isFormFocused} />
           
-          {/* Data Shards - Floating pixels */}
-          <DataShards />
+          {/* Data Shards - Magnetic floating pixels */}
+          <DataShards isFocused={isFormFocused} />
           
           {/* Ghost Readouts - Technical overlays */}
           <GhostReadouts />
@@ -490,6 +833,8 @@ export default function SignUpPage() {
               transition={{ duration: 0.5, delay: 0.3 }}
               className="w-full max-w-md"
               ref={formContainerRef}
+              onMouseEnter={() => setIsCardHovered(true)}
+              onMouseLeave={() => setIsCardHovered(false)}
             >
               {/* Mobile Logo */}
               <div className="lg:hidden text-center mb-8">
@@ -584,7 +929,7 @@ export default function SignUpPage() {
             </motion.div>
           </div>
 
-          {/* Right Panel - Branding */}
+          {/* Right Panel - Branding & Data Content */}
           <div className="hidden lg:flex lg:w-1/2 flex-col justify-between p-12 relative z-30 order-1 lg:order-2">
             {/* Back to Home */}
             <div className="flex justify-end">
@@ -608,85 +953,44 @@ export default function SignUpPage() {
                   SPROUTLY<span className="text-violet-400">.</span>
                 </Link>
                 
-                <h1 className="text-4xl xl:text-5xl font-black uppercase leading-[0.95] text-slate-200 mb-6 text-right">
-                  Begin Your <span className="text-violet-400">Mission</span>
+                {/* Updated Header: "INITIALIZE YOUR PROFILE." */}
+                <h1 className="text-4xl xl:text-5xl font-black uppercase leading-[0.95] text-slate-200 mb-4 text-right">
+                  Initialize Your <span className="text-violet-400">Profile</span>.
                 </h1>
                 
-                <p className="text-slate-500 font-mono text-xs uppercase tracking-wider leading-relaxed mb-10 text-right">
-                  Create your agent profile and join thousands of operatives mastering the neural training program.
-                </p>
-
-                {/* Feature Pills - Reversed for right panel */}
-                <div className="space-y-3">
-                  <FeaturePill 
-                    icon={<Rocket size={16} />}
-                    title="Start Free"
-                    desc="No credit card required"
-                    reversed
-                  />
-                  <FeaturePill 
-                    icon={<Trophy size={16} />}
-                    title="Earn Achievements"
-                    desc="XP, badges & leaderboards"
-                    reversed
-                  />
-                  <FeaturePill 
-                    icon={<Users size={16} />}
-                    title="Join Community"
-                    desc="10,000+ active agents"
-                    reversed
-                  />
+                {/* Updated Subtext */}
+                <div className="flex items-center gap-2 mb-8 justify-end">
+                  <p className="text-slate-500 font-mono text-xs uppercase tracking-wider">
+                    [MISSION]: ASCEND_THE_LADDER
+                  </p>
+                  <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_10px_rgba(16,185,129,0.6)]" />
                 </div>
 
-                {/* Stats Row */}
-                <div className="mt-10 pt-6 border-t border-slate-800 flex justify-end gap-8">
-                  <StatBit label="Missions" value="80+" />
-                  <StatBit label="Agents" value="10K+" />
-                  <StatBit label="Uptime" value="99.9%" />
+                {/* Neural Certification Status */}
+                <div className="mb-6">
+                  <NeuralCertificationStatus />
                 </div>
+
+                {/* Sector Alpha Tactical Map */}
+                <div className="mb-6">
+                  <SectorAlphaTacticalMap />
+                </div>
+
+                {/* Algorithm Snippet Display */}
+                <div className="mb-6">
+                  <AlgorithmSnippetDisplay />
+                </div>
+
               </motion.div>
             </div>
 
             {/* Footer */}
             <div className="text-[10px] font-mono text-slate-600 uppercase tracking-widest text-right">
-              © 2026 SPROUTLY // NEW_AGENT_PROTOCOL_v2
+              © 2026 SPROUTLY // NEW_AGENT_PROTOCOL_v3.0
             </div>
           </div>
         </div>
       </FullPageScanlineReveal>
     </>
-  );
-}
-
-function FeaturePill({ 
-  icon, 
-  title, 
-  desc, 
-  reversed = false 
-}: { 
-  icon: React.ReactNode; 
-  title: string; 
-  desc: string; 
-  reversed?: boolean 
-}) {
-  return (
-    <div className={`flex items-center gap-4 p-4 bg-slate-900/50 border border-slate-800 rounded-sm hover:border-purple-400/30 transition-all group ${reversed ? 'flex-row-reverse' : ''}`}>
-      <div className="p-2 bg-purple-500/10 border border-purple-500/20 rounded-sm text-purple-400 group-hover:shadow-[0_0_10px_rgba(168,85,247,0.3)] transition-shadow">
-        {icon}
-      </div>
-      <div className={reversed ? 'text-right' : ''}>
-        <div className="text-[11px] font-black uppercase text-slate-200 tracking-wider">{title}</div>
-        <div className="text-[9px] font-mono text-slate-500 uppercase tracking-wider">{desc}</div>
-      </div>
-    </div>
-  );
-}
-
-function StatBit({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="text-right">
-      <div className="text-xl font-black text-purple-400">{value}</div>
-      <div className="text-[9px] font-mono text-slate-500 uppercase tracking-widest">{label}</div>
-    </div>
   );
 }

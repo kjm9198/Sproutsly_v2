@@ -1,20 +1,63 @@
 // FILE: src/app/(marketing)/auth/sign-in/[[...sign-in]]/page.tsx
-// UPDATED: 2026-02-04 - Neural Gateway Masterpiece
-// CHANGES: Neural Core with interactive sync, full-page scanline reveal,
-//          DataShards, GhostReadouts, ShimmerCTA - Maximum fidelity
+// UPDATED: 2026-02-04 - Auth Masterpiece - Neural Ritual Edition
+// CHANGES: Algorithm snippets rotation, Neural Certification Status,
+//          Magnetic Data Shards, Card-hover Neural Core expansion,
+//          Sector Alpha tactical integration - Maximum fidelity
 
 'use client';
 
 import { SignIn } from '@clerk/nextjs';
 import { dark } from '@clerk/themes';
 import Link from 'next/link';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Terminal, Zap, Shield, ArrowLeft } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { ArrowLeft } from 'lucide-react';
 import { useI18n } from '@/providers/i18n-provider';
 import { LANGUAGES } from '@/lib/language-config';
 import { Locale } from '@/lib/i18n';
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import anime from 'animejs';
+
+// ============================================
+// ALGORITHM SNIPPETS - Real code from curriculum
+// ============================================
+const ALGORITHM_SNIPPETS = [
+  {
+    name: 'QuickSort',
+    code: `def quicksort(arr):
+    if len(arr) <= 1:
+        return arr
+    pivot = arr[len(arr) // 2]
+    left = [x for x in arr if x < pivot]
+    middle = [x for x in arr if x == pivot]
+    right = [x for x in arr if x > pivot]
+    return quicksort(left) + middle + quicksort(right)`,
+  },
+  {
+    name: 'RSA_Encrypt',
+    code: `def rsa_encrypt(message, e, n):
+    # Convert message to integer
+    m = int.from_bytes(message.encode(), 'big')
+    # c = m^e mod n
+    cipher = pow(m, e, n)
+    return cipher
+
+# Public key: (e, n) | Private key: (d, n)`,
+  },
+  {
+    name: 'Dijkstra',
+    code: `def dijkstra(graph, start):
+    distances = {node: float('inf') for node in graph}
+    distances[start] = 0
+    visited = set()
+    
+    while len(visited) < len(graph):
+        current = min(
+            (n for n in graph if n not in visited),
+            key=lambda n: distances[n]
+        )
+        visited.add(current)`,
+  },
+];
 
 // ============================================
 // GLOBAL STYLES FOR NEURAL GATEWAY
@@ -30,9 +73,17 @@ function NeuralGatewayStyles() {
         0%, 100% { transform: scale(1); opacity: 0.7; }
         50% { transform: scale(1.2); opacity: 1; }
       }
+      @keyframes neural-core-hover {
+        0%, 100% { transform: scale(1.15); opacity: 0.85; }
+        50% { transform: scale(1.25); opacity: 1; }
+      }
       @keyframes float-shard {
         0%, 100% { transform: translateY(0px) rotate(0deg); }
         50% { transform: translateY(-20px) rotate(180deg); }
+      }
+      @keyframes magnetic-orbit {
+        0% { transform: rotate(0deg) translateX(var(--orbit-radius)) rotate(0deg); }
+        100% { transform: rotate(360deg) translateX(var(--orbit-radius)) rotate(-360deg); }
       }
       @keyframes pulse-readout {
         0%, 100% { opacity: 0.04; }
@@ -46,50 +97,81 @@ function NeuralGatewayStyles() {
         0% { top: 0%; }
         100% { top: 100%; }
       }
+      @keyframes typing-cursor {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0; }
+      }
+      @keyframes progress-pulse {
+        0%, 100% { box-shadow: 0 0 10px rgba(139, 92, 246, 0.5); }
+        50% { box-shadow: 0 0 25px rgba(139, 92, 246, 0.8), 0 0 40px rgba(16, 185, 129, 0.3); }
+      }
       .neural-core-slow { animation: neural-pulse 4s ease-in-out infinite; }
       .neural-core-fast { animation: neural-pulse-fast 1.5s ease-in-out infinite; }
+      .neural-core-hover { animation: neural-core-hover 1.2s ease-in-out infinite; }
     `}</style>
   );
 }
 
 // ============================================
-// NEURAL CORE - Massive Pulsing Purple Orb
+// NEURAL CORE - Massive Pulsing Purple Orb with Hover Expansion
 // ============================================
-function NeuralCore({ isFocused }: { isFocused: boolean }) {
+function NeuralCore({ isFocused, isHovered }: { isFocused: boolean; isHovered: boolean }) {
+  const getAnimationClass = () => {
+    if (isHovered) return 'neural-core-hover';
+    if (isFocused) return 'neural-core-fast';
+    return 'neural-core-slow';
+  };
+
+  // Scale multiplier: 1.15 = 15% expansion on hover
+  const scaleMultiplier = isHovered ? 1.15 : 1;
+
   return (
-    <div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden">
+    <div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden transition-all duration-500">
       {/* Outer glow ring */}
       <div 
-        className={`absolute w-[800px] h-[800px] rounded-full bg-gradient-radial from-violet-500/20 via-purple-600/10 to-transparent blur-[100px] ${
-          isFocused ? 'neural-core-fast' : 'neural-core-slow'
-        }`}
+        className={`absolute rounded-full bg-gradient-radial from-violet-500/20 via-purple-600/10 to-transparent blur-[100px] ${getAnimationClass()}`}
+        style={{ 
+          width: `${800 * scaleMultiplier}px`, 
+          height: `${800 * scaleMultiplier}px`,
+          transition: 'width 0.5s ease-out, height 0.5s ease-out',
+        }}
       />
       {/* Middle glow ring */}
       <div 
-        className={`absolute w-[500px] h-[500px] rounded-full bg-gradient-radial from-violet-500/30 via-purple-600/15 to-transparent blur-[60px] ${
-          isFocused ? 'neural-core-fast' : 'neural-core-slow'
-        }`}
-        style={{ animationDelay: '0.5s' }}
+        className={`absolute rounded-full bg-gradient-radial from-violet-500/30 via-purple-600/15 to-transparent blur-[60px] ${getAnimationClass()}`}
+        style={{ 
+          width: `${500 * scaleMultiplier}px`, 
+          height: `${500 * scaleMultiplier}px`,
+          animationDelay: '0.5s',
+          transition: 'width 0.5s ease-out, height 0.5s ease-out',
+        }}
       />
       {/* Inner core */}
       <div 
-        className={`absolute w-[250px] h-[250px] rounded-full bg-gradient-radial from-violet-400/50 via-purple-500/30 to-transparent blur-[30px] ${
-          isFocused ? 'neural-core-fast' : 'neural-core-slow'
-        }`}
-        style={{ animationDelay: '1s' }}
+        className={`absolute rounded-full bg-gradient-radial from-violet-400/50 via-purple-500/30 to-transparent blur-[30px] ${getAnimationClass()}`}
+        style={{ 
+          width: `${250 * scaleMultiplier}px`, 
+          height: `${250 * scaleMultiplier}px`,
+          animationDelay: '1s',
+          transition: 'width 0.5s ease-out, height 0.5s ease-out',
+        }}
       />
       {/* Bright center point */}
       <div 
-        className={`absolute w-[80px] h-[80px] rounded-full bg-violet-400/60 blur-[15px] ${
-          isFocused ? 'neural-core-fast' : 'neural-core-slow'
-        }`}
+        className={`absolute rounded-full blur-[15px] ${getAnimationClass()}`}
+        style={{ 
+          width: `${80 * scaleMultiplier}px`, 
+          height: `${80 * scaleMultiplier}px`,
+          backgroundColor: isHovered ? 'rgba(167, 139, 250, 0.8)' : 'rgba(167, 139, 250, 0.6)',
+          transition: 'width 0.5s ease-out, height 0.5s ease-out, background-color 0.3s',
+        }}
       />
     </div>
   );
 }
 
 // ============================================
-// NEURAL FIRING CANVAS - Orbiting particles
+// NEURAL FIRING CANVAS - Magnetic Orbiting Particles
 // ============================================
 function NeuralFiringCanvas({ isFocused }: { isFocused: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -115,24 +197,31 @@ function NeuralFiringCanvas({ isFocused }: { isFocused: boolean }) {
 
     interface Particle {
       angle: number;
-      radius: number;
+      baseRadius: number;
+      targetRadius: number;
+      currentRadius: number;
       speed: number;
+      baseSpeed: number;
       size: number;
       opacity: number;
       trail: { x: number; y: number }[];
     }
 
     const particles: Particle[] = [];
-    const particleCount = 30;
+    const particleCount = 35;
     const centerX = () => canvas.width / 2;
     const centerY = () => canvas.height / 2;
 
-    // Initialize orbiting particles
+    // Initialize orbiting particles with magnetic properties
     for (let i = 0; i < particleCount; i++) {
+      const baseRadius = 150 + Math.random() * 200;
       particles.push({
         angle: (Math.PI * 2 / particleCount) * i,
-        radius: 150 + Math.random() * 200,
+        baseRadius,
+        targetRadius: baseRadius,
+        currentRadius: baseRadius,
         speed: 0.002 + Math.random() * 0.003,
+        baseSpeed: 0.002 + Math.random() * 0.003,
         size: 1 + Math.random() * 2,
         opacity: 0.3 + Math.random() * 0.4,
         trail: []
@@ -143,57 +232,78 @@ function NeuralFiringCanvas({ isFocused }: { isFocused: boolean }) {
     const animate = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       
-      const speedMultiplier = isFocusedRef.current ? 3 : 1;
+      const focused = isFocusedRef.current;
       const cx = centerX();
       const cy = centerY();
 
       particles.forEach((p) => {
+        // Magnetic effect: when focused, particles orbit tighter and faster
+        if (focused) {
+          p.targetRadius = p.baseRadius * 0.5; // 50% closer orbit
+          p.speed = p.baseSpeed * 4; // 4x faster
+        } else {
+          p.targetRadius = p.baseRadius;
+          p.speed = p.baseSpeed;
+        }
+        
+        // Smooth interpolation to target radius
+        p.currentRadius += (p.targetRadius - p.currentRadius) * 0.03;
+        
         // Update angle
-        p.angle += p.speed * speedMultiplier;
+        p.angle += p.speed;
         
         // Calculate position
-        const x = cx + Math.cos(p.angle) * p.radius;
-        const y = cy + Math.sin(p.angle) * p.radius;
+        const x = cx + Math.cos(p.angle) * p.currentRadius;
+        const y = cy + Math.sin(p.angle) * p.currentRadius;
         
         // Store trail
         p.trail.push({ x, y });
-        if (p.trail.length > 15) p.trail.shift();
+        if (p.trail.length > (focused ? 25 : 15)) p.trail.shift();
         
-        // Draw trail
+        // Draw trail with enhanced glow when focused
         p.trail.forEach((point, idx) => {
-          const trailOpacity = (idx / p.trail.length) * p.opacity * 0.5;
+          const trailOpacity = (idx / p.trail.length) * p.opacity * (focused ? 0.7 : 0.5);
           ctx.beginPath();
-          ctx.arc(point.x, point.y, p.size * 0.5, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(139, 92, 246, ${trailOpacity})`;
+          ctx.arc(point.x, point.y, p.size * (focused ? 0.7 : 0.5), 0, Math.PI * 2);
+          ctx.fillStyle = focused 
+            ? `rgba(16, 185, 129, ${trailOpacity})` // Emerald when focused
+            : `rgba(139, 92, 246, ${trailOpacity})`; // Purple idle
           ctx.fill();
         });
         
         // Draw particle
         ctx.beginPath();
-        ctx.arc(x, y, p.size, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(139, 92, 246, ${p.opacity})`;
+        ctx.arc(x, y, p.size * (focused ? 1.2 : 1), 0, Math.PI * 2);
+        ctx.fillStyle = focused
+          ? `rgba(16, 185, 129, ${p.opacity * 1.2})`
+          : `rgba(139, 92, 246, ${p.opacity})`;
         ctx.fill();
         
         // Draw glow
-        const gradient = ctx.createRadialGradient(x, y, 0, x, y, p.size * 4);
-        gradient.addColorStop(0, `rgba(139, 92, 246, ${p.opacity * 0.3})`);
+        const gradient = ctx.createRadialGradient(x, y, 0, x, y, p.size * 5);
+        gradient.addColorStop(0, focused 
+          ? `rgba(16, 185, 129, ${p.opacity * 0.5})`
+          : `rgba(139, 92, 246, ${p.opacity * 0.3})`);
         gradient.addColorStop(1, 'rgba(139, 92, 246, 0)');
         ctx.beginPath();
-        ctx.arc(x, y, p.size * 4, 0, Math.PI * 2);
+        ctx.arc(x, y, p.size * 5, 0, Math.PI * 2);
         ctx.fillStyle = gradient;
         ctx.fill();
 
-        // Draw connections to nearby particles
+        // Draw connections to nearby particles (brighter when focused)
         particles.forEach((p2) => {
-          const x2 = cx + Math.cos(p2.angle) * p2.radius;
-          const y2 = cy + Math.sin(p2.angle) * p2.radius;
+          const x2 = cx + Math.cos(p2.angle) * p2.currentRadius;
+          const y2 = cy + Math.sin(p2.angle) * p2.currentRadius;
           const dist = Math.hypot(x - x2, y - y2);
-          if (dist < 100 && dist > 0) {
+          const connectionDist = focused ? 150 : 100;
+          if (dist < connectionDist && dist > 0) {
             ctx.beginPath();
             ctx.moveTo(x, y);
             ctx.lineTo(x2, y2);
-            ctx.strokeStyle = `rgba(139, 92, 246, ${(1 - dist / 100) * 0.15})`;
-            ctx.lineWidth = 0.5;
+            ctx.strokeStyle = focused
+              ? `rgba(16, 185, 129, ${(1 - dist / connectionDist) * 0.25})`
+              : `rgba(139, 92, 246, ${(1 - dist / connectionDist) * 0.15})`;
+            ctx.lineWidth = focused ? 0.8 : 0.5;
             ctx.stroke();
           }
         });
@@ -214,12 +324,17 @@ function NeuralFiringCanvas({ isFocused }: { isFocused: boolean }) {
 }
 
 // ============================================
-// DATA SHARDS - Floating pixels with mouse parallax
+// DATA SHARDS - Magnetic pixels with focus-based orbit
 // ============================================
-function DataShards() {
+function DataShards({ isFocused }: { isFocused: boolean }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const shardsRef = useRef<HTMLDivElement[]>([]);
   const mouseRef = useRef({ x: 0, y: 0 });
+  const isFocusedRef = useRef(isFocused);
+
+  useEffect(() => {
+    isFocusedRef.current = isFocused;
+  }, [isFocused]);
 
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
@@ -228,23 +343,47 @@ function DataShards() {
     window.addEventListener('mousemove', handleMouseMove);
 
     let animationId: number;
+    const centerX = window.innerWidth / 2;
+    const centerY = window.innerHeight / 2;
+
     const animate = () => {
+      const focused = isFocusedRef.current;
+      
       shardsRef.current.forEach((shard, i) => {
         if (!shard) return;
         const rect = shard.getBoundingClientRect();
         const shardX = rect.left + rect.width / 2;
         const shardY = rect.top + rect.height / 2;
-        const dx = mouseRef.current.x - shardX;
-        const dy = mouseRef.current.y - shardY;
-        const dist = Math.hypot(dx, dy);
         
-        if (dist < 200) {
-          const force = (200 - dist) / 200;
-          const moveX = -(dx / dist) * force * 30;
-          const moveY = -(dy / dist) * force * 30;
-          shard.style.transform = `translate(${moveX}px, ${moveY}px)`;
+        if (focused) {
+          // Magnetic pull toward center when focused
+          const dx = centerX - shardX;
+          const dy = centerY - shardY;
+          const dist = Math.hypot(dx, dy);
+          
+          // Move toward center but maintain orbit
+          const targetDist = 100 + (i % 5) * 30; // Varying orbit distances
+          const pullStrength = Math.max(0, (dist - targetDist) / dist) * 0.15;
+          const moveX = dx * pullStrength + Math.cos(Date.now() / 1000 + i) * 5;
+          const moveY = dy * pullStrength + Math.sin(Date.now() / 1000 + i) * 5;
+          
+          shard.style.transform = `translate(${moveX}px, ${moveY}px) scale(1.2)`;
+          shard.style.opacity = '0.7';
         } else {
-          shard.style.transform = 'translate(0, 0)';
+          // Mouse repulsion when not focused
+          const dx = mouseRef.current.x - shardX;
+          const dy = mouseRef.current.y - shardY;
+          const dist = Math.hypot(dx, dy);
+          
+          if (dist < 200) {
+            const force = (200 - dist) / 200;
+            const moveX = -(dx / dist) * force * 30;
+            const moveY = -(dy / dist) * force * 30;
+            shard.style.transform = `translate(${moveX}px, ${moveY}px)`;
+          } else {
+            shard.style.transform = 'translate(0, 0)';
+          }
+          shard.style.opacity = '';
         }
       });
       animationId = requestAnimationFrame(animate);
@@ -257,15 +396,23 @@ function DataShards() {
     };
   }, []);
 
-  const shards = Array.from({ length: 40 }, (_, i) => ({
-    id: i,
-    size: 1 + Math.random() * 2,
-    left: Math.random() * 100,
-    top: Math.random() * 100,
-    delay: Math.random() * 5,
-    duration: 8 + Math.random() * 6,
-    opacity: 0.2 + Math.random() * 0.4,
-  }));
+  // Pre-generate shard positions using useMemo to avoid impure render
+  const shards = useMemo(() => {
+    // Seed-based pseudo-random for deterministic values
+    const seededRandom = (seed: number) => {
+      const x = Math.sin(seed * 9999) * 10000;
+      return x - Math.floor(x);
+    };
+    return Array.from({ length: 50 }, (_, i) => ({
+      id: i,
+      size: 1 + seededRandom(i * 1) * 2,
+      left: seededRandom(i * 2) * 100,
+      top: seededRandom(i * 3) * 100,
+      delay: seededRandom(i * 4) * 5,
+      duration: 8 + seededRandom(i * 5) * 6,
+      opacity: 0.2 + seededRandom(i * 6) * 0.4,
+    }));
+  }, []);
 
   return (
     <div ref={containerRef} className="absolute inset-0 overflow-hidden pointer-events-none z-5">
@@ -273,14 +420,18 @@ function DataShards() {
         <div
           key={shard.id}
           ref={(el) => { if (el) shardsRef.current[shard.id] = el; }}
-          className="absolute transition-transform duration-300 ease-out"
+          className="absolute transition-all duration-500 ease-out"
           style={{
             width: shard.size,
             height: shard.size,
             left: `${shard.left}%`,
             top: `${shard.top}%`,
-            backgroundColor: `rgba(139, 92, 246, ${shard.opacity})`,
-            boxShadow: `0 0 ${shard.size * 2}px rgba(139, 92, 246, ${shard.opacity * 0.5})`,
+            backgroundColor: isFocused 
+              ? `rgba(16, 185, 129, ${shard.opacity})`  // Emerald when focused
+              : `rgba(139, 92, 246, ${shard.opacity})`, // Purple idle
+            boxShadow: isFocused
+              ? `0 0 ${shard.size * 3}px rgba(16, 185, 129, ${shard.opacity * 0.7})`
+              : `0 0 ${shard.size * 2}px rgba(139, 92, 246, ${shard.opacity * 0.5})`,
             animation: `float-shard ${shard.duration}s ease-in-out infinite`,
             animationDelay: `${shard.delay}s`,
           }}
@@ -340,6 +491,122 @@ function GhostReadouts() {
         <div>SESSION: SECURE_TUNNEL</div>
       </div>
     </>
+  );
+}
+
+// ============================================
+// ALGORITHM SNIPPET DISPLAY - Rotating code preview
+// ============================================
+function AlgorithmSnippetDisplay() {
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [isTransitioning, setIsTransitioning] = useState(false);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setIsTransitioning(true);
+      setTimeout(() => {
+        setCurrentIndex((prev) => (prev + 1) % ALGORITHM_SNIPPETS.length);
+        setIsTransitioning(false);
+      }, 400);
+    }, 8000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const snippet = ALGORITHM_SNIPPETS[currentIndex];
+
+  return (
+    <div className="relative bg-slate-900/30 border border-slate-800/50 rounded-sm p-4 overflow-hidden backdrop-blur-sm">
+      {/* Header */}
+      <div className="flex items-center gap-2 mb-3 pb-2 border-b border-slate-800/50">
+        <div className="flex gap-1">
+          <div className="w-2 h-2 rounded-full bg-purple-500/50" />
+          <div className="w-2 h-2 rounded-full bg-violet-500/50" />
+          <div className="w-2 h-2 rounded-full bg-emerald-500/50" />
+        </div>
+        <span className="text-[8px] font-mono text-purple-400/60 uppercase tracking-widest">
+          CURRICULUM_PREVIEW // {snippet.name}
+        </span>
+      </div>
+      
+      {/* Code Display */}
+      <div 
+        className={`transition-opacity duration-400 ${isTransitioning ? 'opacity-0' : 'opacity-100'}`}
+      >
+        <pre className="text-[9px] font-mono text-slate-500/70 leading-relaxed overflow-hidden max-h-[140px]">
+          {snippet.code}
+        </pre>
+      </div>
+
+      {/* Scan line overlay */}
+      <div className="absolute inset-0 pointer-events-none bg-gradient-to-b from-purple-500/5 via-transparent to-purple-500/5" />
+    </div>
+  );
+}
+
+// ============================================
+// NEURAL CERTIFICATION STATUS - Progress tracker
+// ============================================
+function NeuralCertificationStatus() {
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    // Animate progress bar on mount
+    const timer = setTimeout(() => setProgress(75), 500);
+    return () => clearTimeout(timer);
+  }, []);
+
+  return (
+    <div className="bg-slate-900/30 border border-slate-800/50 rounded-sm p-4 backdrop-blur-sm">
+      {/* Header */}
+      <div className="flex items-center justify-between mb-4">
+        <span className="text-[9px] font-mono text-purple-400/80 uppercase tracking-widest">
+          NEURAL_CERTIFICATION_STATUS
+        </span>
+        <span className="text-[9px] font-mono text-emerald-400/80 uppercase tracking-widest animate-pulse">
+          ONLINE
+        </span>
+      </div>
+
+      {/* Certification Track */}
+      <div className="mb-3">
+        <div className="text-[10px] font-mono text-slate-400 uppercase tracking-wider mb-1">
+          CERTIFICATION_TRACK:
+        </div>
+        <div className="text-sm font-black text-purple-400 uppercase tracking-wider">
+          ALGORITHMIC_EXPERT
+        </div>
+      </div>
+
+      {/* Progress Bar */}
+      <div className="relative h-2 bg-slate-800/50 rounded-sm overflow-hidden mb-2">
+        <motion.div
+          initial={{ width: 0 }}
+          animate={{ width: `${progress}%` }}
+          transition={{ duration: 1.5, ease: "easeOut" }}
+          className="absolute inset-y-0 left-0 bg-gradient-to-r from-purple-600 via-violet-500 to-emerald-500 rounded-sm"
+          style={{ animation: 'progress-pulse 2s ease-in-out infinite' }}
+        />
+        <div className="absolute inset-0 bg-[linear-gradient(90deg,transparent_0%,rgba(255,255,255,0.1)_50%,transparent_100%)]" />
+      </div>
+
+      {/* Status Line */}
+      <div className="flex items-center justify-between">
+        <div className="text-[9px] font-mono text-slate-500 uppercase tracking-wider">
+          STATUS: <span className="text-emerald-400">READY_FOR_ENROLLMENT</span>
+        </div>
+        <div className="text-[9px] font-mono text-purple-400/60">
+          {progress}%
+        </div>
+      </div>
+
+      {/* Blinking cursor line */}
+      <div className="mt-3 pt-3 border-t border-slate-800/50">
+        <span className="text-[9px] font-mono text-slate-600 uppercase tracking-wider">
+          IDENTITY_SYNC_PENDING
+          <span className="inline-block w-2 h-3 bg-purple-400/60 ml-1" style={{ animation: 'typing-cursor 1s ease-in-out infinite' }} />
+        </span>
+      </div>
+    </div>
   );
 }
 
@@ -407,40 +674,12 @@ function FullPageScanlineReveal({ children, onComplete }: { children: React.Reac
   );
 }
 
-// ============================================
-// SHIMMER CTA BUTTON
-// ============================================
-function ShimmerLink({ 
-  href, 
-  children, 
-  className = '' 
-}: { 
-  href: string; 
-  children: React.ReactNode; 
-  className?: string;
-}) {
-  return (
-    <Link 
-      href={href}
-      className={`relative overflow-hidden inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-violet-600 via-purple-500 to-emerald-500 text-white font-black uppercase tracking-widest text-xs rounded-sm shadow-[0_0_30px_rgba(139,92,246,0.5)] hover:shadow-[0_0_50px_rgba(139,92,246,0.7)] transition-shadow ${className}`}
-    >
-      <span 
-        className="absolute inset-0 w-[200%] bg-gradient-to-r from-transparent via-white/30 to-transparent pointer-events-none"
-        style={{ 
-          animation: 'shimmer-cta 3s ease-in-out infinite',
-          animationDelay: '1s',
-        }}
-      />
-      <span className="relative z-10">{children}</span>
-    </Link>
-  );
-}
-
 export default function SignInPage() {
   const { t, locale, setLocale } = useI18n();
   const [bootComplete, setBootComplete] = useState(false);
   const [scanComplete, setScanComplete] = useState(false);
   const [isFormFocused, setIsFormFocused] = useState(false);
+  const [isCardHovered, setIsCardHovered] = useState(false);
   const formContainerRef = useRef<HTMLDivElement>(null);
 
   // Detect focus within Clerk form container
@@ -474,14 +713,14 @@ export default function SignInPage() {
       <NeuralGatewayStyles />
       <FullPageScanlineReveal onComplete={handleScanComplete}>
         <div className="min-h-screen flex bg-slate-950 relative overflow-hidden">
-          {/* Neural Core - Massive pulsing center */}
-          <NeuralCore isFocused={isFormFocused} />
+          {/* Neural Core - Massive pulsing center with hover expansion */}
+          <NeuralCore isFocused={isFormFocused} isHovered={isCardHovered} />
           
-          {/* Neural Firing Canvas - Orbiting particles */}
+          {/* Neural Firing Canvas - Magnetic orbiting particles */}
           <NeuralFiringCanvas isFocused={isFormFocused} />
           
-          {/* Data Shards - Floating pixels */}
-          <DataShards />
+          {/* Data Shards - Magnetic floating pixels */}
+          <DataShards isFocused={isFormFocused} />
           
           {/* Ghost Readouts - Technical overlays */}
           <GhostReadouts />
@@ -511,7 +750,7 @@ export default function SignInPage() {
             ))}
           </div>
 
-          {/* Left Panel - Branding */}
+          {/* Left Panel - Branding & Data Content */}
           <div className="hidden lg:flex lg:w-1/2 flex-col justify-between p-12 relative z-30">
             {/* Back to Home */}
             <Link 
@@ -533,38 +772,35 @@ export default function SignInPage() {
                   SPROUTLY<span className="text-violet-400">.</span>
                 </Link>
                 
-                <h1 className="text-4xl xl:text-5xl font-black uppercase leading-[0.95] text-slate-200 mb-6">
-                  {t.auth?.welcome || 'Welcome Back'}, <span className="text-violet-400">{t.auth?.agent || 'Agent'}</span>
+                {/* Updated Header: "WELCOME BACK, AGENT." */}
+                <h1 className="text-4xl xl:text-5xl font-black uppercase leading-[0.95] text-slate-200 mb-4">
+                  Welcome Back, <span className="text-violet-400">Agent</span>.
                 </h1>
                 
-                <p className="text-slate-500 font-mono text-xs uppercase tracking-wider leading-relaxed mb-10">
-                  {t.auth?.subtitle || 'Your neural path awaits. Sign in to continue your mission and unlock the next levels.'}
-                </p>
-
-                {/* Feature Pills */}
-                <div className="space-y-3">
-                  <FeaturePill 
-                    icon={<Terminal size={16} />}
-                    title={t.auth?.features?.levels || '80+ Levels'}
-                    desc={t.auth?.features?.levelsDesc || 'Python, SQL, Data Engineering'}
-                  />
-                  <FeaturePill 
-                    icon={<Zap size={16} />}
-                    title={t.auth?.features?.feedback || 'Instant Feedback'}
-                    desc={t.auth?.features?.feedbackDesc || 'Real-time code verification'}
-                  />
-                  <FeaturePill 
-                    icon={<Shield size={16} />}
-                    title={t.auth?.features?.progress || 'Your Progress'}
-                    desc={t.auth?.features?.progressDesc || 'Securely saved in cloud'}
-                  />
+                {/* Updated Subtext */}
+                <div className="flex items-center gap-2 mb-8">
+                  <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_10px_rgba(16,185,129,0.6)]" />
+                  <p className="text-slate-500 font-mono text-xs uppercase tracking-wider">
+                    [SYSTEM_STATUS]: SECURE_LINK_ACTIVE
+                  </p>
                 </div>
+
+                {/* Neural Certification Status */}
+                <div className="mb-6">
+                  <NeuralCertificationStatus />
+                </div>
+
+                {/* Algorithm Snippet Display */}
+                <div className="mb-6">
+                  <AlgorithmSnippetDisplay />
+                </div>
+
               </motion.div>
             </div>
 
             {/* Footer */}
             <div className="text-[10px] font-mono text-slate-600 uppercase tracking-widest">
-              © 2026 SPROUTLY // NEURAL_LINK_v2.0.1
+              © 2026 SPROUTLY // NEURAL_LINK_v3.0.1
             </div>
           </div>
 
@@ -576,6 +812,8 @@ export default function SignInPage() {
               transition={{ duration: 0.5, delay: 0.3 }}
               className="w-full max-w-md"
               ref={formContainerRef}
+              onMouseEnter={() => setIsCardHovered(true)}
+              onMouseLeave={() => setIsCardHovered(false)}
             >
               {/* Mobile Logo */}
               <div className="lg:hidden text-center mb-8">
@@ -675,16 +913,3 @@ export default function SignInPage() {
   );
 }
 
-function FeaturePill({ icon, title, desc }: { icon: React.ReactNode; title: string; desc: string }) {
-  return (
-    <div className="flex items-center gap-4 p-4 bg-slate-900/50 border border-slate-800 rounded-sm hover:border-purple-400/30 transition-all group">
-      <div className="p-2 bg-purple-500/10 border border-purple-500/20 rounded-sm text-purple-400 group-hover:shadow-[0_0_10px_rgba(168,85,247,0.3)] transition-shadow">
-        {icon}
-      </div>
-      <div>
-        <div className="text-[11px] font-black uppercase text-slate-200 tracking-wider">{title}</div>
-        <div className="text-[9px] font-mono text-slate-500 uppercase tracking-wider">{desc}</div>
-      </div>
-    </div>
-  );
-}
