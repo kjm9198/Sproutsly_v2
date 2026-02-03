@@ -675,8 +675,32 @@ function MissionsVignette() {
 }
 
 // ------------------------------------------------------------------------------
-// GAME HUB VIGNETTE - Expanded Grid with Status Data & Staggered Entry
+// GAME HUB VIGNETTE - REAL GAME ENGINE FROM LEVEL A-5
 // ------------------------------------------------------------------------------
+
+// Level A-5 Config from CommandCenter
+const LEVEL_A5_CONFIG = {
+  gridWidth: 4,
+  gridHeight: 4,
+  start: { x: 0, y: 3, dir: 'E' as const },
+  target: { x: 0, y: 0 },
+  hazards: [
+    { x: 0, y: 1 }, { x: 1, y: 1 }, { x: 1, y: 2 }, { x: 2, y: 2 },
+    { x: 2, y: 1 }, { x: 0, y: 2 }, 
+  ],
+};
+
+// Solution for Level A-5: 
+// turn_right(), move_forward() x2, turn_left(), move_forward() x4, turn_left(), move_forward() x2
+type Direction = 'N' | 'E' | 'S' | 'W';
+const rotateRight: Record<Direction, Direction> = { N: 'E', E: 'S', S: 'W', W: 'N' };
+const rotateLeft: Record<Direction, Direction> = { N: 'W', W: 'S', S: 'E', E: 'N' };
+const directionDelta: Record<Direction, { dx: number; dy: number }> = {
+  N: { dx: 0, dy: -1 },
+  E: { dx: 1, dy: 0 },
+  S: { dx: 0, dy: 1 },
+  W: { dx: -1, dy: 0 },
+};
 
 function GameHubVignette({ onInteract }: { onInteract: () => void }) {
   const sectionRef = useRef<HTMLElement>(null);
@@ -684,25 +708,25 @@ function GameHubVignette({ onInteract }: { onInteract: () => void }) {
   const [isVisible, setIsVisible] = useState(false);
   const [cellsSpawned, setCellsSpawned] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
-  const [robotPos, setRobotPos] = useState({ row: 0, col: 0 });
-  const [pathCells, setPathCells] = useState<{row: number, col: number}[]>([]);
+  const [robot, setRobot] = useState<{ x: number; y: number; dir: Direction }>(LEVEL_A5_CONFIG.start);
+  const [pathCells, setPathCells] = useState<{x: number, y: number}[]>([]);
   const [completed, setCompleted] = useState(false);
+  const [currentCommand, setCurrentCommand] = useState('');
   const gridRef = useRef<HTMLDivElement>(null);
 
-  // 5x5 Grid layout - 0 = empty, 1 = hazard, 2 = goal
-  const GRID = [
-    [0, 0, 1, 0, 0],
-    [0, 1, 0, 0, 1],
-    [0, 0, 0, 1, 0],
-    [1, 0, 0, 0, 0],
-    [0, 0, 1, 0, 2],
-  ];
-
-  // Pre-calculated path from (0,0) to goal (4,4)
-  const SOLUTION_PATH = React.useMemo(() => [
-    {row: 0, col: 0}, {row: 0, col: 1}, {row: 1, col: 1},
-    {row: 2, col: 1}, {row: 2, col: 2}, {row: 3, col: 2},
-    {row: 3, col: 3}, {row: 4, col: 3}, {row: 4, col: 4}
+  // Level A-5 Solution Commands
+  const SOLUTION_COMMANDS = React.useMemo(() => [
+    'turn_right()',
+    'move_forward()',
+    'move_forward()',
+    'turn_left()',
+    'move_forward()',
+    'move_forward()',
+    'move_forward()',
+    'move_forward()',
+    'turn_left()',
+    'move_forward()',
+    'move_forward()',
   ], []);
 
   useEffect(() => {
@@ -733,46 +757,41 @@ function GameHubVignette({ onInteract }: { onInteract: () => void }) {
       scale: [0, 1],
       opacity: [0, 1],
       duration: 400,
-      delay: anime.stagger(40, { grid: [5, 5], from: 'center' }),
+      delay: anime.stagger(40, { grid: [4, 4], from: 'center' }),
       easing: 'easeOutElastic(1, 0.8)',
       complete: () => setCellsSpawned(true)
     });
   }, [isVisible, cellsSpawned]);
 
-  const handleGridClick = useCallback(() => {
+  const executeCommands = useCallback(async () => {
     if (isAnimating || completed || !cellsSpawned) return;
     setIsAnimating(true);
     onInteract();
 
-    // Animate robot along the path with particle trail
-    let step = 0;
-    const animatePath = () => {
-      if (step >= SOLUTION_PATH.length) {
-        setCompleted(true);
-        setIsAnimating(false);
-        
-        // Victory pulse effect
-        if (gridRef.current) {
-          anime({
-            targets: gridRef.current,
-            boxShadow: [
-              '0 0 0 rgba(168, 85, 247, 0)',
-              '0 0 100px rgba(168, 85, 247, 0.8)',
-              '0 0 60px rgba(168, 85, 247, 0.4)'
-            ],
-            duration: 1000,
-            easing: 'easeOutQuad'
-          });
-        }
-        return;
-      }
+    let currentRobot: { x: number; y: number; dir: Direction } = { ...LEVEL_A5_CONFIG.start };
+    setRobot(currentRobot);
+    setPathCells([{ x: currentRobot.x, y: currentRobot.y }]);
 
-      const nextPos = SOLUTION_PATH[step];
-      setRobotPos(nextPos);
-      setPathCells(prev => [...prev, nextPos]);
+    for (let i = 0; i < SOLUTION_COMMANDS.length; i++) {
+      const cmd = SOLUTION_COMMANDS[i];
+      setCurrentCommand(cmd);
+      
+      await new Promise(r => setTimeout(r, 400));
+
+      if (cmd === 'turn_right()') {
+        currentRobot = { ...currentRobot, dir: rotateRight[currentRobot.dir] };
+      } else if (cmd === 'turn_left()') {
+        currentRobot = { ...currentRobot, dir: rotateLeft[currentRobot.dir] };
+      } else if (cmd === 'move_forward()') {
+        const { dx, dy } = directionDelta[currentRobot.dir];
+        currentRobot = { ...currentRobot, x: currentRobot.x + dx, y: currentRobot.y + dy };
+        setPathCells(prev => [...prev, { x: currentRobot.x, y: currentRobot.y }]);
+      }
+      
+      setRobot({ ...currentRobot });
       
       // Pulse animation on current cell
-      const cellIdx = nextPos.row * 5 + nextPos.col;
+      const cellIdx = currentRobot.y * 4 + currentRobot.x;
       if (gridCellsRef.current[cellIdx]) {
         anime({
           targets: gridCellsRef.current[cellIdx],
@@ -781,53 +800,91 @@ function GameHubVignette({ onInteract }: { onInteract: () => void }) {
           easing: 'easeOutQuad'
         });
       }
-      
-      step++;
-      setTimeout(animatePath, 180);
-    };
+    }
 
-    animatePath();
-  }, [isAnimating, completed, cellsSpawned, SOLUTION_PATH, onInteract]);
+    setCurrentCommand('MISSION_COMPLETE');
+    setCompleted(true);
+    setIsAnimating(false);
+
+    // Victory pulse effect
+    if (gridRef.current) {
+      anime({
+        targets: gridRef.current,
+        boxShadow: [
+          '0 0 0 rgba(168, 85, 247, 0)',
+          '0 0 100px rgba(168, 85, 247, 0.8)',
+          '0 0 60px rgba(168, 85, 247, 0.4)'
+        ],
+        duration: 1000,
+        easing: 'easeOutQuad'
+      });
+    }
+  }, [isAnimating, completed, cellsSpawned, SOLUTION_COMMANDS, onInteract]);
 
   const handleReset = () => {
-    setRobotPos({ row: 0, col: 0 });
+    setRobot(LEVEL_A5_CONFIG.start);
     setPathCells([]);
     setCompleted(false);
+    setCurrentCommand('');
   };
 
-  const getCellContent = (row: number, col: number) => {
-    const value = GRID[row][col];
-    const isRobot = robotPos.row === row && robotPos.col === col;
-    const isPath = pathCells.some(p => p.row === row && p.col === col);
+  const isHazard = (x: number, y: number) => 
+    LEVEL_A5_CONFIG.hazards.some(h => h.x === x && h.y === y);
 
-    if (isRobot) {
+  const getCellContent = (x: number, y: number) => {
+    const isRobotHere = robot.x === x && robot.y === y;
+    const isTarget = LEVEL_A5_CONFIG.target.x === x && LEVEL_A5_CONFIG.target.y === y;
+    const isPath = pathCells.some(p => p.x === x && p.y === y);
+
+    if (isRobotHere) {
+      // Robot with direction indicator
+      const rotationMap = { N: -90, E: 0, S: 90, W: 180 };
       return (
         <motion.div 
-          className="text-3xl"
+          className="relative w-12 h-12"
           initial={{ scale: 0 }}
-          animate={{ scale: 1 }}
+          animate={{ scale: 1, rotate: rotationMap[robot.dir] }}
           transition={{ type: 'spring', stiffness: 500, damping: 20 }}
         >
-          🤖
+          {/* Robot body - Purple glowing */}
+          <div className="absolute inset-0 rounded-lg bg-purple-500 shadow-[0_0_20px_rgba(168,85,247,0.8)]">
+            {/* Eyes */}
+            <div className="absolute top-2 left-2 w-2 h-2 rounded-full bg-slate-950" />
+            <div className="absolute top-2 right-2 w-2 h-2 rounded-full bg-slate-950" />
+            {/* Direction arrow */}
+            <div className="absolute bottom-1 left-1/2 -translate-x-1/2 w-0 h-0 border-l-[4px] border-l-transparent border-r-[4px] border-r-transparent border-t-[6px] border-t-cyan-400" />
+          </div>
         </motion.div>
       );
     }
 
-    if (value === 1) return <span className="text-2xl">⚡</span>;
-    if (value === 2) return (
-      <motion.span 
-        className="text-2xl"
-        animate={{ scale: [1, 1.2, 1] }}
-        transition={{ duration: 1.5, repeat: Infinity }}
-      >
-        🎯
-      </motion.span>
-    );
+    if (isHazard(x, y)) {
+      return (
+        <div className="w-full h-full flex items-center justify-center relative">
+          <div className="absolute inset-0 bg-[repeating-linear-gradient(45deg,transparent,transparent_10px,rgba(239,68,68,0.3)_10px,rgba(239,68,68,0.3)_20px)]" />
+          <span className="text-xs text-red-400 font-mono relative z-10">SCANNING...</span>
+        </div>
+      );
+    }
 
-    if (isPath) {
+    if (isTarget) {
       return (
         <motion.div 
-          className="w-3 h-3 bg-purple-400 rounded-full shadow-[0_0_10px_rgba(168,85,247,0.8)]"
+          className="relative flex items-center justify-center"
+          animate={{ scale: [1, 1.1, 1] }}
+          transition={{ duration: 2, repeat: Infinity }}
+        >
+          <div className="w-10 h-10 rounded-full border-2 border-emerald-500/40" />
+          <div className="absolute w-5 h-5 rounded-full bg-emerald-500 shadow-[0_0_20px_#10b981]" />
+          <div className="absolute inset-0 rounded-full border border-emerald-500/20 animate-ping" style={{ animationDuration: '2s' }} />
+        </motion.div>
+      );
+    }
+
+    if (isPath && !isRobotHere) {
+      return (
+        <motion.div 
+          className="w-3 h-3 bg-purple-400/80 rounded-full shadow-[0_0_10px_rgba(168,85,247,0.8)]"
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
         />
@@ -847,42 +904,36 @@ function GameHubVignette({ onInteract }: { onInteract: () => void }) {
 
       <div className="w-full max-w-7xl px-8 lg:px-16 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
         
-        {/* Left: Interactive Grid Demo - EXPANDED */}
+        {/* Left: REAL GAME Grid */}
         <div className="relative order-2 lg:order-1 flex items-center justify-center">
           
-          {/* Grid Container with Glassmorphism */}
+          {/* Grid Container */}
           <div 
             ref={gridRef}
-            onClick={handleGridClick}
+            onClick={executeCommands}
             className={`relative bg-slate-950/80 backdrop-blur-xl border-2 rounded-2xl p-6 cursor-pointer transition-all duration-500 ${
               completed 
                 ? 'border-purple-500 shadow-[0_0_60px_rgba(168,85,247,0.4)]' 
                 : 'border-purple-500/30 hover:border-purple-500/60 hover:shadow-[0_0_40px_rgba(168,85,247,0.3)]'
             }`}
           >
-            {/* Status Data - Top Left */}
+            {/* Status Data Labels */}
             <div className="absolute -top-3 -left-3 bg-slate-900 border border-purple-500/30 rounded px-2 py-1">
               <span className="text-[8px] text-purple-400 font-mono">LATENCY: 12ms</span>
             </div>
-            
-            {/* Status Data - Top Right */}
             <div className="absolute -top-3 -right-3 bg-slate-900 border border-emerald-500/30 rounded px-2 py-1">
               <span className="text-[8px] text-emerald-400 font-mono">SYNC: 100%</span>
             </div>
-            
-            {/* Status Data - Bottom Left */}
             <div className="absolute -bottom-3 -left-3 bg-slate-900 border border-slate-700 rounded px-2 py-1">
               <span className="text-[8px] text-slate-500 font-mono">PACKET_LOSS: 0%</span>
             </div>
-            
-            {/* Status Data - Bottom Right */}
             <div className="absolute -bottom-3 -right-3 bg-slate-900 border border-slate-700 rounded px-2 py-1">
-              <span className="text-[8px] text-slate-500 font-mono">NODE: ALPHA-7</span>
+              <span className="text-[8px] text-slate-500 font-mono">NODE: ALPHA-5</span>
             </div>
 
             {/* Grid Header */}
             <div className="flex items-center justify-between mb-5 pb-4 border-b border-purple-500/20">
-              <span className="text-[11px] text-purple-400 font-bold uppercase tracking-widest">SECTOR_ALPHA // LEVEL_01</span>
+              <span className="text-[11px] text-purple-400 font-bold uppercase tracking-widest">SECTOR_ALPHA // LEVEL_05</span>
               <div className="flex gap-1.5">
                 <div className="w-2.5 h-2.5 bg-emerald-400 rounded-full animate-pulse shadow-[0_0_8px_rgba(52,211,153,0.8)]" />
                 <div className="w-2.5 h-2.5 bg-purple-400 rounded-full" />
@@ -890,47 +941,52 @@ function GameHubVignette({ onInteract }: { onInteract: () => void }) {
               </div>
             </div>
 
-            {/* 5x5 Grid - EXPANDED to w-20 h-20 */}
-            <div className="grid grid-cols-5 gap-2">
-              {GRID.map((row, rowIdx) => 
-                row.map((_, colIdx) => {
-                  const cellIdx = rowIdx * 5 + colIdx;
-                  return (
-                    <div
-                      key={`${rowIdx}-${colIdx}`}
-                      ref={el => { gridCellsRef.current[cellIdx] = el; }}
-                      className={`w-16 h-16 lg:w-20 lg:h-20 rounded-xl flex items-center justify-center transition-all duration-200 opacity-0 ${
-                        GRID[rowIdx][colIdx] === 1 
-                          ? 'bg-red-500/20 border-2 border-red-500/40 shadow-[inset_0_0_20px_rgba(239,68,68,0.2)]' 
-                          : GRID[rowIdx][colIdx] === 2
-                            ? 'bg-emerald-500/20 border-2 border-emerald-500/40 shadow-[inset_0_0_20px_rgba(52,211,153,0.2)]'
-                            : pathCells.some(p => p.row === rowIdx && p.col === colIdx)
-                              ? 'bg-purple-500/30 border-2 border-purple-500/50'
-                              : 'bg-slate-800/60 border border-slate-700/50 hover:border-purple-500/30'
-                      }`}
-                    >
-                      {getCellContent(rowIdx, colIdx)}
-                    </div>
-                  );
-                })
-              )}
+            {/* 4x4 Grid - Matching the REAL game */}
+            <div className="grid grid-cols-4 gap-2">
+              {Array.from({ length: 16 }).map((_, idx) => {
+                const x = idx % 4;
+                const y = Math.floor(idx / 4);
+                const hazard = isHazard(x, y);
+                const isTarget = x === LEVEL_A5_CONFIG.target.x && y === LEVEL_A5_CONFIG.target.y;
+                const isPath = pathCells.some(p => p.x === x && p.y === y);
+                
+                return (
+                  <div
+                    key={idx}
+                    ref={el => { gridCellsRef.current[idx] = el; }}
+                    className={`w-16 h-16 lg:w-20 lg:h-20 rounded-xl flex items-center justify-center transition-all duration-200 opacity-0 ${
+                      hazard
+                        ? 'bg-red-500/20 border-2 border-red-500/40 shadow-[inset_0_0_20px_rgba(239,68,68,0.2)]' 
+                        : isTarget
+                          ? 'bg-emerald-500/20 border-2 border-emerald-500/40 shadow-[inset_0_0_20px_rgba(52,211,153,0.2)]'
+                          : isPath
+                            ? 'bg-purple-500/30 border-2 border-purple-500/50'
+                            : 'bg-slate-800/60 border border-slate-700/50 hover:border-purple-500/30'
+                    }`}
+                  >
+                    {getCellContent(x, y)}
+                  </div>
+                );
+              })}
             </div>
 
-            {/* Status Bar */}
-            <div className="mt-5 pt-4 border-t border-purple-500/20 flex items-center justify-between">
-              <span className="text-[10px] text-slate-500 font-mono uppercase">
-                {completed ? 'PATH_COMPLETE' : isAnimating ? 'CALCULATING...' : 'CLICK_TO_SOLVE'}
-              </span>
-              {completed && (
-                <motion.span 
-                  className="text-[10px] text-emerald-400 font-bold uppercase flex items-center gap-1"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                >
-                  <span className="w-2 h-2 bg-emerald-400 rounded-full animate-pulse" />
-                  MISSION SUCCESS
-                </motion.span>
-              )}
+            {/* Command Display */}
+            <div className="mt-5 pt-4 border-t border-purple-500/20">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] text-slate-500 font-mono uppercase">
+                  {completed ? 'MISSION_COMPLETE' : isAnimating ? currentCommand : 'CLICK_TO_EXECUTE'}
+                </span>
+                {completed && (
+                  <motion.span 
+                    className="text-[10px] text-emerald-400 font-bold uppercase flex items-center gap-1"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                  >
+                    <span className="w-2 h-2 bg-emerald-400 rounded-full animate-pulse" />
+                    SUCCESS
+                  </motion.span>
+                )}
+              </div>
             </div>
           </div>
 
@@ -976,68 +1032,44 @@ function GameHubVignette({ onInteract }: { onInteract: () => void }) {
 }
 
 // ------------------------------------------------------------------------------
-// TYPEWRITER VIGNETTE - Fixed Syntax + Sine Wave Visualizer + Header Button
+// TYPEWRITER VIGNETTE - REAL UI FROM APP with Auto-Animate on Hover
 // ------------------------------------------------------------------------------
 
 function TypewriterVignette({ onInteract }: { onInteract: () => void }) {
   const sectionRef = useRef<HTMLElement>(null);
-  const codeRef = useRef<HTMLDivElement>(null);
-  const waveCanvasRef = useRef<HTMLCanvasElement>(null);
+  const terminalRef = useRef<HTMLDivElement>(null);
   const [isVisible, setIsVisible] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
   const [typedChars, setTypedChars] = useState(0);
-  const [showCta, setShowCta] = useState(false);
-  const waveAnimationRef = useRef<number | undefined>(undefined);
+  const [showOutput, setShowOutput] = useState(false);
+  const [hasStarted, setHasStarted] = useState(false);
 
-  // Real code snippet from game library style
-  const codeLines = [
-    { text: 'def ', type: 'keyword' },
-    { text: 'fibonacci', type: 'function' },
-    { text: '(n):', type: 'normal' },
-    { text: '\n', type: 'normal' },
-    { text: '    ', type: 'normal' },
-    { text: '"""Generate Fibonacci sequence"""', type: 'string' },
-    { text: '\n', type: 'normal' },
-    { text: '    a, b = ', type: 'normal' },
-    { text: '0', type: 'number' },
-    { text: ', ', type: 'normal' },
-    { text: '1', type: 'number' },
-    { text: '\n', type: 'normal' },
-    { text: '    result = []', type: 'normal' },
-    { text: '\n', type: 'normal' },
-    { text: '    ', type: 'normal' },
-    { text: 'for', type: 'keyword' },
-    { text: ' _ ', type: 'normal' },
-    { text: 'in', type: 'keyword' },
-    { text: ' ', type: 'normal' },
-    { text: 'range', type: 'function' },
-    { text: '(n):', type: 'normal' },
-    { text: '\n', type: 'normal' },
-    { text: '        result.', type: 'normal' },
-    { text: 'append', type: 'function' },
-    { text: '(a)', type: 'normal' },
-    { text: '\n', type: 'normal' },
-    { text: '        a, b = b, a + b', type: 'normal' },
-    { text: '\n', type: 'normal' },
-    { text: '    ', type: 'normal' },
-    { text: 'return', type: 'keyword' },
-    { text: ' result', type: 'normal' },
-    { text: '\n\n', type: 'normal' },
-    { text: '# Neural pattern detected', type: 'comment' },
-    { text: '\n', type: 'normal' },
-    { text: 'sequence = ', type: 'normal' },
-    { text: 'fibonacci', type: 'function' },
-    { text: '(', type: 'normal' },
-    { text: '10', type: 'number' },
-    { text: ')', type: 'normal' },
+  // Real code from the typewriter app
+  const codeTokens = [
+    { text: 'name', type: 'variable' },
+    { text: ' = ', type: 'operator' },
+    { text: '"Zara"', type: 'string' },
     { text: '\n', type: 'normal' },
     { text: 'print', type: 'function' },
-    { text: '(sequence)', type: 'normal' },
+    { text: '(', type: 'normal' },
+    { text: '"Hello,"', type: 'string' },
+    { text: ', name)', type: 'normal' },
     { text: '\n', type: 'normal' },
-    { text: '# [0, 1, 1, 2, 3, 5, 8, 13, 21, 34]', type: 'comment' },
+    { text: 'print', type: 'function' },
+    { text: '(', type: 'normal' },
+    { text: '"Nice to meet you!"', type: 'string' },
+    { text: ')', type: 'normal' },
   ];
 
-  const totalChars = codeLines.reduce((acc, token) => acc + token.text.length, 0);
+  const totalChars = codeTokens.reduce((acc, token) => acc + token.text.length, 0);
+
+  // Terminal output after "execution"
+  const terminalOutput = [
+    '>>> Running sandbox.py...',
+    'Hello, Zara',
+    'Nice to meet you!',
+    '>>> Process exited with code 0',
+  ];
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -1056,64 +1088,13 @@ function TypewriterVignette({ onInteract }: { onInteract: () => void }) {
     return () => observer.disconnect();
   }, [isVisible]);
 
-  // Sine wave visualizer animation
-  useEffect(() => {
-    if (!isTyping || !waveCanvasRef.current) {
-      if (waveAnimationRef.current) {
-        cancelAnimationFrame(waveAnimationRef.current);
-      }
-      return;
-    }
-
-    const canvas = waveCanvasRef.current;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    canvas.width = canvas.offsetWidth;
-    canvas.height = canvas.offsetHeight;
-
-    let phase = 0;
-    const animate = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      
-      // Draw multiple sine waves
-      for (let w = 0; w < 3; w++) {
-        ctx.beginPath();
-        ctx.strokeStyle = `rgba(245, 158, 11, ${0.3 - w * 0.1})`;
-        ctx.lineWidth = 2 - w * 0.5;
-        
-        for (let x = 0; x < canvas.width; x++) {
-          const y = canvas.height / 2 + 
-            Math.sin((x * 0.02) + phase + (w * 0.5)) * (15 + w * 5) +
-            Math.sin((x * 0.01) + phase * 1.5) * 8;
-          
-          if (x === 0) {
-            ctx.moveTo(x, y);
-          } else {
-            ctx.lineTo(x, y);
-          }
-        }
-        ctx.stroke();
-      }
-      
-      phase += 0.1;
-      waveAnimationRef.current = requestAnimationFrame(animate);
-    };
-
-    animate();
-
-    return () => {
-      if (waveAnimationRef.current) {
-        cancelAnimationFrame(waveAnimationRef.current);
-      }
-    };
-  }, [isTyping]);
-
-  const startTyping = () => {
-    if (isTyping) return;
+  // Auto-start typing on hover
+  const startTyping = useCallback(() => {
+    if (isTyping || hasStarted) return;
     setIsTyping(true);
+    setHasStarted(true);
     setTypedChars(0);
-    setShowCta(false);
+    setShowOutput(false);
     onInteract();
 
     let currentChar = 0;
@@ -1124,9 +1105,16 @@ function TypewriterVignette({ onInteract }: { onInteract: () => void }) {
       } else {
         clearInterval(typeInterval);
         setIsTyping(false);
-        setTimeout(() => setShowCta(true), 300);
+        // Show terminal output after typing
+        setTimeout(() => setShowOutput(true), 300);
       }
-    }, 20); // Very fast typing ~50 chars/sec
+    }, 35); // ~28 chars/sec typing speed
+  }, [isTyping, hasStarted, totalChars, onInteract]);
+
+  const handleReset = () => {
+    setTypedChars(0);
+    setShowOutput(false);
+    setHasStarted(false);
   };
 
   // Render typed code with proper syntax highlighting
@@ -1134,8 +1122,8 @@ function TypewriterVignette({ onInteract }: { onInteract: () => void }) {
     let charCount = 0;
     const elements: React.ReactNode[] = [];
 
-    for (let i = 0; i < codeLines.length; i++) {
-      const token = codeLines[i];
+    for (let i = 0; i < codeTokens.length; i++) {
+      const token = codeTokens[i];
       const tokenStart = charCount;
       const tokenEnd = charCount + token.text.length;
 
@@ -1145,10 +1133,12 @@ function TypewriterVignette({ onInteract }: { onInteract: () => void }) {
       
       if (visibleText) {
         const colorClass = {
+          variable: 'text-slate-200',
+          operator: 'text-slate-400',
           keyword: 'text-purple-400',
-          function: 'text-cyan-400',
-          string: 'text-amber-300',
-          number: 'text-emerald-400',
+          function: 'text-slate-400',
+          string: 'text-emerald-400',
+          number: 'text-amber-400',
           comment: 'text-slate-500',
           normal: 'text-slate-300',
         }[token.type] || 'text-slate-300';
@@ -1169,131 +1159,186 @@ function TypewriterVignette({ onInteract }: { onInteract: () => void }) {
   return (
     <section 
       ref={sectionRef}
-      className="h-screen w-full snap-start snap-always flex items-center justify-center relative overflow-hidden bg-slate-950"
+      className="h-screen w-full snap-start snap-always flex flex-col items-center justify-center relative overflow-hidden bg-slate-950"
     >
       {/* Amber accent background */}
       <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-amber-500/10 blur-[180px] rounded-full pointer-events-none" />
 
-      <div className="w-full max-w-7xl px-8 lg:px-16 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-        
-        {/* Left: Info */}
-        <div className="relative z-10">
-          <div className="flex items-center gap-3 mb-6">
-            <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg shadow-[0_0_20px_rgba(245,158,11,0.2)]">
-              <Keyboard className="w-8 h-8 text-amber-400" />
+      {/* Settings Bar - EXACT replica from app */}
+      <div className="w-[90%] lg:w-[80%] max-w-4xl mb-6">
+        <div className="bg-slate-950/95 backdrop-blur-xl border border-slate-800/80 rounded-xl shadow-2xl shadow-black/50">
+          <div className="h-14 px-6 flex items-center justify-between">
+            {/* SECTOR Toggle */}
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-400 mr-2">SECTOR</span>
+              <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-900/80 border border-slate-800">
+                <div className="w-[80px] py-1.5 rounded-md text-xs font-mono font-bold uppercase tracking-wider text-center bg-emerald-500/30 text-emerald-400 border-2 border-emerald-400 shadow-[0_0_15px_rgba(16,185,129,0.4)]">
+                  ALPHA
+                </div>
+                <div className="w-[80px] py-1.5 rounded-md text-xs font-mono font-bold uppercase tracking-wider text-center text-slate-500">
+                  BETA
+                </div>
+                <div className="w-[80px] py-1.5 rounded-md text-xs font-mono font-bold uppercase tracking-wider text-center text-slate-500">
+                  GAMMA
+                </div>
+              </div>
             </div>
-            <span className="text-xs font-bold uppercase tracking-[0.3em] text-amber-400">{CONTENT.typewriter.subtitle}</span>
-          </div>
-          
-          <h2 className="text-5xl lg:text-7xl font-black uppercase tracking-tighter text-slate-200 mb-6">
-            {CONTENT.typewriter.title}
-          </h2>
-          
-          <p className="text-lg text-slate-400 font-light leading-relaxed mb-10 max-w-md">
-            {CONTENT.typewriter.desc}
-          </p>
 
+            {/* MODE Toggle */}
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-400 mr-2">MODE</span>
+              <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-900/80 border border-slate-800">
+                <div className="w-[60px] py-1.5 rounded-md text-xs font-mono font-bold uppercase tracking-wider text-center bg-cyan-500/30 text-cyan-400 border-2 border-cyan-400 shadow-[0_0_15px_rgba(34,211,238,0.4)] flex items-center justify-center gap-1">
+                  <span>⏱</span> TIME
+                </div>
+                <div className="w-[60px] py-1.5 rounded-md text-xs font-mono font-bold uppercase tracking-wider text-center text-slate-500 flex items-center justify-center gap-1">
+                  # LINES
+                </div>
+              </div>
+            </div>
+
+            {/* SECONDS Toggle */}
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-400 mr-2">SECONDS</span>
+              <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-900/80 border border-slate-800">
+                <div className="w-[40px] py-1.5 rounded-md text-xs font-mono font-bold text-center bg-amber-500/30 text-amber-400 border-2 border-amber-400 shadow-[0_0_15px_rgba(245,158,11,0.4)]">
+                  30
+                </div>
+                <div className="w-[40px] py-1.5 rounded-md text-xs font-mono font-bold text-center text-slate-500">60</div>
+                <div className="w-[40px] py-1.5 rounded-md text-xs font-mono font-bold text-center text-slate-500">120</div>
+              </div>
+            </div>
+
+            {/* Sound Toggle */}
+            <div className="flex items-center gap-1 p-1 rounded-lg border-2 bg-cyan-500/30 text-cyan-400 border-cyan-400 shadow-[0_0_15px_rgba(34,211,238,0.4)]">
+              <span className="px-2 text-sm">🔊</span>
+              <span className="text-xs font-mono font-bold uppercase pr-2">ON</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Content - Code + Terminal Split */}
+      <div 
+        ref={terminalRef}
+        className="w-[90%] lg:w-[80%] max-w-4xl grid grid-cols-1 lg:grid-cols-2 gap-4"
+        onMouseEnter={startTyping}
+      >
+        {/* Code Panel - LEFT */}
+        <div className={`bg-slate-900/90 backdrop-blur-xl border-2 rounded-2xl overflow-hidden transition-all duration-500 ${
+          isTyping || hasStarted
+            ? 'border-amber-500/50 shadow-[0_0_60px_rgba(245,158,11,0.2)]' 
+            : 'border-slate-700/50 hover:border-amber-500/30'
+        }`}>
+          {/* Code Panel Header */}
+          <div className="flex items-center justify-between px-4 py-3 bg-slate-800/80 border-b border-slate-700/50">
+            <div className="flex items-center gap-3">
+              <div className="flex gap-2">
+                <div className="w-3 h-3 rounded-full bg-red-500/60" />
+                <div className="w-3 h-3 rounded-full bg-amber-500/60" />
+                <div className="w-3 h-3 rounded-full bg-emerald-500/60" />
+              </div>
+              <span className="text-[10px] text-slate-500 font-[family-name:var(--font-jetbrains-mono)] uppercase tracking-widest">sandbox.py</span>
+            </div>
+          </div>
+
+          {/* Code Area */}
+          <div className="p-6 font-[family-name:var(--font-jetbrains-mono)] text-2xl lg:text-3xl leading-relaxed min-h-[280px] tracking-[0.02em]">
+            {typedChars > 0 ? (
+              <pre className="whitespace-pre-wrap">
+                {renderTypedCode()}
+                {isTyping && (
+                  <span className="inline-block w-3 h-8 bg-amber-400 ml-0.5 animate-pulse" />
+                )}
+              </pre>
+            ) : (
+              <div className="flex flex-col items-center justify-center h-[240px] text-slate-500">
+                <motion.div
+                  animate={{ scale: [1, 1.1, 1] }}
+                  transition={{ duration: 2, repeat: Infinity }}
+                >
+                  <Play className="w-20 h-20 mb-6 text-purple-500/40" />
+                </motion.div>
+                <span className="text-sm uppercase tracking-widest">Press any key to start</span>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Terminal Output Panel - RIGHT */}
+        <div className={`bg-slate-950/90 backdrop-blur-xl border-2 rounded-2xl overflow-hidden transition-all duration-500 ${
+          showOutput
+            ? 'border-emerald-500/50 shadow-[0_0_60px_rgba(16,185,129,0.2)]' 
+            : 'border-slate-700/50'
+        }`}>
+          {/* Terminal Header */}
+          <div className="flex items-center justify-between px-4 py-3 bg-slate-900/80 border-b border-slate-700/50">
+            <div className="flex items-center gap-2">
+              <Terminal className="w-4 h-4 text-emerald-400" />
+              <span className="text-[10px] text-slate-500 font-[family-name:var(--font-jetbrains-mono)] uppercase tracking-widest">OUTPUT</span>
+            </div>
+            {showOutput && (
+              <span className="text-[9px] text-emerald-400 animate-pulse">● LIVE</span>
+            )}
+          </div>
+
+          {/* Terminal Output */}
+          <div className="p-6 font-[family-name:var(--font-jetbrains-mono)] text-sm leading-relaxed min-h-[280px]">
+            {showOutput ? (
+              <div className="space-y-2">
+                {terminalOutput.map((line, idx) => (
+                  <motion.div
+                    key={idx}
+                    initial={{ opacity: 0, x: -10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: idx * 0.2 }}
+                    className={
+                      line.startsWith('>>>') 
+                        ? 'text-slate-500' 
+                        : 'text-emerald-400'
+                    }
+                  >
+                    {line}
+                  </motion.div>
+                ))}
+              </div>
+            ) : (
+              <div className="h-[240px] flex items-center justify-center text-slate-600">
+                <span className="text-[10px] uppercase tracking-widest">Awaiting execution...</span>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Reset & CTA */}
+      <div className="w-[90%] lg:w-[80%] max-w-4xl mt-6 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg shadow-[0_0_20px_rgba(245,158,11,0.2)]">
+            <Keyboard className="w-6 h-6 text-amber-400" />
+          </div>
+          <div>
+            <span className="text-xs font-bold uppercase tracking-[0.3em] text-amber-400 block">{CONTENT.typewriter.subtitle}</span>
+            <h2 className="text-2xl font-black uppercase tracking-tighter text-slate-200">{CONTENT.typewriter.title}</h2>
+          </div>
+        </div>
+        
+        <div className="flex items-center gap-4">
+          {hasStarted && (
+            <button
+              onClick={handleReset}
+              className="text-xs text-slate-500 hover:text-amber-400 transition-colors uppercase tracking-widest"
+            >
+              Reset
+            </button>
+          )}
           <Link
             href="/typewriter"
-            className="inline-flex items-center gap-3 px-10 py-4 bg-amber-500/10 border border-amber-500/30 text-amber-400 text-sm font-black uppercase tracking-widest rounded-sm hover:bg-amber-500/20 hover:border-amber-500/50 hover:shadow-[0_0_30px_rgba(245,158,11,0.3)] transition-all group"
+            className="inline-flex items-center gap-3 px-8 py-3 bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-black uppercase tracking-widest rounded-sm hover:bg-amber-500/20 hover:border-amber-500/50 hover:shadow-[0_0_30px_rgba(245,158,11,0.3)] transition-all group"
           >
             {CONTENT.typewriter.cta}
             <span className="group-hover:translate-x-1 transition-transform">→</span>
           </Link>
-        </div>
-
-        {/* Right: Terminal with Header Button */}
-        <div ref={codeRef} className="relative">
-          <div className={`bg-slate-900/90 backdrop-blur-xl border-2 rounded-2xl overflow-hidden transition-all duration-500 ${
-            isTyping 
-              ? 'border-amber-500/50 shadow-[0_0_80px_rgba(245,158,11,0.2)]' 
-              : 'border-slate-700/50 hover:border-amber-500/30'
-          }`}>
-            {/* Terminal Header with RUN Button */}
-            <div className="flex items-center justify-between px-4 py-3 bg-slate-800/80 border-b border-slate-700/50">
-              <div className="flex items-center gap-3">
-                <div className="flex gap-2">
-                  <div className="w-3 h-3 rounded-full bg-red-500/60" />
-                  <div className="w-3 h-3 rounded-full bg-amber-500/60" />
-                  <div className="w-3 h-3 rounded-full bg-emerald-500/60" />
-                </div>
-                <span className="text-[10px] text-slate-500 font-[family-name:var(--font-jetbrains-mono)] uppercase tracking-widest">fibonacci.py</span>
-              </div>
-              
-              {/* RUN Button in Header */}
-              <button
-                onClick={startTyping}
-                disabled={isTyping}
-                className={`px-4 py-1.5 text-[10px] font-black uppercase tracking-widest rounded transition-all ${
-                  isTyping
-                    ? 'bg-amber-500/20 text-amber-400/50 cursor-not-allowed'
-                    : 'bg-amber-500 text-slate-950 hover:bg-amber-400 hover:shadow-[0_0_15px_rgba(245,158,11,0.5)]'
-                }`}
-              >
-                {isTyping ? 'TYPING...' : '▶ RUN'}
-              </button>
-            </div>
-
-            {/* Code Area - JetBrains Mono with proper spacing */}
-            <div className="p-6 font-[family-name:var(--font-jetbrains-mono)] text-sm leading-relaxed min-h-[320px] tracking-[0.05em]">
-              {typedChars > 0 ? (
-                <pre className="whitespace-pre-wrap">
-                  {renderTypedCode()}
-                  <span className="inline-block w-2 h-5 bg-amber-400 ml-0.5 animate-pulse" />
-                </pre>
-              ) : (
-                <div className="flex flex-col items-center justify-center h-[280px] text-slate-500">
-                  <Keyboard className="w-16 h-16 mb-4 opacity-20" />
-                  <span className="text-xs uppercase tracking-widest">Click RUN to start</span>
-                </div>
-              )}
-            </div>
-
-            {/* Sine Wave Visualizer */}
-            <div className="relative h-16 border-t border-slate-700/50 bg-slate-900/50">
-              <canvas 
-                ref={waveCanvasRef}
-                className="absolute inset-0 w-full h-full"
-              />
-              {!isTyping && typedChars === 0 && (
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <span className="text-[9px] text-slate-600 uppercase tracking-widest">AUDIO WAVEFORM</span>
-                </div>
-              )}
-            </div>
-
-            {/* Progress Bar */}
-            {typedChars > 0 && (
-              <div className="px-6 py-3 border-t border-slate-700/50 flex items-center gap-3">
-                <div className="h-1.5 flex-1 bg-slate-800 rounded-full overflow-hidden">
-                  <motion.div 
-                    className="h-full bg-gradient-to-r from-amber-500 to-amber-400"
-                    initial={{ width: 0 }}
-                    animate={{ width: `${(typedChars / totalChars) * 100}%` }}
-                  />
-                </div>
-                <span className="text-[10px] text-amber-400 font-[family-name:var(--font-jetbrains-mono)] w-12 text-right">
-                  {Math.round((typedChars / totalChars) * 100)}%
-                </span>
-              </div>
-            )}
-
-            {/* CTA after completion */}
-            {showCta && (
-              <motion.div 
-                className="px-6 pb-4"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-              >
-                <GlitchButton
-                  href="/auth/sign-up"
-                  className="block w-full py-3 bg-amber-500/20 border border-amber-500/40 text-amber-400 text-center text-xs font-black uppercase tracking-widest rounded hover:bg-amber-500/30 transition-all"
-                >
-                  Create Agent Profile to Continue →
-                </GlitchButton>
-              </motion.div>
-            )}
-          </div>
         </div>
       </div>
     </section>
