@@ -106,8 +106,10 @@ function DataShards() {
   return (
     <div className="fixed inset-0 pointer-events-none z-[9990] overflow-hidden">
       {DATA_SHARDS.map((shard) => {
-        const dx = (mousePos.x / window.innerWidth - 0.5) * 30;
-        const dy = (mousePos.y / window.innerHeight - 0.5) * 30;
+        const windowWidth = typeof window !== 'undefined' ? window.innerWidth : 1920;
+        const windowHeight = typeof window !== 'undefined' ? window.innerHeight : 1080;
+        const dx = (mousePos.x / windowWidth - 0.5) * 30;
+        const dy = (mousePos.y / windowHeight - 0.5) * 30;
         return (
           <div
             key={shard.id}
@@ -407,7 +409,7 @@ function Navbar() {
     }`}>
       <Link href="/" className="font-black tracking-tighter text-2xl uppercase text-slate-200 flex items-center gap-3 group">
         <div className="w-3 h-3 bg-violet-500 rounded-sm group-hover:shadow-[0_0_20px_rgba(139,92,246,0.6)] transition-all" />
-        SPROUTLY
+        SPROUTSLY
       </Link>
 
       <div className="flex items-center gap-8">
@@ -1341,7 +1343,7 @@ function TypewriterVignette({ onInteract }: { onInteract: () => void }) {
   const codeTokens = React.useMemo(() => [
     { text: 'name', type: 'variable' },
     { text: ' = ', type: 'operator' },
-    { text: '"Zara"', type: 'string' },
+    { text: '"Sproutsly"', type: 'string' },
     { text: '\n', type: 'normal' },
     { text: 'print', type: 'function' },
     { text: '(', type: 'normal' },
@@ -1359,7 +1361,7 @@ function TypewriterVignette({ onInteract }: { onInteract: () => void }) {
   // Terminal output after "execution"
   const terminalOutput = [
     '>>> Running sandbox.py...',
-    'Hello, Zara',
+    'Hello, Sproutsly',
     'Nice to meet you!',
     '>>> Process exited with code 0',
   ];
@@ -2034,7 +2036,7 @@ function PlaygroundVignette({ onInteract }: { onInteract: () => void }) {
       {/* Footer */}
       <footer className="absolute bottom-6 left-0 right-0 text-center">
         <div className="text-[10px] uppercase tracking-widest text-slate-600">
-          SPROUTLY © 2026 // NEURAL CODING PROTOCOL
+          SPROUTSLY © 2026 // NEURAL CODING PROTOCOL
         </div>
       </footer>
     </section>

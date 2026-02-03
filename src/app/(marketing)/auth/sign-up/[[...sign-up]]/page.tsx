@@ -646,50 +646,6 @@ function NeuralCertificationStatus() {
     </div>
   );
 }
-    capacity: '100%',
-  });
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setValues({
-        recruitLevel: ['INITIATE', 'CADET', 'AGENT', 'ELITE'][Math.floor(Math.random() * 4)],
-        neuralLink: ['AWAITING', 'PREPARING', 'READY', 'STANDBY'][Math.floor(Math.random() * 4)],
-        protocol: ['STANDARD', 'ADVANCED', 'ELITE'][Math.floor(Math.random() * 3)],
-        capacity: `${(95 + Math.random() * 4.9).toFixed(1)}%`,
-      });
-    }, 10000);
-    return () => clearInterval(interval);
-  }, []);
-
-  return (
-    <>
-      {/* Top Left */}
-      <div 
-        className="absolute top-6 left-6 font-mono text-[9px] text-purple-400/5 uppercase tracking-widest pointer-events-none z-20"
-        style={{ animation: 'pulse-readout 8s ease-in-out infinite' }}
-      >
-        <div>RECRUIT_LEVEL: {values.recruitLevel}</div>
-        <div>NEURAL_LINK: {values.neuralLink}</div>
-      </div>
-      {/* Top Right */}
-      <div 
-        className="absolute top-6 right-24 font-mono text-[9px] text-purple-400/5 uppercase tracking-widest pointer-events-none z-20 text-right"
-        style={{ animation: 'pulse-readout 8s ease-in-out infinite', animationDelay: '2s' }}
-      >
-        <div>TRAINING_PROTOCOL: {values.protocol}</div>
-        <div>NEURAL_CAPACITY: {values.capacity}</div>
-      </div>
-      {/* Bottom Left */}
-      <div 
-        className="absolute bottom-6 left-6 font-mono text-[9px] text-purple-400/5 uppercase tracking-widest pointer-events-none z-20"
-        style={{ animation: 'pulse-readout 8s ease-in-out infinite', animationDelay: '4s' }}
-      >
-        <div>GATEWAY: RECRUITMENT_v3.1</div>
-        <div>SESSION: NEW_AGENT_INIT</div>
-      </div>
-    </>
-  );
-}
 
 // ============================================
 // FULL PAGE SCANLINE REVEAL - 1.5s dramatic entry
