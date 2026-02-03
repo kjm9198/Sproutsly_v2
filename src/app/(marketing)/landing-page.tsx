@@ -677,23 +677,23 @@ function MissionsVignette() {
 }
 
 // ------------------------------------------------------------------------------
-// GAME HUB VIGNETTE - REAL GAME ENGINE FROM LEVEL A-5
+// GAME HUB VIGNETTE - REAL GAME ENGINE FROM LEVEL A-6
 // ------------------------------------------------------------------------------
 
-// Level A-5 Config from CommandCenter
-const LEVEL_A5_CONFIG = {
-  gridWidth: 4,
-  gridHeight: 4,
-  start: { x: 0, y: 3, dir: 'E' as const },
-  target: { x: 0, y: 0 },
+// Level A-6 Config from CommandCenter (5x5 grid, gap at x=2)
+const LEVEL_CONFIG = {
+  gridWidth: 5,
+  gridHeight: 5,
+  start: { x: 0, y: 0, dir: 'S' as const },
+  target: { x: 4, y: 4 },
   hazards: [
-    { x: 0, y: 1 }, { x: 1, y: 1 }, { x: 1, y: 2 }, { x: 2, y: 2 },
-    { x: 2, y: 1 }, { x: 0, y: 2 }, 
+    { x: 0, y: 2 }, { x: 1, y: 2 }, 
+    { x: 3, y: 2 }, { x: 4, y: 2 },
   ],
 };
 
-// Solution for Level A-5: 
-// turn_right(), move_forward() x2, turn_left(), move_forward() x4, turn_left(), move_forward() x2
+// Solution for Level A-6: 
+// turn_left (face E), move x2 to gap, turn_right (face S), move x4 through gap, turn_left (face E), move x2 to target
 type Direction = 'N' | 'E' | 'S' | 'W';
 const rotateRight: Record<Direction, Direction> = { N: 'E', E: 'S', S: 'W', W: 'N' };
 const rotateLeft: Record<Direction, Direction> = { N: 'W', W: 'S', S: 'E', E: 'N' };
@@ -710,25 +710,25 @@ function GameHubVignette({ onInteract }: { onInteract: () => void }) {
   const [isVisible, setIsVisible] = useState(false);
   const [cellsSpawned, setCellsSpawned] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
-  const [robot, setRobot] = useState<{ x: number; y: number; dir: Direction }>(LEVEL_A5_CONFIG.start);
+  const [robot, setRobot] = useState<{ x: number; y: number; dir: Direction }>(LEVEL_CONFIG.start);
   const [pathCells, setPathCells] = useState<{x: number, y: number}[]>([]);
   const [completed, setCompleted] = useState(false);
   const [currentCommand, setCurrentCommand] = useState('');
   const gridRef = useRef<HTMLDivElement>(null);
 
-  // Level A-5 Solution Commands
+  // Level A-6 Solution Commands (11 optimal moves)
   const SOLUTION_COMMANDS = React.useMemo(() => [
-    'turn_right()',
-    'move_forward()',
-    'move_forward()',
-    'turn_left()',
-    'move_forward()',
-    'move_forward()',
-    'move_forward()',
-    'move_forward()',
-    'turn_left()',
-    'move_forward()',
-    'move_forward()',
+    'turn_left()',      // S → E
+    'move_forward()',   // (0,0) → (1,0)
+    'move_forward()',   // (1,0) → (2,0)
+    'turn_right()',     // E → S
+    'move_forward()',   // (2,0) → (2,1)
+    'move_forward()',   // (2,1) → (2,2) GAP!
+    'move_forward()',   // (2,2) → (2,3)
+    'move_forward()',   // (2,3) → (2,4)
+    'turn_left()',      // S → E
+    'move_forward()',   // (2,4) → (3,4)
+    'move_forward()',   // (3,4) → (4,4) TARGET!
   ], []);
 
   useEffect(() => {
@@ -759,7 +759,7 @@ function GameHubVignette({ onInteract }: { onInteract: () => void }) {
       scale: [0, 1],
       opacity: [0, 1],
       duration: 400,
-      delay: anime.stagger(40, { grid: [4, 4], from: 'center' }),
+      delay: anime.stagger(30, { grid: [5, 5], from: 'center' }),
       easing: 'easeOutElastic(1, 0.8)',
       complete: () => setCellsSpawned(true)
     });
@@ -770,7 +770,7 @@ function GameHubVignette({ onInteract }: { onInteract: () => void }) {
     setIsAnimating(true);
     onInteract();
 
-    let currentRobot: { x: number; y: number; dir: Direction } = { ...LEVEL_A5_CONFIG.start };
+    let currentRobot: { x: number; y: number; dir: Direction } = { ...LEVEL_CONFIG.start };
     setRobot(currentRobot);
     setPathCells([{ x: currentRobot.x, y: currentRobot.y }]);
 
@@ -793,7 +793,7 @@ function GameHubVignette({ onInteract }: { onInteract: () => void }) {
       setRobot({ ...currentRobot });
       
       // Pulse animation on current cell
-      const cellIdx = currentRobot.y * 4 + currentRobot.x;
+      const cellIdx = currentRobot.y * 5 + currentRobot.x;
       if (gridCellsRef.current[cellIdx]) {
         anime({
           targets: gridCellsRef.current[cellIdx],
@@ -824,18 +824,18 @@ function GameHubVignette({ onInteract }: { onInteract: () => void }) {
   }, [isAnimating, completed, cellsSpawned, SOLUTION_COMMANDS, onInteract]);
 
   const handleReset = () => {
-    setRobot(LEVEL_A5_CONFIG.start);
+    setRobot(LEVEL_CONFIG.start);
     setPathCells([]);
     setCompleted(false);
     setCurrentCommand('');
   };
 
   const isHazard = (x: number, y: number) => 
-    LEVEL_A5_CONFIG.hazards.some(h => h.x === x && h.y === y);
+    LEVEL_CONFIG.hazards.some(h => h.x === x && h.y === y);
 
   const getCellContent = (x: number, y: number) => {
     const isRobotHere = robot.x === x && robot.y === y;
-    const isTarget = LEVEL_A5_CONFIG.target.x === x && LEVEL_A5_CONFIG.target.y === y;
+    const isTarget = LEVEL_CONFIG.target.x === x && LEVEL_CONFIG.target.y === y;
     const isPath = pathCells.some(p => p.x === x && p.y === y);
 
     if (isRobotHere) {
@@ -913,12 +913,12 @@ function GameHubVignette({ onInteract }: { onInteract: () => void }) {
               <span className="text-[8px] text-slate-500 font-mono">PACKET_LOSS: 0%</span>
             </div>
             <div className="absolute -bottom-3 -right-3 bg-slate-900 border border-slate-700 rounded px-2 py-1">
-              <span className="text-[8px] text-slate-500 font-mono">NODE: ALPHA-5</span>
+              <span className="text-[8px] text-slate-500 font-mono">NODE: ALPHA-6</span>
             </div>
 
             {/* Grid Header */}
             <div className="flex items-center justify-between mb-5 pb-4 border-b border-purple-500/20">
-              <span className="text-[11px] text-purple-400 font-bold uppercase tracking-widest">SECTOR_ALPHA // LEVEL_05</span>
+              <span className="text-[11px] text-purple-400 font-bold uppercase tracking-widest">SECTOR_ALPHA // LEVEL_06</span>
               <div className="flex gap-1.5">
                 <div className="w-2.5 h-2.5 bg-emerald-400 rounded-full animate-pulse shadow-[0_0_8px_rgba(52,211,153,0.8)]" />
                 <div className="w-2.5 h-2.5 bg-purple-400 rounded-full" />
@@ -926,20 +926,20 @@ function GameHubVignette({ onInteract }: { onInteract: () => void }) {
               </div>
             </div>
 
-            {/* 4x4 Grid - Using REAL game components */}
-            <div className="grid grid-cols-4 gap-2">
-              {Array.from({ length: 16 }).map((_, idx) => {
-                const x = idx % 4;
-                const y = Math.floor(idx / 4);
+            {/* 5x5 Grid - Using REAL game components */}
+            <div className="grid grid-cols-5 gap-2">
+              {Array.from({ length: 25 }).map((_, idx) => {
+                const x = idx % 5;
+                const y = Math.floor(idx / 5);
                 const hazard = isHazard(x, y);
-                const isTargetCell = x === LEVEL_A5_CONFIG.target.x && y === LEVEL_A5_CONFIG.target.y;
+                const isTargetCell = x === LEVEL_CONFIG.target.x && y === LEVEL_CONFIG.target.y;
                 const isPath = pathCells.some(p => p.x === x && p.y === y);
                 
                 return (
                   <div
                     key={idx}
                     ref={el => { gridCellsRef.current[idx] = el; }}
-                    className={`w-16 h-16 lg:w-20 lg:h-20 rounded-xl flex items-center justify-center transition-all duration-200 opacity-0 relative overflow-hidden ${
+                    className={`w-14 h-14 lg:w-[72px] lg:h-[72px] rounded-xl flex items-center justify-center transition-all duration-200 opacity-0 relative overflow-hidden ${
                       isTargetCell
                         ? 'bg-emerald-500/20 border-2 border-emerald-500/40 shadow-[inset_0_0_20px_rgba(52,211,153,0.2)]'
                         : isPath
