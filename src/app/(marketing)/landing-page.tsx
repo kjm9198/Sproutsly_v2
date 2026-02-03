@@ -107,10 +107,10 @@ interface Page3Props {
 
 function FinalConversionPage({ isLevelComplete, onBackToGame }: Page3Props) {
   return (
-    <section className="h-screen w-full snap-start flex flex-col items-center justify-center bg-background relative overflow-hidden p-6 lg:p-12">
+    <section className="h-screen w-full snap-start flex flex-col items-center justify-center bg-background relative overflow-hidden p-6 lg:p-12 pt-32">
       
-      {/* Dynamic Background Glow: Purple if success, Dimmed if pending */}
-      <div className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[500px] blur-[150px] rounded-full pointer-events-none transition-colors duration-1000 ${isLevelComplete ? 'bg-primary/20' : 'bg-white/5'}`} />
+      {/* Dynamic Background Glow: Cyan if success, Dimmed if pending */}
+      <div className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-200 h-125 blur-[150px] rounded-full pointer-events-none transition-colors duration-1000 ${isLevelComplete ? 'bg-cyan-400/20' : 'bg-slate-800/20'}`} />
 
       <div className="max-w-6xl w-full grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-24 items-center z-10">
         
@@ -123,21 +123,21 @@ function FinalConversionPage({ isLevelComplete, onBackToGame }: Page3Props) {
           >
             {isLevelComplete ? (
               <div className="space-y-4">
-                <span className="text-emerald-500 font-mono text-xs tracking-[0.4em] uppercase">Status: Sequence_Verified</span>
-                <h2 className="text-[6vw] font-black italic uppercase leading-[0.85] text-foreground">
-                  LEVEL 04 <br/> <span className="text-primary">COMPLETE</span>
+                <span className="text-emerald-400 text-xs tracking-[0.4em] uppercase">SECTOR GAMMA // STATUS: VERIFIED</span>
+                <h2 className="text-[6vw] font-black uppercase leading-[0.85] text-slate-200">
+                  LEVEL 04 <br/> <span className="text-cyan-400">COMPLETE</span>
                 </h2>
-                <p className="text-muted-foreground font-mono text-xs uppercase tracking-widest max-w-sm">
+                <p className="text-slate-500 text-xs uppercase tracking-widest max-w-sm">
                   Your progress is cached. Establish your Neural Link to save 450 XP and unlock the next module.
                 </p>
               </div>
             ) : (
               <div className="space-y-4">
-                <span className="text-white/30 font-mono text-xs tracking-[0.4em] uppercase">Status: Guest_Access</span>
-                <h2 className="text-[6vw] font-black italic uppercase leading-[0.85] text-white/20">
+                <span className="text-slate-700 text-xs tracking-[0.4em] uppercase">STATUS: GUEST_ACCESS</span>
+                <h2 className="text-[6vw] font-black uppercase leading-[0.85] text-slate-800">
                   GROW <br/> TOGETHER
                 </h2>
-                <p className="text-muted-foreground font-mono text-xs uppercase tracking-widest max-w-sm">
+                <p className="text-slate-500 text-xs uppercase tracking-widest max-w-sm">
                   Join the SPROUTSLY sequence. You can complete your missions at any time from your dashboard.
                 </p>
               </div>
@@ -146,15 +146,15 @@ function FinalConversionPage({ isLevelComplete, onBackToGame }: Page3Props) {
 
           {/* Mission Stats (Fills the "Missing" space) */}
           <div className="grid grid-cols-2 gap-4">
-             <div className="bg-white/[0.03] border border-white/5 p-6 rounded-2xl">
-                <div className="text-[10px] font-mono text-muted-foreground uppercase mb-2">Current XP</div>
-                <div className={`text-3xl font-black italic ${isLevelComplete ? 'text-primary' : 'text-white/20'}`}>
+             <div className="bg-slate-900/30 border border-slate-800/50 p-6 rounded-sm">
+                <div className="text-[10px] text-slate-500 uppercase mb-2">Current XP</div>
+                <div className={`text-3xl font-black ${isLevelComplete ? 'text-cyan-400' : 'text-slate-800'}`}>
                   {isLevelComplete ? '450' : '000'}
                 </div>
              </div>
-             <div className="bg-white/[0.03] border border-white/5 p-6 rounded-2xl">
-                <div className="text-[10px] font-mono text-muted-foreground uppercase mb-2">Total Modules</div>
-                <div className="text-3xl font-black italic text-white/80">80</div>
+             <div className="bg-slate-900/30 border border-slate-800/50 p-6 rounded-sm">
+                <div className="text-[10px] text-slate-500 uppercase mb-2">Total Modules</div>
+                <div className="text-3xl font-black text-slate-400">80</div>
              </div>
           </div>
         </div>
@@ -163,45 +163,45 @@ function FinalConversionPage({ isLevelComplete, onBackToGame }: Page3Props) {
         <motion.div 
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          className="bg-white/[0.02] border border-white/10 backdrop-blur-3xl rounded-[3rem] p-10 lg:p-12 shadow-2xl relative"
+          className="bg-slate-900/20 border border-slate-800/50 backdrop-blur-3xl rounded-sm p-10 lg:p-12 shadow-2xl relative"
         >
           {/* Header for the Terminal */}
-          <div className="flex items-center justify-between mb-10 border-b border-white/5 pb-6">
+          <div className="flex items-center justify-between mb-10 border-b border-slate-800 pb-6">
             <div className="flex gap-2">
                 <div className="w-2 h-2 rounded-full bg-red-500/50" />
                 <div className="w-2 h-2 rounded-full bg-yellow-500/50" />
                 <div className="w-2 h-2 rounded-full bg-green-500/50" />
             </div>
-            <span className="font-mono text-[10px] text-white/20 uppercase tracking-widest">Profile_Initialization</span>
+            <span className="text-[10px] text-slate-700 uppercase tracking-widest">PROFILE_INIT</span>
           </div>
 
           <form className="space-y-6">
             <div className="space-y-2">
-              <label className="text-[10px] font-mono text-primary uppercase tracking-widest ml-2 block">Access_ID</label>
+              <label className="text-[10px] text-cyan-400 uppercase tracking-widest ml-2 block">ACCESS_ID</label>
               <input 
                 type="text" 
                 placeholder="choose_username" 
-                className="w-full bg-black/40 border border-white/5 rounded-2xl px-6 py-4 focus:border-primary/50 focus:bg-primary/5 outline-none transition-all font-mono text-sm" 
+                className="w-full bg-slate-900/40 border border-slate-800 rounded-sm px-6 py-4 focus:border-cyan-400/50 focus:bg-cyan-400/5 outline-none transition-all text-sm text-slate-200 placeholder:text-slate-700" 
               />
             </div>
             <div className="space-y-2">
-              <label className="text-[10px] font-mono text-primary uppercase tracking-widest ml-2 block">Neural_Link</label>
+              <label className="text-[10px] text-cyan-400 uppercase tracking-widest ml-2 block">NEURAL_LINK</label>
               <input 
                 type="email" 
                 placeholder="email@address.com" 
-                className="w-full bg-black/40 border border-white/5 rounded-2xl px-6 py-4 focus:border-primary/50 focus:bg-primary/5 outline-none transition-all font-mono text-sm" 
+                className="w-full bg-slate-900/40 border border-slate-800 rounded-sm px-6 py-4 focus:border-cyan-400/50 focus:bg-cyan-400/5 outline-none transition-all text-sm text-slate-200 placeholder:text-slate-700" 
               />
             </div>
 
-            <button className="w-full py-5 bg-primary text-white font-black uppercase tracking-[0.2em] rounded-2xl hover:scale-[1.02] active:scale-[0.98] transition-all shadow-[0_0_30px_rgba(99,102,241,0.3)] mt-4 cursor-pointer">
-              Initialize Profile
+            <button className="w-full py-5 bg-cyan-400 text-slate-950 font-black uppercase tracking-[0.2em] rounded-sm hover:shadow-[0_0_30px_rgba(34,211,238,0.5)] transition-all mt-4 cursor-pointer">
+              INITIALIZE PROFILE
             </button>
           </form>
 
           {isLevelComplete && (
             <div className="mt-6 flex items-center justify-center gap-2">
-               <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping" />
-               <span className="text-[10px] font-mono text-emerald-500 uppercase tracking-widest">Bonus Progress Detected</span>
+               <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping shadow-[0_0_10px_rgba(52,211,153,1)]" />
+               <span className="text-[10px] text-emerald-400 uppercase tracking-widest">BONUS PROGRESS DETECTED</span>
             </div>
           )}
         </motion.div>
@@ -209,11 +209,11 @@ function FinalConversionPage({ isLevelComplete, onBackToGame }: Page3Props) {
       </div>
 
       {/* FOOTER */}
-      <footer className="absolute bottom-10 left-12 right-12 flex justify-between items-center border-t border-white/5 pt-8 opacity-40">
-        <div className="text-[10px] font-mono uppercase tracking-widest">SPROUTSLY // GROW TOGETHER</div>
-        <div className="flex gap-6 text-[10px] font-mono uppercase tracking-widest">
+      <footer className="absolute bottom-10 left-12 right-12 flex justify-between items-center border-t border-slate-800 pt-8 opacity-40">
+        <div className="text-[10px] uppercase tracking-widest text-slate-500">SPROUTSLY // GROW TOGETHER</div>
+        <div className="flex gap-6 text-[10px] uppercase tracking-widest text-slate-500">
             <span>© 2026</span>
-            <Link href="/tos" className="hover:text-primary transition-colors">Terms</Link>
+            <Link href="/tos" className="hover:text-cyan-400 transition-colors">Terms</Link>
         </div>
       </footer>
     </section>
@@ -258,31 +258,31 @@ function Navbar({ lang, setLang, t }: { lang: Lang, setLang: (l: Lang) => void, 
   }
 
   return (
-    <nav className="absolute top-0 left-0 right-0 z-[1000] flex justify-between items-center px-8 py-8 bg-background/50 backdrop-blur-md border-b border-white/5 pointer-events-none">
+    <nav className="fixed top-0 left-0 right-0 z-[9999] flex justify-between items-center px-8 py-6 bg-slate-950/80 backdrop-blur-xl border-b border-cyan-400/20">
       {/* Logo */}
-      <div className="font-black italic tracking-tighter text-3xl cursor-default uppercase pointer-events-auto">
-        SPROUTSLY<span className="text-primary">.</span>
+      <div className="font-black tracking-tighter text-2xl uppercase text-slate-200">
+        SPROUTLY<span className="text-cyan-400">.</span>
       </div>
 
       {/* Funnel Actions */}
-      <div className="flex items-center gap-8 pointer-events-auto">
+      <div className="flex items-center gap-8">
         {/* Language Cycler */}
         <button 
           onClick={toggleLang}
-          className="text-sm font-mono font-bold uppercase tracking-widest hover:text-primary transition-colors cursor-pointer w-12 text-center"
+          className="text-sm font-bold uppercase tracking-widest text-slate-500 hover:text-cyan-400 transition-colors cursor-pointer w-12 text-center"
         >
           [{lang.toUpperCase()}]
         </button>
 
         <Link 
           href="/auth/sign-in" 
-          className="text-sm font-bold uppercase tracking-[0.2em] hover:text-primary transition-colors px-2"
+          className="text-sm font-bold uppercase tracking-[0.2em] text-slate-500 hover:text-cyan-400 transition-colors px-2"
         >
           {t.bento.auth.signin}
         </Link>
         <Link
             href="/auth/sign-up"
-            className="px-8 py-3 bg-primary text-white text-sm font-black uppercase tracking-widest rounded-full hover:scale-105 transition-transform shadow-xl shadow-primary/30"
+            className="px-8 py-3 bg-cyan-400 text-slate-950 text-sm font-black uppercase tracking-widest rounded-sm hover:shadow-[0_0_20px_rgba(34,211,238,0.5)] transition-all"
         >
             {t.bento.auth.join}
         </Link>
@@ -297,17 +297,17 @@ function Navbar({ lang, setLang, t }: { lang: Lang, setLang: (l: Lang) => void, 
 
 function HeroSection({ t }: { t: typeof CONTENT.en.hero }) {
   return (
-    <section className="h-screen w-full flex flex-col items-center justify-center relative snap-start snap-always">
+    <section className="h-screen w-full flex flex-col items-center justify-center relative snap-start snap-always pt-20">
       {/* Background soft glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-125 h-125 bg-primary/10 blur-[120px] rounded-full pointer-events-none" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-125 h-125 bg-cyan-400/10 blur-[120px] rounded-full pointer-events-none" />
       
       <motion.h1 
         initial={{ opacity: 0, scale: 0.9 }}
         whileInView={{ opacity: 1, scale: 1 }}
         transition={{ duration: 1.5, ease: "easeOut" }}
-        className="text-[12vw] font-black italic tracking-tighter text-foreground uppercase leading-none text-center z-10"
+        className="text-[12vw] font-black tracking-tighter text-slate-200 uppercase leading-none text-center z-10"
       >
-        {t.title_1} <br/> <span className="text-primary text-[14vw]">{t.title_2}</span>
+        {t.title_1} <br/> <span className="text-cyan-400 text-[14vw]">{t.title_2}</span>
       </motion.h1>
       
       <motion.div 
@@ -316,8 +316,8 @@ function HeroSection({ t }: { t: typeof CONTENT.en.hero }) {
         transition={{ delay: 1, duration: 1 }}
         className="absolute bottom-12 flex flex-col items-center gap-4"
       >
-        <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-[0.5em]">{t.scroll}</p>
-        <div className="h-12 w-px bg-linear-to-b from-primary to-transparent animate-pulse" />
+        <p className="text-[10px] text-slate-500 uppercase tracking-[0.5em]">{t.scroll}</p>
+        <div className="h-12 w-px bg-linear-to-b from-cyan-400 to-transparent animate-pulse" />
       </motion.div>
     </section>
   );
@@ -328,23 +328,23 @@ function HeroSection({ t }: { t: typeof CONTENT.en.hero }) {
 // ----------------------------------------------------------------------
 
 function BentoSection({ t, onLevelSuccess }: { t: typeof CONTENT.en.bento, onLevelSuccess: () => void }) {
-  // Added pt-24 to clear fixed navbar
+  // Added pt-28 to clear fixed navbar
   return (
-    <section id="bento-section" className="h-screen w-full p-6 pt-24 lg:p-12 lg:pt-28 flex flex-col snap-start snap-always overflow-hidden relative">
-        <div className="absolute inset-0 bg-linear-to-tr from-background via-background/95 to-primary/5 pointer-events-none -z-10" />
+    <section id="bento-section" className="h-screen w-full p-6 pt-32 lg:p-12 lg:pt-36 flex flex-col snap-start snap-always overflow-hidden relative">
+        <div className="absolute inset-0 bg-linear-to-tr from-slate-950 via-slate-950/95 to-cyan-400/5 pointer-events-none -z-10" />
 
         <div className="grid grid-cols-1 md:grid-cols-12 md:grid-rows-6 gap-4 h-full w-full max-w-400 mx-auto pb-4">
             
             {/* BIG BOX A: THE GAME DEMO (Hover to Activate) */}
-            <BentoBox className="md:col-span-4 md:row-span-3 bg-white/2 border-white/5 relative group overflow-hidden flex flex-col items-center justify-center p-0 cursor-crosshair">
+            <BentoBox className="md:col-span-4 md:row-span-3 bg-slate-900/20 border-slate-800/50 relative group overflow-hidden flex flex-col items-center justify-center p-0 cursor-crosshair">
                  
                  {/* Hover Overlay State */}
-                 <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-background/90 backdrop-blur-sm transition-opacity duration-500 group-hover:opacity-0 group-hover:pointer-events-none">
-                     <div className="w-12 h-12 mb-4 border border-primary/30 rounded-full flex items-center justify-center animate-pulse">
-                        <div className="w-2 h-2 bg-primary rounded-full" />
+                 <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-slate-950/90 backdrop-blur-sm transition-opacity duration-500 group-hover:opacity-0 group-hover:pointer-events-none">
+                     <div className="w-12 h-12 mb-4 border border-cyan-400/30 rounded-full flex items-center justify-center animate-pulse">
+                        <div className="w-2 h-2 bg-cyan-400 rounded-full shadow-[0_0_10px_rgba(34,211,238,1)]" />
                      </div>
-                     <p className="text-[10px] font-mono text-primary uppercase tracking-[0.4em]">
-                        Hover to Activate Arena
+                     <p className="text-[10px] text-cyan-400 uppercase tracking-[0.4em]">
+                        SECTOR ALPHA // HOVER TO ACTIVATE
                      </p>
                 </div>
                 
@@ -355,21 +355,21 @@ function BentoSection({ t, onLevelSuccess }: { t: typeof CONTENT.en.bento, onLev
             </BentoBox>
 
             {/* BIG BOX B: MAIN MISSION EDITOR (Playable) */}
-            <BentoBox className="md:col-span-8 md:row-span-4 bg-white/2 border-white/5 p-0 flex flex-col relative overflow-hidden group cursor-crosshair">
+            <BentoBox className="md:col-span-8 md:row-span-4 bg-slate-900/20 border-slate-800/50 p-0 flex flex-col relative overflow-hidden group cursor-crosshair">
                  {/* Hover Overlay State */}
-                 <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-background/90 backdrop-blur-sm transition-opacity duration-500 group-hover:opacity-0 group-hover:pointer-events-none">
-                     <div className="w-12 h-12 mb-4 border border-primary/30 rounded-full flex items-center justify-center animate-pulse">
-                        <div className="w-2 h-2 bg-primary rounded-full" />
+                 <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-slate-950/90 backdrop-blur-sm transition-opacity duration-500 group-hover:opacity-0 group-hover:pointer-events-none">
+                     <div className="w-12 h-12 mb-4 border border-cyan-400/30 rounded-full flex items-center justify-center animate-pulse">
+                        <div className="w-2 h-2 bg-cyan-400 rounded-full shadow-[0_0_10px_rgba(34,211,238,1)]" />
                      </div>
-                     <p className="text-[10px] font-mono text-primary uppercase tracking-[0.4em]">
-                        Hover to Activate Mission
+                     <p className="text-[10px] text-cyan-400 uppercase tracking-[0.4em]">
+                        SECTOR BETA // HOVER TO ACTIVATE
                      </p>
                 </div>
 
                 <div className="absolute top-6 left-8 z-10 flex items-center gap-3 pointer-events-none opacity-40 group-hover:opacity-100 transition-opacity">
-                    <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                    <h4 className="text-xs font-black italic uppercase text-muted-foreground flex items-center gap-2">
-                        {t.mission.title} <span className="text-white/20">{'//'}</span> LIVE DEMO
+                    <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_10px_rgba(52,211,153,1)]" />
+                    <h4 className="text-xs font-black uppercase text-slate-500 flex items-center gap-2">
+                        {t.mission.title} <span className="text-slate-800">{'//'}</span> LIVE DEMO
                     </h4>
                 </div>
                 
@@ -379,13 +379,13 @@ function BentoSection({ t, onLevelSuccess }: { t: typeof CONTENT.en.bento, onLev
             </BentoBox>
 
             {/* BIG BOX C: 80 LEVELS */}
-            <BentoBox className="md:col-span-4 md:row-span-3 bg-primary/5 border-primary/20 p-8 flex flex-col justify-between">
+            <BentoBox className="md:col-span-4 md:row-span-3 bg-cyan-400/5 border-cyan-400/20 p-8 flex flex-col justify-between">
                 <div className="flex justify-between items-start">
-                    <span className="text-[10px] font-mono text-primary uppercase tracking-widest">{t.levels.status}</span>
-                    <span className="text-5xl font-black italic text-foreground/80">{t.levels.count}</span>
+                    <span className="text-[10px] text-cyan-400 uppercase tracking-widest">{t.levels.status}</span>
+                    <span className="text-5xl font-black text-slate-200">{t.levels.count}</span>
                 </div>
                 
-                <p className="text-xs font-mono text-muted-foreground uppercase leading-relaxed max-w-50">
+                <p className="text-xs text-slate-500 uppercase leading-relaxed max-w-50">
                     {t.levels.desc}
                 </p>
 
@@ -394,14 +394,14 @@ function BentoSection({ t, onLevelSuccess }: { t: typeof CONTENT.en.bento, onLev
                     {[...Array(80)].map((_, i) => (
                         <div 
                             key={i} 
-                            className={`h-1 w-1 rounded-full shrink-0 ${i < 20 ? 'bg-primary shadow-[0_0_5px_rgba(99,102,241,0.5)]' : 'bg-muted-foreground/30'}`} 
+                            className={`h-1 w-1 rounded-full shrink-0 ${i < 20 ? 'bg-cyan-400 shadow-[0_0_5px_rgba(34,211,238,0.5)]' : 'bg-slate-700'}`} 
                         />
                     ))}
                 </div>
             </BentoBox>
 
              {/* STATS FILLER (bottom row) */}
-            <BentoBox className="md:col-span-8 md:row-span-2 bg-white/2 border-white/5 p-8 flex items-center justify-between">
+            <BentoBox className="md:col-span-8 md:row-span-2 bg-slate-900/20 border-slate-800/50 p-8 flex items-center justify-between">
                 <StatBit label="Students" value="1.2k" />
                 <StatBit label="Uptime" value="99.9%" />
                 <StatBit label="Global Rank" value="#42" />
@@ -419,7 +419,7 @@ function BentoBox({ children, className }: { children: React.ReactNode, classNam
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
-            className={`rounded-[2.5rem] border hover:border-white/10 transition-colors duration-500 overflow-hidden ${className}`}
+            className={`rounded-sm border hover:border-cyan-400/30 transition-colors duration-500 overflow-hidden ${className}`}
         >
             {children}
         </motion.div>
@@ -428,9 +428,9 @@ function BentoBox({ children, className }: { children: React.ReactNode, classNam
 
 function StatBit({ label, value }: { label: string, value: string }) {
     return (
-        <div className="text-center px-10 border-r border-white/5 last:border-0 w-full">
-            <div className="text-3xl font-black italic tracking-tighter text-foreground mb-1">{value}</div>
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">{label}</div>
+        <div className="text-center px-10 border-r border-slate-800 last:border-0 w-full">
+            <div className="text-3xl font-black tracking-tighter text-slate-200 mb-1">{value}</div>
+            <div className="text-[10px] uppercase tracking-widest text-slate-500">{label}</div>
         </div>
     )
 }

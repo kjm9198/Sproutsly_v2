@@ -4,50 +4,50 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* Sproutly 2026 - Nature Distilled / Matte Dark */
+  /* Sproutly 2026 - Hardcore Terminal */
   color-scheme: dark;
   
-  /* Backgrounds: Matte Dark Grays (No Pure Colors) */
-  --background: #1C1C1E; /* Apple-style dark gray */
-  --foreground: #E5E5EA; /* Soft white */
+  /* Backgrounds: Deep Slate */
+  --background: #020617; /* slate-950 */
+  --foreground: #e2e8f0; /* slate-200 */
   
-  /* Cards: Slightly lighter matte */
-  --card: #2C2C2E;
-  --card-foreground: #E5E5EA;
+  /* Cards: Slightly lighter slate */
+  --card: #0f172a; /* slate-900 */
+  --card-foreground: #e2e8f0;
   
-  --popover: #2C2C2E;
-  --popover-foreground: #E5E5EA;
+  --popover: #0f172a;
+  --popover-foreground: #e2e8f0;
   
-  /* Primary: Muted/Nature Indigo */
-  --primary: #6366F1; /* Indigo-500 */
-  --primary-foreground: #FFFFFF;
+  /* Primary: Cyan with glow effect */
+  --primary: #22d3ee; /* cyan-400 */
+  --primary-foreground: #020617;
   
-  --secondary: #3A3A3C;
-  --secondary-foreground: #E5E5EA;
+  --secondary: #1e293b; /* slate-800 */
+  --secondary-foreground: #e2e8f0;
   
-  --muted: #3A3A3C;
-  --muted-foreground: #AEAEB2;
+  --muted: #1e293b;
+  --muted-foreground: #64748b; /* slate-500 */
   
-  --accent: #48484A;
-  --accent-foreground: #FFFFFF;
+  --accent: #1e293b;
+  --accent-foreground: #22d3ee;
   
-  --destructive: #FF453A;
+  --destructive: #ef4444; /* red-500 */
   --destructive-foreground: #FFFFFF;
 
-  --border: #3A3A3C;
-  --input: #3A3A3C;
-  --ring: #6366F1;
+  --border: #1e293b;
+  --input: #0f172a;
+  --ring: #22d3ee;
   
   --radius: 0.75rem;
 
-  /* Sidebar - Sproutly 2026 Matte */
-  --sidebar: #1C1C1E;
-  --sidebar-foreground: #E5E5EA;
-  --sidebar-border: #3A3A3C;
-  --sidebar-primary: #6366F1;
-  --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #2C2C2E;
-  --sidebar-accent-foreground: #FFFFFF;
+  /* Sidebar - Hardcore Terminal */
+  --sidebar: #020617;
+  --sidebar-foreground: #e2e8f0;
+  --sidebar-border: #1e293b;
+  --sidebar-primary: #22d3ee;
+  --sidebar-primary-foreground: #020617;
+  --sidebar-accent: #0f172a;
+  --sidebar-accent-foreground: #22d3ee;
   --sidebar-ring: #6366F1;
 
   /* Charts */
@@ -67,11 +67,16 @@
 
 /* Base Styles for 2026 Minimalist Feel */
 @layer base {
+  * {
+    font-family: var(--font-jetbrains-mono), monospace !important;
+  }
+  
   body {
     @apply bg-background text-foreground antialiased;
     font-feature-settings: "ss01", "ss02", "cv01", "cv02";
     font-size: 14px;
     overflow: hidden;
+    font-family: var(--font-jetbrains-mono), monospace;
   }
 }
 
@@ -531,4 +536,69 @@ body {
 
 .scrollbar-hide::-webkit-scrollbar {
   display: none;  /* Chrome, Safari and Opera */
+}
+/* ============================================
+   HARDCORE TERMINAL GLOW EFFECTS
+   ============================================ */
+
+/* Cyan glow for active elements */
+.glow-cyan {
+  box-shadow: 0 0 10px rgba(34, 211, 238, 0.5), 0 0 20px rgba(34, 211, 238, 0.3);
+}
+
+.glow-cyan-strong {
+  box-shadow: 0 0 15px rgba(34, 211, 238, 0.8), 0 0 30px rgba(34, 211, 238, 0.5), 0 0 45px rgba(34, 211, 238, 0.3);
+}
+
+/* Emerald glow for success states */
+.glow-emerald {
+  box-shadow: 0 0 10px rgba(52, 211, 153, 0.5), 0 0 20px rgba(52, 211, 153, 0.3);
+}
+
+.glow-emerald-strong {
+  box-shadow: 0 0 15px rgba(52, 211, 153, 0.8), 0 0 30px rgba(52, 211, 153, 0.5), 0 0 45px rgba(52, 211, 153, 0.3);
+}
+
+/* Terminal scan line effect */
+@keyframes terminal-scanline {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(100%);
+  }
+}
+
+.terminal-scanline {
+  position: relative;
+  overflow: hidden;
+}
+
+.terminal-scanline::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(to bottom, transparent, rgba(34, 211, 238, 0.3), transparent);
+  animation: terminal-scanline 8s linear infinite;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* Pulsing glow animation */
+@keyframes glow-pulse {
+  0%, 100% {
+    opacity: 1;
+    filter: brightness(1);
+  }
+  50% {
+    opacity: 0.8;
+    filter: brightness(1.2);
+  }
+}
+
+.animate-glow-pulse {
+  animation: glow-pulse 2s ease-in-out infinite;
 }

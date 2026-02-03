@@ -1,0 +1,165 @@
+/* FILE: src/app/globals.css (showing relevant sections)
+ * Full file: 604 lines
+ * This is for REFERENCE - shows available CSS utilities
+ */
+
+@import "tailwindcss";
+@plugin "daisyui";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  /* Sproutly 2026 - Hardcore Terminal */
+  color-scheme: dark;
+  
+  /* Backgrounds: Deep Slate */
+  --background: #020617; /* slate-950 */
+  --foreground: #e2e8f0; /* slate-200 */
+  
+  /* Cards: Slightly lighter slate */
+  --card: #0f172a; /* slate-900 */
+  --card-foreground: #e2e8f0;
+  
+  /* Primary: Cyan with glow effect */
+  --primary: #22d3ee; /* cyan-400 */
+  --primary-foreground: #020617;
+  
+  --secondary: #1e293b; /* slate-800 */
+  --secondary-foreground: #e2e8f0;
+  
+  --destructive: #ef4444; /* red-500 */
+  --destructive-foreground: #FFFFFF;
+
+  --border: #1e293b;
+  --ring: #22d3ee;
+  
+  /* Charts */
+  --chart-1: #6366F1;
+  --chart-2: #10B981;
+  --chart-3: #F59E0B;
+}
+
+/* Base Styles */
+@layer base {
+  * {
+    font-family: var(--font-jetbrains-mono), monospace !important;
+  }
+  
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "ss01", "ss02", "cv01", "cv02";
+    font-size: 14px;
+    overflow: hidden;
+    font-family: var(--font-jetbrains-mono), monospace;
+  }
+}
+
+/* TERMINAL EFFECTS - USE THESE! */
+@layer utilities {
+  /* Cyan glow effect */
+  .glow-cyan {
+    box-shadow: 0 0 10px rgba(34, 211, 238, 0.3), 0 0 20px rgba(34, 211, 238, 0.1);
+  }
+
+  /* Emerald glow effect */
+  .glow-emerald {
+    box-shadow: 0 0 10px rgba(52, 211, 153, 0.3), 0 0 20px rgba(52, 211, 153, 0.1);
+  }
+
+  /* Terminal scanline effect */
+  .scanlines {
+    position: relative;
+  }
+
+  .scanlines::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      to bottom,
+      transparent,
+      transparent 2px,
+      rgba(34, 211, 238, 0.02) 2px,
+      rgba(34, 211, 238, 0.02) 4px
+    );
+    pointer-events: none;
+  }
+
+  /* Terminal flicker */
+  @keyframes terminal-flicker {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.95; }
+  }
+
+  .terminal-flicker {
+    animation: terminal-flicker 0.15s infinite;
+  }
+
+  /* Grid background */
+  .terminal-grid {
+    background-image: 
+      linear-gradient(rgba(34, 211, 238, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(34, 211, 238, 0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  /* Glitch effect */
+  @keyframes glitch {
+    0%, 100% { transform: translate(0); }
+    33% { transform: translate(-2px, 2px); }
+    66% { transform: translate(2px, -2px); }
+  }
+
+  .glitch {
+    animation: glitch 0.3s infinite;
+  }
+}
+
+/* Game-specific animations */
+@layer components {
+  .sprout-orbit {
+    animation: orbit 8s linear infinite;
+  }
+
+  @keyframes orbit {
+    from { transform: rotate(0deg) translateX(40px) rotate(0deg); }
+    to { transform: rotate(360deg) translateX(40px) rotate(-360deg); }
+  }
+
+  .pulse-glow {
+    animation: pulse-glow 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse-glow {
+    0%, 100% { 
+      box-shadow: 0 0 5px rgba(34, 211, 238, 0.3), 0 0 10px rgba(34, 211, 238, 0.1); 
+    }
+    50% { 
+      box-shadow: 0 0 20px rgba(34, 211, 238, 0.5), 0 0 40px rgba(34, 211, 238, 0.2); 
+    }
+  }
+}
+
+/* Typography helpers */
+.terminal-text {
+  font-family: var(--font-jetbrains-mono), monospace;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.terminal-heading {
+  @apply terminal-text font-black tracking-widest;
+}
+
+/* Status indicators */
+.status-active {
+  @apply relative;
+}
+
+.status-active::before {
+  content: "";
+  @apply absolute -left-3 top-1/2 -translate-y-1/2;
+  @apply w-1.5 h-1.5 rounded-full bg-cyan-400;
+  @apply animate-pulse;
+  box-shadow: 0 0 10px rgba(34, 211, 238, 1);
+}
