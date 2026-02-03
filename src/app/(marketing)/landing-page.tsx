@@ -18,6 +18,10 @@ import { SproutEIcon } from "@/components/game/SproutEIcon";
 import { HazardBlock } from "@/components/game/GameEntities";
 
 // ==============================================================================
+// PURPLE PROTOCOL - Primary brand color (used throughout components)
+// ==============================================================================
+
+// ==============================================================================
 // ANIME.JS INTERACTIVE LANDING PAGE - CYBERPUNK EXPERIENCE V2
 // Level 5 Intensity | Desktop First | "Drunk Grandma" Safe | AGGRESSIVE MODE
 // ==============================================================================
@@ -56,8 +60,157 @@ function GlobalAtmosphere() {
           0% { transform: translateY(0); }
           100% { transform: translateY(4px); }
         }
+        @keyframes shimmer {
+          0% { transform: translateX(-100%) rotate(25deg); }
+          100% { transform: translateX(200%) rotate(25deg); }
+        }
+        @keyframes float-shard {
+          0%, 100% { transform: translateY(0) translateX(0); opacity: 0.3; }
+          25% { transform: translateY(-20px) translateX(10px); opacity: 0.6; }
+          50% { transform: translateY(-10px) translateX(-5px); opacity: 0.4; }
+          75% { transform: translateY(-30px) translateX(15px); opacity: 0.5; }
+        }
+        @keyframes pulse-readout {
+          0%, 100% { opacity: 0.05; }
+          50% { opacity: 0.08; }
+        }
       `}</style>
     </>
+  );
+}
+
+// ------------------------------------------------------------------------------
+// DIGITAL DUST / DATA SHARDS - Environmental Storytelling
+// ------------------------------------------------------------------------------
+
+const DATA_SHARDS = Array.from({ length: 40 }, (_, i) => ({
+  id: i,
+  x: Math.random() * 100,
+  y: Math.random() * 100,
+  size: Math.random() * 3 + 1,
+  duration: Math.random() * 20 + 15,
+  delay: Math.random() * 10,
+}));
+
+function DataShards() {
+  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+  
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      setMousePos({ x: e.clientX, y: e.clientY });
+    };
+    window.addEventListener('mousemove', handleMouseMove);
+    return () => window.removeEventListener('mousemove', handleMouseMove);
+  }, []);
+
+  return (
+    <div className="fixed inset-0 pointer-events-none z-[9990] overflow-hidden">
+      {DATA_SHARDS.map((shard) => {
+        const dx = (mousePos.x / window.innerWidth - 0.5) * 30;
+        const dy = (mousePos.y / window.innerHeight - 0.5) * 30;
+        return (
+          <div
+            key={shard.id}
+            className="absolute bg-violet-500/40 rounded-sm"
+            style={{
+              left: `${shard.x}%`,
+              top: `${shard.y}%`,
+              width: `${shard.size}px`,
+              height: `${shard.size}px`,
+              animation: `float-shard ${shard.duration}s ease-in-out infinite`,
+              animationDelay: `${shard.delay}s`,
+              transform: `translate(${dx * (shard.id % 3 + 1) * 0.3}px, ${dy * (shard.id % 3 + 1) * 0.3}px)`,
+              transition: 'transform 0.3s ease-out',
+              boxShadow: '0 0 4px rgba(139, 92, 246, 0.3)',
+            }}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------------------
+// GHOST UI READOUTS - Technical Overlays
+// ------------------------------------------------------------------------------
+
+const READOUT_VALUES = [
+  ['LINK_STATUS', 'STABLE', 'ACTIVE', 'SYNCED'],
+  ['BUFFER_LOAD', '98%', '94%', '99%'],
+  ['DECRYPT_LEVEL', '04', '07', '02'],
+  ['NEURAL_SYNC', 'ONLINE', 'READY', 'LOCKED'],
+];
+
+function GhostReadouts() {
+  const [values, setValues] = useState(READOUT_VALUES.map(v => v[1]));
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setValues(prev => prev.map((_, i) => {
+        const options = READOUT_VALUES[i];
+        return options[Math.floor(Math.random() * (options.length - 1)) + 1];
+      }));
+    }, 10000);
+    return () => clearInterval(interval);
+  }, []);
+
+  return (
+    <>
+      {/* Top Left */}
+      <div className="fixed top-24 left-6 z-[9989] font-mono text-[9px] tracking-widest text-violet-500/[0.05] uppercase animate-[pulse-readout_4s_ease-in-out_infinite]">
+        <div>{READOUT_VALUES[0][0]}: {values[0]}</div>
+        <div>{READOUT_VALUES[1][0]}: {values[1]}</div>
+      </div>
+      {/* Top Right */}
+      <div className="fixed top-24 right-6 z-[9989] font-mono text-[9px] tracking-widest text-violet-500/[0.05] uppercase text-right animate-[pulse-readout_4s_ease-in-out_infinite]">
+        <div>{READOUT_VALUES[2][0]}: {values[2]}</div>
+        <div>{READOUT_VALUES[3][0]}: {values[3]}</div>
+      </div>
+      {/* Bottom Left */}
+      <div className="fixed bottom-24 left-6 z-[9989] font-mono text-[9px] tracking-widest text-violet-500/[0.05] uppercase animate-[pulse-readout_4s_ease-in-out_infinite]">
+        <div>CORE_TEMP: NOMINAL</div>
+        <div>LATENCY: 24MS</div>
+      </div>
+      {/* Bottom Right */}
+      <div className="fixed bottom-24 right-6 z-[9989] font-mono text-[9px] tracking-widest text-violet-500/[0.05] uppercase text-right animate-[pulse-readout_4s_ease-in-out_infinite]">
+        <div>BUILD: 2026.02.04</div>
+        <div>SPROUTSLY_OS v2.4</div>
+      </div>
+    </>
+  );
+}
+
+// ------------------------------------------------------------------------------
+// SHIMMER CTA BUTTON - Purple to Emerald gradient with light streak
+// ------------------------------------------------------------------------------
+
+function ShimmerCTA({ children, href, variant = 'primary', className = '' }: { 
+  children: React.ReactNode; 
+  href: string; 
+  variant?: 'primary' | 'secondary';
+  className?: string;
+}) {
+  const isPrimary = variant === 'primary';
+  
+  return (
+    <Link
+      href={href}
+      className={`relative overflow-hidden inline-flex items-center gap-3 font-black uppercase tracking-widest rounded-sm transition-all group ${
+        isPrimary 
+          ? 'px-12 py-5 bg-gradient-to-r from-violet-600 via-purple-500 to-emerald-500 text-white text-sm hover:shadow-[0_0_50px_rgba(139,92,246,0.5)]'
+          : 'px-8 py-4 bg-emerald-500 text-slate-950 text-xs hover:shadow-[0_0_40px_rgba(16,185,129,0.4)]'
+      } ${className}`}
+    >
+      {/* Shimmer Effect */}
+      <span 
+        className="absolute inset-0 w-[200%] bg-gradient-to-r from-transparent via-white/30 to-transparent"
+        style={{
+          animation: 'shimmer 3s ease-in-out infinite',
+          animationDelay: '1s',
+        }}
+      />
+      <span className="relative z-10 flex items-center gap-3">{children}</span>
+    </Link>
   );
 }
 
@@ -190,9 +343,15 @@ export default function LandingPage() {
   const [hasInteracted, setHasInteracted] = useState(false);
 
   return (
-    <div className="relative w-full bg-slate-950 overflow-hidden text-slate-200 selection:bg-emerald-500/30">
+    <div className="relative w-full bg-slate-950 overflow-hidden text-slate-200 selection:bg-violet-500/30">
       {/* Global CRT Atmosphere */}
       <GlobalAtmosphere />
+      
+      {/* Digital Dust - Environmental Storytelling */}
+      <DataShards />
+      
+      {/* Ghost UI Readouts */}
+      <GhostReadouts />
       
       <Navbar />
       <main className="relative w-full overflow-y-scroll snap-y snap-mandatory scroll-smooth h-screen no-scrollbar">
@@ -203,22 +362,23 @@ export default function LandingPage() {
         <PlaygroundVignette onInteract={() => setHasInteracted(true)} />
       </main>
       
-      {/* Floating Glitch CTA - Appears after ANY interaction */}
+      {/* Floating Shimmer CTA - Appears after ANY interaction */}
       <AnimatePresence>
         {hasInteracted && (
           <motion.div
             initial={{ opacity: 0, y: 50, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 50 }}
-            className="fixed bottom-8 right-8 z-[9990]"
+            className="fixed bottom-8 right-8 z-[9995]"
           >
-            <GlitchButton
+            <ShimmerCTA
               href="/auth/sign-up"
-              className="px-8 py-4 bg-emerald-500 text-slate-950 text-xs font-black uppercase tracking-widest rounded-sm shadow-[0_0_40px_rgba(16,185,129,0.4)] hover:shadow-[0_0_60px_rgba(16,185,129,0.6)] transition-all flex items-center gap-2"
+              variant="secondary"
+              className="shadow-[0_0_40px_rgba(16,185,129,0.4)]"
             >
               <Zap className="w-4 h-4 fill-slate-950" />
               CREATE AGENT PROFILE
-            </GlitchButton>
+            </ShimmerCTA>
           </motion.div>
         )}
       </AnimatePresence>
@@ -243,27 +403,28 @@ function Navbar() {
 
   return (
     <nav className={`fixed top-0 left-0 right-0 z-[9999] flex justify-between items-center px-8 lg:px-16 py-5 transition-all duration-500 ${
-      scrolled ? 'bg-slate-950/95 backdrop-blur-xl border-b border-emerald-500/10' : 'bg-transparent'
+      scrolled ? 'bg-slate-950/95 backdrop-blur-xl border-b border-violet-500/10' : 'bg-transparent'
     }`}>
       <Link href="/" className="font-black tracking-tighter text-2xl uppercase text-slate-200 flex items-center gap-3 group">
-        <div className="w-3 h-3 bg-emerald-500 rounded-sm group-hover:shadow-[0_0_20px_rgba(16,185,129,0.6)] transition-all" />
+        <div className="w-3 h-3 bg-violet-500 rounded-sm group-hover:shadow-[0_0_20px_rgba(139,92,246,0.6)] transition-all" />
         SPROUTLY
       </Link>
 
       <div className="flex items-center gap-8">
         <Link 
           href="/auth/sign-in" 
-          className="text-xs font-bold uppercase tracking-[0.2em] text-slate-400 hover:text-emerald-400 transition-colors hidden md:block"
+          className="text-xs font-bold uppercase tracking-[0.2em] text-slate-400 hover:text-violet-400 transition-colors hidden md:block"
         >
           LOG_IN
         </Link>
-        <Link
+        <ShimmerCTA
           href="/auth/sign-up"
-          className="px-8 py-3 bg-emerald-500 text-slate-950 text-xs font-black uppercase tracking-widest rounded-sm hover:shadow-[0_0_30px_rgba(52,211,153,0.5)] hover:bg-emerald-400 transition-all flex items-center gap-2"
+          variant="secondary"
+          className="px-6 py-3 text-xs"
         >
           <Zap className="w-4 h-4 fill-slate-950" />
           START FREE
-        </Link>
+        </ShimmerCTA>
       </div>
     </nav>
   );
@@ -326,15 +487,15 @@ function HeroSection() {
       });
     }
 
-    // Animate nodes expanding from center
+    // Animate nodes expanding from center - 2 SECOND RULE
     anime({
       targets: nodes,
       x: () => Math.random() * canvas.width,
       y: () => Math.random() * canvas.height,
       opacity: () => Math.random() * 0.5 + 0.3,
-      duration: 2000,
-      easing: 'easeOutExpo',
-      delay: anime.stagger(30),
+      duration: 1200, // Faster expansion
+      easing: 'easeOutExpo', // High-velocity exit
+      delay: anime.stagger(15), // Tighter stagger
       complete: () => setIsLoaded(true)
     });
 
@@ -343,8 +504,8 @@ function HeroSection() {
     const animate = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      // Draw connections
-      ctx.strokeStyle = 'rgba(16, 185, 129, 0.1)';
+      // Draw connections - PURPLE PROTOCOL
+      ctx.strokeStyle = 'rgba(139, 92, 246, 0.1)';
       ctx.lineWidth = 1;
 
       for (let i = 0; i < nodes.length; i++) {
@@ -355,7 +516,7 @@ function HeroSection() {
 
           if (distance < connectionDistance) {
             const opacity = (1 - distance / connectionDistance) * 0.15;
-            ctx.strokeStyle = `rgba(16, 185, 129, ${opacity})`;
+            ctx.strokeStyle = `rgba(139, 92, 246, ${opacity})`; // PURPLE
             ctx.beginPath();
             ctx.moveTo(nodes[i].x, nodes[i].y);
             ctx.lineTo(nodes[j].x, nodes[j].y);
@@ -378,17 +539,17 @@ function HeroSection() {
         node.pulsePhase += 0.02;
         const pulse = Math.sin(node.pulsePhase) * 0.3 + 0.7;
 
-        // Draw node
+        // Draw node - PURPLE PROTOCOL
         ctx.beginPath();
         ctx.arc(node.x, node.y, node.radius * pulse, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(16, 185, 129, ${node.opacity * pulse})`;
+        ctx.fillStyle = `rgba(139, 92, 246, ${node.opacity * pulse})`;
         ctx.fill();
 
         // Glow effect for some nodes
         if (index % 5 === 0) {
           ctx.beginPath();
           ctx.arc(node.x, node.y, node.radius * 3, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(16, 185, 129, ${node.opacity * 0.1 * pulse})`;
+          ctx.fillStyle = `rgba(139, 92, 246, ${node.opacity * 0.1 * pulse})`;
           ctx.fill();
         }
       });
@@ -404,35 +565,35 @@ function HeroSection() {
     };
   }, []);
 
-  // Text reveal animation
+  // Text reveal animation - 2 SECOND RULE
   useEffect(() => {
     if (!isLoaded) return;
 
     const timeline = anime.timeline({
-      easing: 'easeOutQuad'
+      easing: 'easeOutExpo' // High-velocity easing
     });
 
     timeline
       .add({
         targets: subtitleRef.current,
         opacity: [0, 1],
-        translateY: [30, 0],
-        duration: 800
+        translateY: [20, 0],
+        duration: 400 // Snappier
       })
       .add({
         targets: titleRef.current?.querySelectorAll('.char'),
         opacity: [0, 1],
-        translateY: [50, 0],
-        duration: 600,
-        delay: anime.stagger(40)
-      }, '-=400')
+        translateY: [30, 0],
+        duration: 300,
+        delay: anime.stagger(20) // Tighter stagger
+      }, '-=200')
       .add({
         targets: ctaRef.current,
         opacity: [0, 1],
-        translateY: [20, 0],
-        scale: [0.9, 1],
-        duration: 600
-      }, '-=200');
+        translateY: [15, 0],
+        scale: [0.95, 1],
+        duration: 400
+      }, '-=100');
   }, [isLoaded]);
 
   return (
@@ -443,14 +604,14 @@ function HeroSection() {
         className="absolute inset-0 pointer-events-none"
       />
 
-      {/* Central Glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-emerald-500/5 blur-[150px] rounded-full pointer-events-none" />
+      {/* Central Glow - PURPLE PROTOCOL */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-violet-500/10 blur-[150px] rounded-full pointer-events-none" />
 
       {/* Content */}
       <div className="relative z-10 text-center px-6">
         <div 
           ref={subtitleRef}
-          className="text-xs font-bold uppercase tracking-[0.5em] text-emerald-400 mb-8 opacity-0"
+          className="text-xs font-bold uppercase tracking-[0.5em] text-violet-400 mb-8 opacity-0"
         >
           {CONTENT.hero.subtitle}
         </div>
@@ -462,7 +623,7 @@ function HeroSection() {
                 <span key={i} className="char inline-block opacity-0">{char}</span>
               ))}
             </span>
-            <span className="block text-emerald-400">
+            <span className="block text-violet-400">
               {CONTENT.hero.title_2.split('').map((char, i) => (
                 <span key={i} className="char inline-block opacity-0">{char === ' ' ? '\u00A0' : char}</span>
               ))}
@@ -471,13 +632,10 @@ function HeroSection() {
         </div>
 
         <div ref={ctaRef} className="opacity-0">
-          <Link
-            href="/auth/sign-up"
-            className="inline-flex items-center gap-3 px-12 py-5 bg-emerald-500 text-slate-950 text-sm font-black uppercase tracking-widest rounded-sm hover:shadow-[0_0_50px_rgba(52,211,153,0.4)] hover:bg-emerald-400 transition-all group"
-          >
-            <Play className="w-5 h-5 fill-slate-950 group-hover:scale-110 transition-transform" />
+          <ShimmerCTA href="/auth/sign-up" variant="primary">
+            <Play className="w-5 h-5 fill-white group-hover:scale-110 transition-transform" />
             {CONTENT.hero.cta}
-          </Link>
+          </ShimmerCTA>
         </div>
       </div>
 
@@ -485,7 +643,7 @@ function HeroSection() {
       <motion.div 
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 2.5 }}
+        transition={{ delay: 1.8 }} // Faster appearance
         className="absolute bottom-12 flex flex-col items-center gap-4"
       >
         <span className="text-[10px] text-slate-500 uppercase tracking-[0.4em]">Scroll to explore</span>
@@ -493,7 +651,7 @@ function HeroSection() {
           animate={{ y: [0, 8, 0] }}
           transition={{ duration: 1.5, repeat: Infinity }}
         >
-          <ChevronDown className="w-5 h-5 text-emerald-500/50" />
+          <ChevronDown className="w-5 h-5 text-violet-500/50" />
         </motion.div>
       </motion.div>
     </section>
@@ -1179,8 +1337,8 @@ function TypewriterVignette({ onInteract }: { onInteract: () => void }) {
   const [showOutput, setShowOutput] = useState(false);
   const [hasStarted, setHasStarted] = useState(false);
 
-  // Real code from the typewriter app
-  const codeTokens = [
+  // Real code from the typewriter app - memoized to prevent re-renders
+  const codeTokens = React.useMemo(() => [
     { text: 'name', type: 'variable' },
     { text: ' = ', type: 'operator' },
     { text: '"Zara"', type: 'string' },
@@ -1194,7 +1352,7 @@ function TypewriterVignette({ onInteract }: { onInteract: () => void }) {
     { text: '(', type: 'normal' },
     { text: '"Nice to meet you!"', type: 'string' },
     { text: ')', type: 'normal' },
-  ];
+  ], []);
 
   const totalChars = codeTokens.reduce((acc, token) => acc + token.text.length, 0);
 
@@ -1291,6 +1449,38 @@ function TypewriterVignette({ onInteract }: { onInteract: () => void }) {
     return elements;
   };
 
+  // Track recent chars for echo effect
+  const [echoChars, setEchoChars] = useState<{char: string, index: number, time: number}[]>([]);
+  
+  // Add echo when typing
+  useEffect(() => {
+    if (typedChars > 0 && isTyping) {
+      // Get the current character
+      let count = 0;
+      for (const token of codeTokens) {
+        if (count + token.text.length >= typedChars) {
+          const charIndex = typedChars - count - 1;
+          if (charIndex >= 0 && charIndex < token.text.length) {
+            const char = token.text[charIndex];
+            if (char && char !== '\n') {
+              setEchoChars(prev => [...prev.slice(-5), { char, index: typedChars, time: Date.now() }]);
+            }
+          }
+          break;
+        }
+        count += token.text.length;
+      }
+    }
+  }, [typedChars, isTyping, codeTokens]);
+  
+  // Clean up old echoes
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setEchoChars(prev => prev.filter(e => Date.now() - e.time < 300));
+    }, 50);
+    return () => clearInterval(interval);
+  }, []);
+
   return (
     <section 
       ref={sectionRef}
@@ -1377,10 +1567,31 @@ function TypewriterVignette({ onInteract }: { onInteract: () => void }) {
             </div>
           </div>
 
-          {/* Code Area */}
-          <div className="p-6 font-[family-name:var(--font-jetbrains-mono)] text-2xl lg:text-3xl leading-relaxed min-h-[280px] tracking-[0.02em]">
+          {/* Code Area - with Shadow-Code Echo */}
+          <div className="p-6 font-[family-name:var(--font-jetbrains-mono)] text-2xl lg:text-3xl leading-relaxed min-h-[280px] tracking-[0.02em] relative">
+            {/* Echo Layer - Purple afterimage */}
+            <div className="absolute inset-6 pointer-events-none">
+              {echoChars.map((echo, i) => {
+                const age = Date.now() - echo.time;
+                const opacity = Math.max(0, 1 - age / 300);
+                return (
+                  <span 
+                    key={`${echo.index}-${i}`}
+                    className="absolute text-violet-500 blur-[1px] transition-opacity duration-300"
+                    style={{ 
+                      opacity: opacity * 0.6,
+                      left: `${(echo.index % 20) * 0.8}em`,
+                      top: `${Math.floor(echo.index / 20) * 1.6}em`,
+                    }}
+                  >
+                    {echo.char}
+                  </span>
+                );
+              })}
+            </div>
+            
             {typedChars > 0 ? (
-              <pre className="whitespace-pre-wrap">
+              <pre className="whitespace-pre-wrap relative z-10">
                 {renderTypedCode()}
                 {isTyping && (
                   <span className="inline-block w-3 h-8 bg-amber-400 ml-0.5 animate-pulse" />
@@ -1743,52 +1954,67 @@ function PlaygroundVignette({ onInteract }: { onInteract: () => void }) {
             )}
           </div>
 
-          {/* Output Panel with Parallax Grid */}
+          {/* Output Panel with Parallax Grid + 3D Tilt */}
           <div 
             className={`relative bg-slate-950/90 backdrop-blur-xl border-2 rounded-2xl overflow-hidden cursor-pointer transition-all duration-500 ${
               isClicked 
                 ? 'border-blue-500/50 shadow-[0_0_60px_rgba(59,130,246,0.3)]' 
                 : 'border-slate-700/50 hover:border-blue-500/40'
             }`}
+            style={{
+              perspective: '1000px',
+              transformStyle: 'preserve-3d',
+            }}
             onClick={handleClick}
           >
-            {/* Parallax Grid Background */}
+            {/* 3D Tilt Container */}
             <div 
-              ref={gridBgRef}
-              className="absolute inset-0 opacity-20 pointer-events-none transition-transform duration-100"
+              className="w-full h-full transition-transform duration-300"
               style={{
-                backgroundImage: `
-                  linear-gradient(rgba(59, 130, 246, 0.3) 1px, transparent 1px),
-                  linear-gradient(90deg, rgba(59, 130, 246, 0.3) 1px, transparent 1px)
-                `,
-                backgroundSize: '40px 40px',
-                transform: `translate(${mousePos.x}px, ${mousePos.y}px)`,
+                transform: isClicked 
+                  ? `rotateX(8deg) rotateY(${mousePos.x * 0.3}deg)` 
+                  : 'rotateX(0deg)',
+                transformStyle: 'preserve-3d',
               }}
-            />
-            
-            <div className="px-5 py-3 bg-slate-900/80 border-b border-slate-800 relative z-10 flex items-center justify-between">
-              <span className="text-[10px] text-slate-500 font-[family-name:var(--font-jetbrains-mono)] uppercase tracking-widest">output</span>
-              {isClicked && (
-                <span className="text-[9px] text-emerald-400 font-mono">EXECUTION COMPLETE</span>
+            >
+              {/* Parallax Grid Background */}
+              <div 
+                ref={gridBgRef}
+                className="absolute inset-0 opacity-20 pointer-events-none transition-transform duration-100"
+                style={{
+                  backgroundImage: `
+                    linear-gradient(rgba(59, 130, 246, 0.3) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(59, 130, 246, 0.3) 1px, transparent 1px)
+                  `,
+                  backgroundSize: '40px 40px',
+                  transform: `translate(${mousePos.x}px, ${mousePos.y}px)`,
+                }}
+              />
+              
+              <div className="px-5 py-3 bg-slate-900/80 border-b border-slate-800 relative z-10 flex items-center justify-between">
+                <span className="text-[10px] text-slate-500 font-[family-name:var(--font-jetbrains-mono)] uppercase tracking-widest">output</span>
+                {isClicked && (
+                  <span className="text-[9px] text-emerald-400 font-mono">EXECUTION COMPLETE</span>
+                )}
+              </div>
+              <canvas 
+                ref={canvasRef}
+                className="w-full h-[calc(100%-48px)] relative z-10"
+              />
+              {!isClicked && (
+                <div className="absolute inset-0 flex items-center justify-center z-20">
+                  <div className="text-center">
+                    <motion.div
+                      animate={{ scale: [1, 1.1, 1] }}
+                      transition={{ duration: 2, repeat: Infinity }}
+                    >
+                      <Terminal className="w-16 h-16 text-blue-500/40 mx-auto mb-4" />
+                    </motion.div>
+                    <span className="text-xs text-slate-500 uppercase tracking-widest">Click to execute</span>
+                  </div>
+                </div>
               )}
             </div>
-            <canvas 
-              ref={canvasRef}
-              className="w-full h-[calc(100%-48px)] relative z-10"
-            />
-            {!isClicked && (
-              <div className="absolute inset-0 flex items-center justify-center z-20">
-                <div className="text-center">
-                  <motion.div
-                    animate={{ scale: [1, 1.1, 1] }}
-                    transition={{ duration: 2, repeat: Infinity }}
-                  >
-                    <Terminal className="w-16 h-16 text-blue-500/40 mx-auto mb-4" />
-                  </motion.div>
-                  <span className="text-xs text-slate-500 uppercase tracking-widest">Click to execute</span>
-                </div>
-              </div>
-            )}
           </div>
         </div>
 
