@@ -690,6 +690,7 @@ const LEVEL_CONFIG = {
     { x: 0, y: 2 }, { x: 1, y: 2 }, 
     { x: 3, y: 2 }, { x: 4, y: 2 },
   ],
+  star: { x: 2, y: 4 }, // Neural Node position
 };
 
 // Solution for Level A-6: 
@@ -713,6 +714,9 @@ function GameHubVignette({ onInteract }: { onInteract: () => void }) {
   const [robot, setRobot] = useState<{ x: number; y: number; dir: Direction }>(LEVEL_CONFIG.start);
   const [completed, setCompleted] = useState(false);
   const [currentCommand, setCurrentCommand] = useState('');
+  const [terminalLogs, setTerminalLogs] = useState<{text: string, type: 'info' | 'success' | 'system'}[]>([]);
+  const [starCollected, setStarCollected] = useState(false);
+  const [currentCmdIndex, setCurrentCmdIndex] = useState(-1);
   const gridRef = useRef<HTMLDivElement>(null);
 
   // Level A-6 Solution Commands (11 optimal moves)
@@ -767,14 +771,28 @@ function GameHubVignette({ onInteract }: { onInteract: () => void }) {
   const executeCommands = useCallback(async () => {
     if (isAnimating || completed || !cellsSpawned) return;
     setIsAnimating(true);
+    setStarCollected(false);
     onInteract();
+
+    // Initialize terminal
+    setTerminalLogs([
+      { text: 'System initialized. Focus Mode active.', type: 'system' },
+      { text: 'Compiling script...', type: 'info' },
+    ]);
 
     let currentRobot: { x: number; y: number; dir: Direction } = { ...LEVEL_CONFIG.start };
     setRobot(currentRobot);
 
+    await new Promise(r => setTimeout(r, 600));
+    setTerminalLogs(prev => [...prev, { text: 'Executing commands...', type: 'system' }]);
+
     for (let i = 0; i < SOLUTION_COMMANDS.length; i++) {
       const cmd = SOLUTION_COMMANDS[i];
       setCurrentCommand(cmd);
+      setCurrentCmdIndex(i);
+      
+      // Add command to terminal
+      setTerminalLogs(prev => [...prev, { text: `> ${cmd}`, type: 'info' }]);
       
       await new Promise(r => setTimeout(r, 400));
 
@@ -788,6 +806,12 @@ function GameHubVignette({ onInteract }: { onInteract: () => void }) {
       }
       
       setRobot({ ...currentRobot });
+
+      // Check for star collection
+      if (currentRobot.x === LEVEL_CONFIG.star.x && currentRobot.y === LEVEL_CONFIG.star.y && !starCollected) {
+        setStarCollected(true);
+        setTerminalLogs(prev => [...prev, { text: 'Neural Node Synchronized.', type: 'success' }]);
+      }
       
       // Pulse animation on current cell
       const cellIdx = currentRobot.y * 5 + currentRobot.x;
@@ -802,6 +826,11 @@ function GameHubVignette({ onInteract }: { onInteract: () => void }) {
     }
 
     setCurrentCommand('MISSION_COMPLETE');
+    setCurrentCmdIndex(-1);
+    setTerminalLogs(prev => [...prev, 
+      { text: 'TARGET REACHED: Mission complete.', type: 'success' },
+      { text: 'All systems nominal.', type: 'system' }
+    ]);
     setCompleted(true);
     setIsAnimating(false);
 
@@ -818,12 +847,15 @@ function GameHubVignette({ onInteract }: { onInteract: () => void }) {
         easing: 'easeOutQuad'
       });
     }
-  }, [isAnimating, completed, cellsSpawned, SOLUTION_COMMANDS, onInteract]);
+  }, [isAnimating, completed, cellsSpawned, SOLUTION_COMMANDS, onInteract, starCollected]);
 
   const handleReset = () => {
     setRobot(LEVEL_CONFIG.start);
     setCompleted(false);
     setCurrentCommand('');
+    setTerminalLogs([]);
+    setStarCollected(false);
+    setCurrentCmdIndex(-1);
   };
 
   const isHazard = (x: number, y: number) => 
@@ -832,6 +864,7 @@ function GameHubVignette({ onInteract }: { onInteract: () => void }) {
   const getCellContent = (x: number, y: number) => {
     const isRobotHere = robot.x === x && robot.y === y;
     const isTarget = LEVEL_CONFIG.target.x === x && LEVEL_CONFIG.target.y === y;
+    const isStar = LEVEL_CONFIG.star.x === x && LEVEL_CONFIG.star.y === y && !starCollected;
 
     if (isRobotHere) {
       // Use the REAL SproutEIcon with direction
@@ -848,19 +881,25 @@ function GameHubVignette({ onInteract }: { onInteract: () => void }) {
     }
 
     if (isTarget) {
-      // Match the REAL game target - green circle with pulsing ring
+      // Match the REAL game target - exact dimensions from CommandCenter
+      return (
+        <div className="relative flex items-center justify-center">
+          <div className="w-8 h-8 rounded-full border-2 border-emerald-500/40" />
+          <div className="absolute w-4 h-4 rounded-full bg-emerald-500 shadow-[0_0_15px_#10b981]" />
+          <div className="absolute w-8 h-8 rounded-full bg-emerald-500/30 animate-ping" style={{ animationDuration: '2s' }} />
+        </div>
+      );
+    }
+
+    if (isStar) {
+      // Neural Node - exact styling from CommandCenter
       return (
         <motion.div 
-          className="relative w-full h-full flex items-center justify-center"
-          animate={{ scale: [1, 1.05, 1] }}
-          transition={{ duration: 2, repeat: Infinity }}
+          animate={{ scale: [1, 1.2, 1], rotate: [45, 225, 405] }}
+          transition={{ duration: 3, repeat: Infinity }}
+          className="w-5 h-5 border-2 border-sky-400 rotate-45 flex items-center justify-center shadow-[0_0_15px_rgba(56,189,248,0.3)]"
         >
-          {/* Outer ring */}
-          <div className="absolute w-12 h-12 rounded-full border-2 border-emerald-500/40" />
-          {/* Inner solid circle */}
-          <div className="w-7 h-7 rounded-full bg-emerald-500 shadow-[0_0_25px_rgba(16,185,129,0.8)]" />
-          {/* Pulse effect */}
-          <div className="absolute w-12 h-12 rounded-full border border-emerald-500/30 animate-ping" style={{ animationDuration: '2s' }} />
+          <div className="w-1.5 h-1.5 bg-sky-400 blur-[1px]" />
         </motion.div>
       );
     }
@@ -876,90 +915,132 @@ function GameHubVignette({ onInteract }: { onInteract: () => void }) {
       {/* Purple accent background */}
       <div className="absolute top-1/2 right-0 w-[700px] h-[700px] bg-purple-500/10 blur-[180px] rounded-full pointer-events-none" />
 
-      <div className="w-full max-w-7xl px-8 lg:px-16 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+      <div className="w-full max-w-7xl px-8 lg:px-16 grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
         
-        {/* Left: REAL GAME Grid */}
-        <div className="relative order-2 lg:order-1 flex items-center justify-center">
+        {/* Left: Game Grid + Terminal */}
+        <div className="relative order-2 lg:order-1 flex flex-col gap-4">
           
-          {/* Grid Container */}
-          <div 
-            ref={gridRef}
-            onClick={executeCommands}
-            className={`relative bg-slate-950/80 backdrop-blur-xl border-2 rounded-2xl p-6 cursor-pointer transition-all duration-500 ${
-              completed 
-                ? 'border-purple-500 shadow-[0_0_60px_rgba(168,85,247,0.4)]' 
-                : 'border-purple-500/30 hover:border-purple-500/60 hover:shadow-[0_0_40px_rgba(168,85,247,0.3)]'
-            }`}
-          >
-            {/* Status Data Labels */}
-            <div className="absolute -top-3 -left-3 bg-slate-900 border border-purple-500/30 rounded px-2 py-1">
-              <span className="text-[8px] text-purple-400 font-mono">LATENCY: 12ms</span>
-            </div>
-            <div className="absolute -top-3 -right-3 bg-slate-900 border border-emerald-500/30 rounded px-2 py-1">
-              <span className="text-[8px] text-emerald-400 font-mono">SYNC: 100%</span>
-            </div>
-            <div className="absolute -bottom-3 -left-3 bg-slate-900 border border-slate-700 rounded px-2 py-1">
-              <span className="text-[8px] text-slate-500 font-mono">PACKET_LOSS: 0%</span>
-            </div>
-            <div className="absolute -bottom-3 -right-3 bg-slate-900 border border-slate-700 rounded px-2 py-1">
-              <span className="text-[8px] text-slate-500 font-mono">NODE: ALPHA-6</span>
-            </div>
+          {/* Grid + Terminal Row */}
+          <div className="flex gap-4 items-start">
+            
+            {/* Grid Container */}
+            <div 
+              ref={gridRef}
+              onClick={executeCommands}
+              className={`relative bg-slate-950/80 backdrop-blur-xl border-2 rounded-2xl p-4 cursor-pointer transition-all duration-500 flex-shrink-0 ${
+                completed 
+                  ? 'border-purple-500 shadow-[0_0_60px_rgba(168,85,247,0.4)]' 
+                  : 'border-purple-500/30 hover:border-purple-500/60 hover:shadow-[0_0_40px_rgba(168,85,247,0.3)]'
+              }`}
+            >
+              {/* Grid Header */}
+              <div className="flex items-center justify-between mb-3 pb-3 border-b border-purple-500/20">
+                <span className="text-[10px] text-purple-400 font-bold uppercase tracking-widest">LEVEL_06</span>
+                <div className="flex gap-1">
+                  <div className="w-2 h-2 bg-emerald-400 rounded-full animate-pulse" />
+                  <div className="w-2 h-2 bg-purple-400 rounded-full" />
+                </div>
+              </div>
 
-            {/* Grid Header */}
-            <div className="flex items-center justify-between mb-5 pb-4 border-b border-purple-500/20">
-              <span className="text-[11px] text-purple-400 font-bold uppercase tracking-widest">SECTOR_ALPHA // LEVEL_06</span>
-              <div className="flex gap-1.5">
-                <div className="w-2.5 h-2.5 bg-emerald-400 rounded-full animate-pulse shadow-[0_0_8px_rgba(52,211,153,0.8)]" />
-                <div className="w-2.5 h-2.5 bg-purple-400 rounded-full" />
-                <div className="w-2.5 h-2.5 bg-purple-400/50 rounded-full" />
+              {/* 5x5 Grid - Using REAL game components */}
+              <div className="grid grid-cols-5 gap-1.5">
+                {Array.from({ length: 25 }).map((_, idx) => {
+                  const x = idx % 5;
+                  const y = Math.floor(idx / 5);
+                  const hazard = isHazard(x, y);
+                  const isTargetCell = x === LEVEL_CONFIG.target.x && y === LEVEL_CONFIG.target.y;
+                  
+                  return (
+                    <div
+                      key={idx}
+                      ref={el => { gridCellsRef.current[idx] = el; }}
+                      className={`w-12 h-12 lg:w-14 lg:h-14 rounded-xl flex items-center justify-center transition-all duration-200 opacity-0 relative overflow-hidden ${
+                        isTargetCell
+                          ? 'bg-emerald-500/10 border border-emerald-500/30'
+                          : !hazard 
+                            ? 'bg-slate-800/60 border border-slate-700/40'
+                            : 'border border-transparent'
+                      }`}
+                    >
+                      {hazard && <HazardBlock active={true} />}
+                      {getCellContent(x, y)}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Command Display */}
+              <div className="mt-3 pt-3 border-t border-purple-500/20">
+                <span className="text-[9px] text-slate-500 font-mono uppercase">
+                  {completed ? '✓ COMPLETE' : isAnimating ? currentCommand : 'CLICK TO RUN'}
+                </span>
               </div>
             </div>
 
-            {/* 5x5 Grid - Using REAL game components */}
-            <div className="grid grid-cols-5 gap-2">
-              {Array.from({ length: 25 }).map((_, idx) => {
-                const x = idx % 5;
-                const y = Math.floor(idx / 5);
-                const hazard = isHazard(x, y);
-                const isTargetCell = x === LEVEL_CONFIG.target.x && y === LEVEL_CONFIG.target.y;
-                
-                return (
-                  <div
-                    key={idx}
-                    ref={el => { gridCellsRef.current[idx] = el; }}
-                    className={`w-14 h-14 lg:w-[72px] lg:h-[72px] rounded-2xl flex items-center justify-center transition-all duration-200 opacity-0 relative overflow-hidden ${
-                      isTargetCell
-                        ? 'bg-emerald-500/10 border border-emerald-500/30'
-                        : !hazard 
-                          ? 'bg-slate-800/60 border border-slate-700/40'
-                          : 'border border-transparent rounded-xl'
-                    }`}
-                  >
-                    {/* Render HazardBlock as background for hazard cells */}
-                    {hazard && <HazardBlock active={true} />}
-                    {getCellContent(x, y)}
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Command Display */}
-            <div className="mt-5 pt-4 border-t border-purple-500/20">
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] text-slate-500 font-mono uppercase">
-                  {completed ? 'MISSION_COMPLETE' : isAnimating ? currentCommand : 'CLICK_TO_EXECUTE'}
-                </span>
-                {completed && (
-                  <motion.span 
-                    className="text-[10px] text-emerald-400 font-bold uppercase flex items-center gap-1"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                  >
-                    <span className="w-2 h-2 bg-emerald-400 rounded-full animate-pulse" />
-                    SUCCESS
-                  </motion.span>
+            {/* Terminal Panel - Like in real game */}
+            <div className="flex-1 bg-slate-950/90 border border-slate-700/50 rounded-lg overflow-hidden min-h-[320px] max-h-[400px]">
+              {/* Terminal Header */}
+              <div className="flex items-center gap-2 px-3 py-2 bg-slate-900/80 border-b border-slate-700/50">
+                <div className="flex gap-1">
+                  <div className="w-2.5 h-2.5 rounded-full bg-red-500/80" />
+                  <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/80" />
+                  <div className="w-2.5 h-2.5 rounded-full bg-emerald-500/80" />
+                </div>
+                <span className="text-[10px] text-cyan-400 font-mono uppercase tracking-wider">{'>'}_SYSTEM OUTPUT</span>
+              </div>
+              
+              {/* Terminal Content */}
+              <div className="p-3 font-mono text-[11px] space-y-1 overflow-y-auto max-h-[340px]">
+                {terminalLogs.length === 0 ? (
+                  <div className="text-slate-600 italic">Click grid to execute...</div>
+                ) : (
+                  terminalLogs.map((log, i) => (
+                    <div 
+                      key={i} 
+                      className={`${
+                        log.type === 'success' ? 'text-emerald-400' : 
+                        log.type === 'system' ? 'text-yellow-400' : 
+                        'text-slate-400'
+                      }`}
+                    >
+                      {log.text}
+                    </div>
+                  ))
+                )}
+                {isAnimating && (
+                  <div className="text-cyan-400 animate-pulse">_</div>
                 )}
               </div>
+            </div>
+          </div>
+
+          {/* Code Panel Below */}
+          <div className="bg-slate-950/90 border border-slate-700/50 rounded-lg overflow-hidden">
+            {/* Code Header */}
+            <div className="flex items-center gap-2 px-3 py-2 bg-slate-900/80 border-b border-slate-700/50">
+              <Terminal className="w-3.5 h-3.5 text-cyan-400" />
+              <span className="text-[10px] text-cyan-400 font-mono uppercase tracking-wider">NEURAL_SCRIPT.PY</span>
+            </div>
+            
+            {/* Code Content - Show commands with highlighting */}
+            <div className="p-3 font-mono text-[11px] space-y-0.5">
+              <div className="text-slate-500"># MISSION: CHOKEPOINT EXTRACTION</div>
+              <div className="text-slate-500"># Navigate through the gap in the hazard wall</div>
+              <div className="h-2" />
+              {SOLUTION_COMMANDS.map((cmd, i) => (
+                <div 
+                  key={i} 
+                  className={`transition-all duration-200 ${
+                    currentCmdIndex === i 
+                      ? 'text-cyan-400 bg-cyan-500/10 -mx-3 px-3 py-0.5' 
+                      : currentCmdIndex > i 
+                        ? 'text-slate-600' 
+                        : 'text-purple-400'
+                  }`}
+                >
+                  {cmd}
+                </div>
+              ))}
             </div>
           </div>
 
@@ -967,7 +1048,7 @@ function GameHubVignette({ onInteract }: { onInteract: () => void }) {
           {completed && (
             <button
               onClick={handleReset}
-              className="absolute -bottom-2 left-1/2 -translate-x-1/2 text-xs text-slate-500 hover:text-purple-400 transition-colors uppercase tracking-widest"
+              className="text-xs text-slate-500 hover:text-purple-400 transition-colors uppercase tracking-widest text-center"
             >
               Reset Demo
             </button>
