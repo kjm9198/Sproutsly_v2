@@ -343,8 +343,8 @@ function MissionsContent() {
                         <span className="text-slate-400 font-mono font-bold">{user?.progress?.totalXP || 0} XP</span>
                       </div>
                       <div className="flex items-center gap-2 lg:gap-3 text-sm lg:text-base">
-                        <span className="text-yellow-400 text-lg">★</span>
-                        <span className="text-slate-400 font-mono font-bold">{totalStars}</span>
+                        <div className="w-3 h-3 lg:w-4 lg:h-4 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.6)]" />
+                        <span className="text-slate-400 font-mono font-bold">{totalStars} <span className="text-[10px] text-slate-500">NODES</span></span>
                       </div>
                     </div>
                   </div>
@@ -410,12 +410,15 @@ function MissionsContent() {
                                 </div>
                             </div>
 
-                            {/* Stars indicator (Bottom) */}
+                            {/* Nodes Secured indicator (Bottom) */}
                             {status === 'completed' && (
-                              <div className="absolute bottom-4 left-0 right-0 flex justify-center gap-1.5">
-                                {[1, 2, 3].map((i) => (
-                                  <span key={i} className="text-yellow-400 text-sm drop-shadow-[0_0_5px_rgba(250,204,21,0.8)]">★</span>
-                                ))}
+                              <div className="absolute bottom-4 left-0 right-0 flex flex-col items-center gap-1">
+                                <div className="flex justify-center gap-1">
+                                  {[1, 2, 3].map((i) => (
+                                    <div key={i} className="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.8)]" />
+                                  ))}
+                                </div>
+                                <span className="text-[8px] font-mono text-emerald-400/80 uppercase tracking-wider">NODES SECURED</span>
                               </div>
                             )}
                             

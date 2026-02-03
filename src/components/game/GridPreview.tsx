@@ -89,11 +89,11 @@ export default function GridPreview({ levelId, config: propConfig }: GridPreview
               )}
               {isStar && (
                 <motion.div 
-                  animate={{ scale: [1, 1.2, 1], rotate: [45, 225, 405] }}
-                  transition={{ duration: 3, repeat: Infinity }}
-                  className="w-5 h-5 border-2 border-sky-400 rotate-45 flex items-center justify-center shadow-[0_0_15px_rgba(56,189,248,0.3)]"
+                  animate={{ scale: [1, 1.2, 1], opacity: [0.8, 1, 0.8] }}
+                  transition={{ duration: 2, repeat: Infinity }}
+                  className="w-4 h-4 rounded-full bg-emerald-400 flex items-center justify-center shadow-[0_0_12px_rgba(52,211,153,0.6)]"
                 >
-                  <div className="w-1.5 h-1.5 bg-sky-400 blur-[1px]" />
+                  <div className="w-1.5 h-1.5 bg-white rounded-full" />
                 </motion.div>
               )}
               {isSword && (

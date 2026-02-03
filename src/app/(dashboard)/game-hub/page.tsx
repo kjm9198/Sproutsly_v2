@@ -33,7 +33,7 @@ const SECTORS = [
   { id: 5, key: "f", name: "ZETA", title: "Algorithms", color: "violet", icon: Star },
 ];
 
-const LEVELS_PER_SECTOR = 20;
+const LEVELS_PER_SECTOR = 10;
 
 const useGameProgression = () => useQuery(api.functions.getGameProgression) || [];
 
@@ -49,6 +49,14 @@ export default function GameHubPage() {
   const isCompleted = useMemo(() => {
     return (levelId: string) => {
       return gameProgression.some(p => p.gameId === "basic-movement" && p.levelId === levelId && p.completed);
+    };
+  }, [gameProgression]);
+
+  // Helper to get nodes collected for a level (stars -> nodes conversion)
+  const getNodesCollected = useMemo(() => {
+    return (levelId: string): number => {
+      const prog = gameProgression.find(p => p.gameId === "basic-movement" && p.levelId === levelId);
+      return prog?.stars ?? 0;
     };
   }, [gameProgression]);
 
@@ -68,8 +76,8 @@ export default function GameHubPage() {
       }
 
       // 2. Premium Check
-      // Sector A (0) is free. Sector B (1) levels 1-10 are free.
-      const isFreeLevel = selectedSector === 0 || (selectedSector === 1 && levelNum <= 10);
+      // Sectors 0 (Alpha) and 1 (Beta) are free now (10 levels each)
+      const isFreeLevel = selectedSector <= 1;
       const premiumLock = !isFreeLevel && !isPremium;
 
       // 3. Progression Check (Sequential)
@@ -83,7 +91,8 @@ export default function GameHubPage() {
               prevId = `${sector.key}-${levelNum - 1}`;
           } else if (selectedSector > 0) {
               const prevSector = SECTORS[selectedSector - 1];
-              prevId = `${prevSector.key}-20`;
+              // Previous sector's last level (now 10 instead of 20)
+              prevId = `${prevSector.key}-${LEVELS_PER_SECTOR}`;
           }
           
           if (prevId && !isCompleted(prevId)) {
@@ -104,11 +113,17 @@ export default function GameHubPage() {
     router.push(`/game-hub/${levelId}`);
   };
 
+  // Calculate stats
+  const completedCount = levels.filter(l => isCompleted(l.id)).length;
+  const totalCount = LEVELS_PER_SECTOR;
+  const totalNodes = gameProgression.reduce((sum, p) => sum + (p.stars || 0), 0);
+
   return (
-    <div className="flex-1 flex flex-col relative">
+    // VIEWPORT-FIT: h-full to fit within layout container, overflow-hidden to prevent scroll
+    <div className="h-full w-full flex flex-col overflow-hidden relative">
       {/* Blueprint Grid Background */}
       <motion.div 
-        className="absolute inset-0 pointer-events-none opacity-[0.03] z-0"
+        className="absolute inset-0 pointer-events-none opacity-[0.02] z-0"
         animate={{
           backgroundPositionX: `${-selectedSector * 50}px`,
           backgroundPositionY: `${-selectedSector * 30}px`
@@ -116,130 +131,166 @@ export default function GameHubPage() {
         transition={{ duration: 0.8, ease: "easeInOut" }}
         style={{
           backgroundImage: 'linear-gradient(#4f46e5 1px, transparent 1px), linear-gradient(90deg, #4f46e5 1px, transparent 1px)',
-          backgroundSize: '60px 60px'
+          backgroundSize: '50px 50px'
         }}
       />
 
-      {/* Stats - Floating Top Right */}
-      <div className="absolute top-8 right-8 flex items-center gap-6 z-20">
-          <div className="hidden lg:flex flex-col items-end">
-             <span className="text-[10px] text-slate-500 font-bold tracking-widest uppercase">Global Rank</span>
-             <span className="text-lg text-white font-black italic">TOP 4%</span>
-          </div>
-          <div className="h-8 w-px bg-white/10 hidden lg:block" />
-          <div className="flex items-center gap-3">
-             <Zap className="w-5 h-5 text-amber-400" />
-             <span className="text-xl font-black text-white">{user?.progress?.totalXP || 0} <span className="text-xs text-slate-500 font-normal ml-1">XP</span></span>
-          </div>
-      </div>
-
-      {/* Main Content Area */}
-      <main className="flex-1 flex flex-col pt-8 px-8 w-full overflow-hidden z-10">
+      {/* MAIN CONTENT - Removed overflow-y-auto to lock scroll, added centering */}
+      <main className="flex-1 flex flex-col pt-4 lg:pt-8 pb-24 px-3 lg:px-8 max-w-[1920px] mx-auto w-full relative">
         
-        {/* Header Section */}
-        <div className="flex items-center justify-between mb-2 w-full shrink-0">
-            <div className="flex items-center gap-4">
-                <div className="w-10 h-10 bg-indigo-500/10 border border-indigo-500/30 rounded-sm flex items-center justify-center">
-                    <Trophy className="w-5 h-5 text-indigo-400" />
-                </div>
-                <div>
-                   <h1 className="text-3xl font-black tracking-tight text-white uppercase leading-none">GAME HUB</h1>
-                   <p className="text-slate-500 font-mono text-[10px] tracking-widest hidden md:block mt-2">
-                      SECTOR: {SECTORS[selectedSector].name} {/* {SECTORS[selectedSector].title} */}
-                   </p>
-                </div>
+        {/* Top Header Bar */}
+        <div className="z-50 bg-[#020617]/95 backdrop-blur-sm border-b border-white/5 rounded-lg p-2 lg:p-4 mb-4">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 lg:gap-0">
+            {/* Left Side: Title */}
+            <div className="flex flex-col lg:flex-row gap-4 lg:gap-6 lg:items-center">
+              <h1 className="text-2xl lg:text-3xl font-black tracking-tighter text-white uppercase">
+                GAME HUB
+              </h1>
+              <div className="hidden lg:block h-8 w-px bg-white/10" />
+              
+              <span className="hidden lg:inline-block text-slate-500 font-mono text-sm tracking-widest">
+                SECTOR: {SECTORS[selectedSector].name}
+              </span>
             </div>
-            {/* Empty div to keep spacing since stats moved */}
-            <div />
+
+            {/* Right Side: Stats */}
+            <div className="flex items-center gap-6 lg:gap-10">
+              <div className="flex items-center gap-2 lg:gap-3 text-sm lg:text-base">
+                <Trophy className="w-4 h-4 lg:w-5 lg:h-5 text-indigo-400" />
+                <span className="text-slate-400 font-mono font-bold">{completedCount}/{totalCount}</span>
+              </div>
+              <div className="flex items-center gap-2 lg:gap-3 text-sm lg:text-base">
+                <Zap className="w-4 h-4 lg:w-5 lg:h-5 text-purple-400" />
+                <span className="text-slate-400 font-mono font-bold">{user?.progress?.totalXP || 0} XP</span>
+              </div>
+              <div className="flex items-center gap-2 lg:gap-3 text-sm lg:text-base">
+                <div className="w-3 h-3 lg:w-4 lg:h-4 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.6)]" />
+                <span className="text-slate-400 font-mono font-bold">{totalNodes} <span className="text-[10px] text-slate-500">NODES</span></span>
+              </div>
+            </div>
+          </div>
         </div>
 
-        {/* Level Grid Section - Centered */}
-        <div className="flex-1 flex items-center justify-center overflow-hidden py-4">
-            <AnimatePresence mode="wait">
-                <motion.div 
-                    key={selectedSector}
-                    initial={{ opacity: 0, scale: 0.98, y: 10 }}
-                    animate={{ opacity: 1, scale: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 1.02, y: -10 }}
-                    className="grid grid-cols-5 gap-3 lg:gap-5 w-fit mx-auto p-4"
-                >
-                    {levels.map((level, idx) => (
-                        <motion.button
-                            key={level.id}
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: (idx % 10) * 0.02 }}
-                            onClick={() => !level.isLocked && handleSelectLevel(level.id)}
-                            className={`
-                                w-[130px] h-[150px] lg:w-[150px] lg:h-[180px] rounded-sm bg-slate-900/60 border border-white/10 
-                                flex flex-col items-center justify-center group relative
-                                transition-all duration-300 backdrop-blur-md shrink-0
-                                ${level.isLocked 
-                                    ? 'opacity-30 grayscale cursor-not-allowed' 
-                                    : 'hover:border-indigo-500 hover:shadow-[0_0_30px_rgba(99,102,241,0.2)] hover:-translate-y-1 cursor-pointer'
-                                }
-                            `}
-                        >
-                            {/* Node Header */}
-                            <div className="absolute top-0 inset-x-0 h-8 border-b border-white/5 bg-white/5 flex items-center justify-center">
-                                <span className="text-[10px] text-slate-400 font-mono font-bold tracking-[0.2em]">
-                                  NODE {selectedSector+1}-{level.level}
-                                </span>
-                            </div>
+        {/* Level Grid - Centered in remaining space */}
+        <section className="flex-1 flex items-center justify-center relative z-10 w-full mb-16">
+          <AnimatePresence mode="wait">
+            <motion.div 
+              key={selectedSector}
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 1.05 }}
+              transition={{ duration: 0.3 }}
+              className="w-full flex flex-wrap items-center justify-center gap-4 lg:gap-8 max-w-[1400px] mx-auto"
+            >
+              {levels.map((level, idx) => {
+                const levelTitle = `Level ${selectedSector + 1}-${level.level}`;
+                
+                return (
+                  <button
+                    key={level.id}
+                    onClick={() => !level.isLocked && handleSelectLevel(level.id)}
+                    disabled={level.isLocked}
+                    className={`
+                      w-36 h-48 lg:w-44 lg:h-52 rounded-lg bg-slate-900/80 border border-white/10 
+                      flex flex-col items-center justify-center group cursor-pointer relative
+                      transition-all duration-300 overflow-hidden backdrop-blur-md
+                      ${
+                        level.isLocked
+                          ? 'opacity-40 cursor-not-allowed grayscale'
+                          : 'hover:border-indigo-500 hover:shadow-[0_0_25px_rgba(99,102,241,0.3)] hover:-translate-y-1'
+                      }
+                    `}
+                  >
+                    {/* Node Header - Stage Number */}
+                    <div className="absolute top-0 inset-x-0 h-8 border-b border-white/5 bg-white/5 flex items-center justify-center">
+                      <span className="text-[10px] lg:text-xs text-slate-400 font-mono font-bold tracking-widest uppercase">
+                        {levelTitle}
+                      </span>
+                    </div>
 
-                            {/* Center Icon */}
-                            <div className="flex-1 flex items-center justify-center relative w-full group-hover:scale-110 transition-transform duration-500">
-                                <div className={`absolute inset-0 bg-radial-gradient from-indigo-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500`} />
-                                {level.isPremium ? (
-                                    <div className="flex flex-col items-center gap-1">
-                                        <Crown className="w-5 h-5 lg:w-7 lg:h-7 text-amber-500 shadow-[0_0_15px_rgba(245,158,11,0.5)]" />
-                                        <span className="text-[9px] font-bold text-amber-500 uppercase tracking-tighter">Premium</span>
-                                    </div>
-                                ) : level.isLocked ? (
-                                    <Lock className="w-5 h-5 lg:w-7 lg:h-7 text-slate-600" />
-                                ) : (
-                                    <Target className="w-8 h-8 lg:w-10 lg:h-10 text-indigo-400 drop-shadow-[0_0_10px_rgba(99,102,241,0.5)]" />
-                                )}
-                            </div>
+                    {/* Center Icon */}
+                    <div className="flex-1 flex flex-col items-center justify-center pt-6 relative w-full group-hover:scale-110 transition-transform duration-500">
+                      <div className="absolute inset-0 bg-radial-gradient from-indigo-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                      
+                      {level.isPremium ? (
+                        <Crown className="w-8 h-8 lg:w-10 lg:h-10 text-amber-500 drop-shadow-[0_0_10px_rgba(245,158,11,0.6)] relative z-10" />
+                      ) : level.isLocked ? (
+                        <Lock className="w-6 h-6 lg:w-8 lg:h-8 text-slate-600 relative z-10" />
+                      ) : (
+                        <Target className="w-8 h-8 lg:w-10 lg:h-10 text-indigo-400 drop-shadow-[0_0_8px_rgba(99,102,241,0.6)] relative z-10" />
+                      )}
+                      
+                      <div className="mt-3 px-4 text-center relative z-10">
+                        <span className="text-[9px] lg:text-[10px] font-black text-white/80 uppercase italic tracking-tighter leading-none group-hover:text-white transition-colors">
+                          {SECTORS[selectedSector].title}
+                        </span>
+                      </div>
+                    </div>
 
-                            {/* Status Dots */}
-                            {!level.isLocked && (
-                                <div className="absolute top-2 right-2 w-1 h-1 lg:w-1.5 lg:h-1.5 rounded-full bg-indigo-500 shadow-[0_0_8px_rgba(99,102,241,0.8)]" />
-                            )}
-                            {isCompleted(level.id) && (
-                                <div className="absolute top-2 left-2 flex gap-0.5">
-                                    <div className="w-1 h-1 rounded-full bg-emerald-500 shadow-[0_0_5px_rgba(16,185,129,0.8)]" />
-                                </div>
-                            )}
-                        </motion.button>
-                    ))}
-                </motion.div>
-            </AnimatePresence>
-        </div>
-      </main>
+                    {/* Nodes Secured indicator (Bottom) */}
+                    {isCompleted(level.id) && (
+                      <div className="absolute bottom-3 left-0 right-0 flex flex-col items-center gap-1">
+                        <div className="flex justify-center gap-1">
+                          {[1, 2, 3].map((i) => (
+                            <div 
+                              key={i} 
+                              className={`w-2 h-2 rounded-full ${
+                                i <= getNodesCollected(level.id)
+                                  ? 'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.8)]'
+                                  : 'bg-slate-600/50'
+                              }`}
+                            />
+                          ))}
+                        </div>
+                        <span className="text-[7px] font-mono text-emerald-400/80 uppercase tracking-wider">NODES SECURED</span>
+                      </div>
+                    )}
+                    
+                    {/* Lock overlay */}
+                    {level.isLocked && (
+                      <div className="absolute inset-0 bg-black/60 backdrop-blur-[2px] flex items-center justify-center">
+                        <Lock className="w-6 h-6 text-slate-500" />
+                      </div>
+                    )}
+                    
+                    {/* Active Indicator (Top Right Corner) */}
+                    {!level.isLocked && (
+                      <div className={`absolute top-2 right-2 w-1.5 h-1.5 rounded-full ${
+                        isCompleted(level.id)
+                          ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]'
+                          : 'bg-blue-400 animate-pulse shadow-[0_0_8px_rgba(96,165,250,0.8)]'
+                      }`} />
+                    )}
+                  </button>
+                );
+              })}
+            </motion.div>
+          </AnimatePresence>
+        </section>
 
-      {/* Sector Selector Footer */}
-      <footer className="h-28 border-t border-white/5 flex items-center justify-center gap-4 lg:gap-8 z-40 bg-white/[0.02] backdrop-blur-xl px-6 shrink-0 mt-auto">
+        {/* SECTOR TOGGLE - Footer positioned absolutely within content area */}
+        <footer className="absolute bottom-0 left-0 right-0 h-20 lg:h-24 border-t border-white/5 flex items-center justify-center gap-6 lg:gap-12 z-40 bg-slate-900/90 backdrop-blur-xl px-6 shadow-[0_-10px_40px_rgba(0,0,0,0.5)]">
           {SECTORS.map((sector) => (
-             <button
-                key={sector.id}
-                onClick={() => setSelectedSector(sector.id)}
-                className={`
-                    flex items-center gap-3 lg:gap-4 px-4 lg:px-6 py-3 rounded-sm border transition-all shrink-0
-                    ${selectedSector === sector.id
-                        ? 'bg-indigo-500/20 border-indigo-500/30 text-indigo-400 shadow-[0_0_20px_rgba(99,102,241,0.2)]'
-                        : 'border-transparent text-slate-500 hover:text-slate-300 hover:bg-white/5'
-                    }
-                `}
-             >
-                <div className={`w-2 h-2 lg:w-3 lg:h-3 rounded-full ${selectedSector === sector.id ? 'bg-indigo-400 animate-pulse' : 'bg-slate-700'}`} />
-                <div className="flex flex-col items-start leading-none">
-                   <span className="text-[10px] lg:text-xs opacity-40 tracking-widest font-bold uppercase">Sector</span>
-                   <span className="text-sm lg:text-base font-black tracking-wider uppercase">{sector.name}</span>
-                </div>
-             </button>
+            <button
+              key={sector.id}
+              onClick={() => setSelectedSector(sector.id)}
+              className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all shrink-0 ${
+                selectedSector === sector.id
+                  ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 shadow-[0_0_15px_rgba(99,102,241,0.2)]'
+                  : 'text-slate-500 hover:text-slate-300 hover:bg-white/5'
+              }`}
+            >
+              <div className={`w-2 h-2 lg:w-3 lg:h-3 rounded-full ${
+                selectedSector === sector.id ? 'bg-indigo-400 animate-pulse' : 'bg-slate-600'
+              }`} />
+              <div className="flex flex-col items-start leading-none">
+                <span className="text-xs lg:text-sm opacity-50 tracking-widest font-mono uppercase">Sector</span>
+                <span className="text-sm lg:text-base font-black tracking-wider uppercase">{sector.name}</span>
+              </div>
+            </button>
           ))}
-      </footer>
+        </footer>
+      </main>
     </div>
   );
 }

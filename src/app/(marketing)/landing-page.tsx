@@ -3,217 +3,159 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
-import { MiniDraggableMission } from '@/components/landing/MiniDraggableMission';
-
-import { SystemIntegratingScanner } from '@/components/landing/SystemScanner';
-import { Level4Demo } from '@/components/landing/Level4Demo';
+import { 
+  Terminal, 
+  Gamepad2, 
+  Keyboard, 
+  Box, 
+  Zap, 
+  CheckCircle2, 
+  ArrowRight 
+} from 'lucide-react';
 
 // ----------------------------------------------------------------------
 // TYPES & CONTENT
 // ----------------------------------------------------------------------
 
-type Lang = 'en' | 'pl' | 'vn';
+type Lang = 'en';
 
 const CONTENT = {
   en: {
     hero: {
       title_1: "GROW",
       title_2: "TOGETHER",
-      scroll: "Scroll to Initialize"
+      scroll: "SCROLL TO INITIALIZE"
     },
-    bento: {
-      sub: "Module_02 // Mission_Integration",
-      arena: {
-        hover: "Connect to Neural Arena",
-      },
+    modules: {
+      title: "MASTER THE CODE",
       mission: {
-        title: "Mini Mission",
+        title: "LEARN PROTOCOLS",
+        desc: "Interactive coding missions."
       },
-      levels: {
-        status: "STATUS: ACTIVE",
-        count: "80",
-        desc: "Missions are strictly sequential. Python foundations to Data Engineering."
+      game: {
+        title: "SOLVE LOGIC",
+        desc: "Visual puzzle algorithms."
       },
-      auth: {
-        signin: "Sign In",
-        join: "Join"
+      type: {
+        title: "NEURAL SPEED",
+        desc: "High-velocity syntax drills."
+      },
+      lab: {
+        title: "SANDBOX LAB",
+        desc: "Unrestricted Python environment."
       }
-    }
-  },
-  pl: {
-    hero: {
-      title_1: "ROSNĄĆ",
-      title_2: "RAZEM",
-      scroll: "Przewiń aby rozpocząć"
     },
-    bento: {
-      sub: "Moduł_02 // Integracja_Misji",
-      arena: {
-        hover: "Połącz z Areną Neuralną",
+    pricing: {
+      title: "UPGRADE SYSTEM",
+      free: {
+        name: "CADET",
+        price: "$0",
+        features: ["Access to Sector Alpha", "Basic Missions", "Public Profile"]
       },
-      mission: {
-        title: "Mini Misja",
+      pro: {
+        name: "COMMANDER",
+        price: "$12",
+        features: ["All Sectors Unlocked", "Advanced Game Hub", "Private Sandbox", "Priority Support"]
       },
-      levels: {
-        status: "STATUS: AKTYWNY",
-        count: "80",
-        desc: "Misje są ściśle sekwencyjne. Od podstaw Pythona do Inżynierii Danych."
-      },
-      auth: {
-        signin: "Zaloguj",
-        join: "Dołącz"
-      }
-    }
-  },
-  vn: {
-    hero: {
-      title_1: "PHÁT TRIỂN",
-      title_2: "CÙNG NHAU",
-      scroll: "Cuộn để Khởi tạo"
-    },
-    bento: {
-      sub: "Mô-đun_02 // Tích_hợp_Nhiệm_vụ",
-      arena: {
-        hover: "Kết nối Đấu trường",
-      },
-      mission: {
-        title: "Nhiệm vụ Nhỏ",
-      },
-      levels: {
-        status: "TRẠNG THÁI: HOẠT ĐỘNG",
-        count: "80",
-        desc: "Các nhiệm vụ theo trình tự nghiêm ngặt. Từ cơ bản Python đến Kỹ thuật Dữ liệu."
-      },
-      auth: {
-        signin: "Đăng Nhập",
-        join: "Tham Gia"
-      }
+      cta: "INITIALIZE UPGRADE"
     }
   }
 };
 
 // ----------------------------------------------------------------------
-// PAGE 3: LEGAL & ROADMAP
+// PAGE 3: PRICING / UPGRADE
 // ----------------------------------------------------------------------
 
-// ----------------------------------------------------------------------
-// PAGE 3: FINAL CONVERSION (UNIFIED TERMINAL)
-// ----------------------------------------------------------------------
+function PricingPage() {
+  const t = CONTENT.en.pricing;
 
-interface Page3Props {
-  isLevelComplete: boolean;
-  onBackToGame: () => void;
-}
-
-function FinalConversionPage({ isLevelComplete, onBackToGame }: Page3Props) {
   return (
-    <section className="h-screen w-full snap-start flex flex-col items-center justify-center bg-background relative overflow-hidden p-6 lg:p-12 pt-32">
+    <section className="h-screen w-full snap-start flex flex-col items-center justify-center bg-slate-950 relative overflow-hidden p-6 lg:p-12 pt-32">
       
-      {/* Dynamic Background Glow: Cyan if success, Dimmed if pending */}
-      <div className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-200 h-125 blur-[150px] rounded-full pointer-events-none transition-colors duration-1000 ${isLevelComplete ? 'bg-cyan-400/20' : 'bg-slate-800/20'}`} />
+      {/* Background Grid */}
+      <div className="absolute inset-0 bg-[linear-gradient(rgba(16,185,129,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(16,185,129,0.03)_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_60%_at_50%_50%,#000_70%,transparent_100%)] pointer-events-none" />
 
-      <div className="max-w-6xl w-full grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-24 items-center z-10">
+      <motion.div 
+        initial={{ opacity: 0, y: 30 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.8 }}
+        className="text-center mb-16 relative z-10"
+      >
+        <h2 className="text-4xl lg:text-5xl font-black uppercase tracking-tighter text-slate-200 mb-4">
+          {t.title}
+        </h2>
+        <div className="h-1 w-24 bg-emerald-500 mx-auto rounded-full" />
+      </motion.div>
+
+      <div className="flex flex-col lg:flex-row gap-8 lg:gap-12 w-full max-w-5xl z-10">
         
-        {/* LEFT COLUMN: Mission Status / Context */}
-        <div className="space-y-8">
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8 }}
-          >
-            {isLevelComplete ? (
-              <div className="space-y-4">
-                <span className="text-emerald-400 text-xs tracking-[0.4em] uppercase">SECTOR GAMMA // STATUS: VERIFIED</span>
-                <h2 className="text-[6vw] font-black uppercase leading-[0.85] text-slate-200">
-                  LEVEL 04 <br/> <span className="text-cyan-400">COMPLETE</span>
-                </h2>
-                <p className="text-slate-500 text-xs uppercase tracking-widest max-w-sm">
-                  Your progress is cached. Establish your Neural Link to save 450 XP and unlock the next module.
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                <span className="text-slate-700 text-xs tracking-[0.4em] uppercase">STATUS: GUEST_ACCESS</span>
-                <h2 className="text-[6vw] font-black uppercase leading-[0.85] text-slate-800">
-                  GROW <br/> TOGETHER
-                </h2>
-                <p className="text-slate-500 text-xs uppercase tracking-widest max-w-sm">
-                  Join the SPROUTSLY sequence. You can complete your missions at any time from your dashboard.
-                </p>
-              </div>
-            )}
-          </motion.div>
-
-          {/* Mission Stats (Fills the "Missing" space) */}
-          <div className="grid grid-cols-2 gap-4">
-             <div className="bg-slate-900/30 border border-slate-800/50 p-6 rounded-sm">
-                <div className="text-[10px] text-slate-500 uppercase mb-2">Current XP</div>
-                <div className={`text-3xl font-black ${isLevelComplete ? 'text-cyan-400' : 'text-slate-800'}`}>
-                  {isLevelComplete ? '450' : '000'}
-                </div>
-             </div>
-             <div className="bg-slate-900/30 border border-slate-800/50 p-6 rounded-sm">
-                <div className="text-[10px] text-slate-500 uppercase mb-2">Total Modules</div>
-                <div className="text-3xl font-black text-slate-400">80</div>
-             </div>
-          </div>
-        </div>
-
-        {/* RIGHT COLUMN: The Registration Terminal (Always Available) */}
+        {/* FREE PLAN */}
         <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          className="bg-slate-900/20 border border-slate-800/50 backdrop-blur-3xl rounded-sm p-10 lg:p-12 shadow-2xl relative"
+          whileHover={{ y: -8 }}
+          className="flex-1 bg-slate-900/40 border border-slate-800 p-8 lg:p-10 rounded-lg backdrop-blur-sm hover:border-slate-700 transition-all group"
         >
-          {/* Header for the Terminal */}
-          <div className="flex items-center justify-between mb-10 border-b border-slate-800 pb-6">
-            <div className="flex gap-2">
-                <div className="w-2 h-2 rounded-full bg-red-500/50" />
-                <div className="w-2 h-2 rounded-full bg-yellow-500/50" />
-                <div className="w-2 h-2 rounded-full bg-green-500/50" />
+          <div className="flex justify-between items-start mb-8">
+            <div>
+              <h3 className="text-xl font-bold text-slate-400 uppercase tracking-widest mb-2">{t.free.name}</h3>
+              <div className="text-3xl font-black text-slate-200">{t.free.price}</div>
             </div>
-            <span className="text-[10px] text-slate-700 uppercase tracking-widest">PROFILE_INIT</span>
+            <div className="p-3 bg-slate-800 rounded-lg">
+              <Zap className="w-6 h-6 text-slate-500" />
+            </div>
+          </div>
+          <ul className="space-y-4 mb-10">
+            {t.free.features.map((feat, i) => (
+              <li key={i} className="flex items-center gap-3 text-slate-400 text-sm font-mono">
+                <div className="w-1.5 h-1.5 rounded-full bg-slate-600" />
+                {feat}
+              </li>
+            ))}
+          </ul>
+          <Link href="/auth/sign-up?plan=free" className="block w-full py-4 text-center border border-slate-700 text-slate-300 font-bold uppercase tracking-widest text-xs hover:bg-slate-800 transition-all rounded-sm">
+            ACCESS TERMINAL
+          </Link>
+        </motion.div>
+
+        {/* PRO PLAN */}
+        <motion.div 
+           whileHover={{ y: -8 }}
+           className="flex-1 bg-slate-900/60 border border-emerald-500/30 p-8 lg:p-10 rounded-lg backdrop-blur-sm relative overflow-hidden group shadow-[0_0_40px_rgba(16,185,129,0.05)] hover:shadow-[0_0_60px_rgba(16,185,129,0.1)] transition-all"
+        >
+          <div className="absolute top-0 right-0 p-4">
+             <div className="bg-emerald-500 text-slate-950 text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full">
+               RECOMMENDED
+             </div>
           </div>
 
-          <form className="space-y-6">
-            <div className="space-y-2">
-              <label className="text-[10px] text-cyan-400 uppercase tracking-widest ml-2 block">ACCESS_ID</label>
-              <input 
-                type="text" 
-                placeholder="choose_username" 
-                className="w-full bg-slate-900/40 border border-slate-800 rounded-sm px-6 py-4 focus:border-cyan-400/50 focus:bg-cyan-400/5 outline-none transition-all text-sm text-slate-200 placeholder:text-slate-700" 
-              />
+          <div className="flex justify-between items-start mb-8">
+            <div>
+              <h3 className="text-xl font-bold text-emerald-400 uppercase tracking-widest mb-2">{t.pro.name}</h3>
+              <div className="text-3xl font-black text-white">{t.pro.price}<span className="text-sm text-slate-500 font-normal"> / MO</span></div>
             </div>
-            <div className="space-y-2">
-              <label className="text-[10px] text-cyan-400 uppercase tracking-widest ml-2 block">NEURAL_LINK</label>
-              <input 
-                type="email" 
-                placeholder="email@address.com" 
-                className="w-full bg-slate-900/40 border border-slate-800 rounded-sm px-6 py-4 focus:border-cyan-400/50 focus:bg-cyan-400/5 outline-none transition-all text-sm text-slate-200 placeholder:text-slate-700" 
-              />
+            <div className="p-3 bg-emerald-500/10 rounded-lg border border-emerald-500/20">
+              <Zap className="w-6 h-6 text-emerald-400" />
             </div>
-
-            <button className="w-full py-5 bg-cyan-400 text-slate-950 font-black uppercase tracking-[0.2em] rounded-sm hover:shadow-[0_0_30px_rgba(34,211,238,0.5)] transition-all mt-4 cursor-pointer">
-              INITIALIZE PROFILE
-            </button>
-          </form>
-
-          {isLevelComplete && (
-            <div className="mt-6 flex items-center justify-center gap-2">
-               <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping shadow-[0_0_10px_rgba(52,211,153,1)]" />
-               <span className="text-[10px] text-emerald-400 uppercase tracking-widest">BONUS PROGRESS DETECTED</span>
-            </div>
-          )}
+          </div>
+          <ul className="space-y-4 mb-10">
+            {t.pro.features.map((feat, i) => (
+              <li key={i} className="flex items-center gap-3 text-emerald-100/80 text-sm font-mono">
+                <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                {feat}
+              </li>
+            ))}
+          </ul>
+          <Link href="/auth/sign-up?plan=pro" className="block w-full py-4 text-center bg-emerald-500 text-slate-950 font-black uppercase tracking-widest text-xs hover:bg-emerald-400 hover:shadow-[0_0_20px_rgba(52,211,153,0.5)] transition-all rounded-sm shine-effect">
+            {t.cta}
+          </Link>
         </motion.div>
 
       </div>
 
       {/* FOOTER */}
-      <footer className="absolute bottom-10 left-12 right-12 flex justify-between items-center border-t border-slate-800 pt-8 opacity-40">
-        <div className="text-[10px] uppercase tracking-widest text-slate-500">SPROUTSLY // GROW TOGETHER</div>
-        <div className="flex gap-6 text-[10px] uppercase tracking-widest text-slate-500">
-            <span>© 2026</span>
-            <Link href="/tos" className="hover:text-cyan-400 transition-colors">Terms</Link>
+      <footer className="absolute bottom-6 left-0 right-0 text-center opacity-30">
+        <div className="text-[10px] uppercase tracking-widest text-slate-500">
+           SECURE CONNECTION // ENCRYPTED
         </div>
       </footer>
     </section>
@@ -226,21 +168,18 @@ function FinalConversionPage({ isLevelComplete, onBackToGame }: Page3Props) {
 
 export default function LandingPage() {
   const [lang, setLang] = useState<Lang>('en');
-  const [isLevelComplete, setIsLevelComplete] = useState(false);
+  // Removed unused state
+  // const [isLevelComplete, setIsLevelComplete] = useState(false);
   const t = CONTENT[lang];
-
-  const handleBackToGame = () => {
-    document.getElementById('bento-section')?.scrollIntoView({ behavior: 'smooth' });
-  };
   
   return (
-    <div className="relative h-screen w-full bg-background overflow-hidden">
+    <div className="relative h-screen w-full bg-slate-950 overflow-hidden text-slate-200 selection:bg-emerald-500/30">
         {/* SCROLL CONTAINER */}
-        <main className="relative h-full w-full overflow-y-scroll snap-y snap-mandatory text-foreground scroll-smooth">
-            <Navbar lang={lang} setLang={setLang} t={t} />
+        <main className="relative h-full w-full overflow-y-scroll snap-y snap-mandatory scroll-smooth no-scrollbar">
+            <Navbar t={t} />
             <HeroSection t={t.hero} />
-            <BentoSection t={t.bento} onLevelSuccess={() => setIsLevelComplete(true)} />
-            <FinalConversionPage isLevelComplete={isLevelComplete} onBackToGame={handleBackToGame} />
+            <ModulesSection t={t.modules} />
+            <PricingPage />
         </main>
     </div>
   );
@@ -250,41 +189,29 @@ export default function LandingPage() {
 // NAVBAR
 // ----------------------------------------------------------------------
 
-function Navbar({ lang, setLang, t }: { lang: Lang, setLang: (l: Lang) => void, t: any }) {
-  const toggleLang = () => {
-     if (lang === 'en') setLang('pl');
-     else if (lang === 'pl') setLang('vn');
-     else setLang('en');
-  }
-
+function Navbar({ t }: { t: any }) {
   return (
-    <nav className="fixed top-0 left-0 right-0 z-[9999] flex justify-between items-center px-8 py-6 bg-slate-950/80 backdrop-blur-xl border-b border-cyan-400/20">
+    <nav className="fixed top-0 left-0 right-0 z-[9999] flex justify-between items-center px-6 lg:px-12 py-6 bg-slate-950/90 backdrop-blur-xl border-b border-emerald-500/10">
       {/* Logo */}
-      <div className="font-black tracking-tighter text-2xl uppercase text-slate-200">
-        SPROUTLY<span className="text-cyan-400">.</span>
+      <div className="font-black tracking-tighter text-2xl uppercase text-slate-200 flex items-center gap-2">
+        <div className="w-3 h-3 bg-emerald-500 rounded-sm animate-pulse" />
+        SPROUTLY
       </div>
 
-      {/* Funnel Actions */}
-      <div className="flex items-center gap-8">
-        {/* Language Cycler */}
-        <button 
-          onClick={toggleLang}
-          className="text-sm font-bold uppercase tracking-widest text-slate-500 hover:text-cyan-400 transition-colors cursor-pointer w-12 text-center"
-        >
-          [{lang.toUpperCase()}]
-        </button>
-
+      {/* Actions */}
+      <div className="flex items-center gap-6 lg:gap-8">
         <Link 
           href="/auth/sign-in" 
-          className="text-sm font-bold uppercase tracking-[0.2em] text-slate-500 hover:text-cyan-400 transition-colors px-2"
+          className="text-xs font-bold uppercase tracking-[0.2em] text-slate-400 hover:text-emerald-400 transition-colors hidden md:block"
         >
-          {t.bento.auth.signin}
+          LOG_IN
         </Link>
         <Link
-            href="/auth/sign-up"
-            className="px-8 py-3 bg-cyan-400 text-slate-950 text-sm font-black uppercase tracking-widest rounded-sm hover:shadow-[0_0_20px_rgba(34,211,238,0.5)] transition-all"
+            href="/subscribe"
+            className="px-6 py-2.5 bg-emerald-500 text-slate-950 text-xs font-black uppercase tracking-widest rounded-sm hover:shadow-[0_0_20px_rgba(52,211,153,0.4)] transition-all flex items-center gap-2"
         >
-            {t.bento.auth.join}
+            <Zap className="w-3 h-3 fill-slate-950" />
+            UPGRADE
         </Link>
       </div>
     </nav>
@@ -299,7 +226,7 @@ function HeroSection({ t }: { t: typeof CONTENT.en.hero }) {
   return (
     <section className="h-screen w-full flex flex-col items-center justify-center relative snap-start snap-always pt-20">
       {/* Background soft glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-125 h-125 bg-cyan-400/10 blur-[120px] rounded-full pointer-events-none" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-125 h-125 bg-purple-500/10 blur-[120px] rounded-full pointer-events-none" />
       
       <motion.h1 
         initial={{ opacity: 0, scale: 0.9 }}
@@ -307,7 +234,7 @@ function HeroSection({ t }: { t: typeof CONTENT.en.hero }) {
         transition={{ duration: 1.5, ease: "easeOut" }}
         className="text-[12vw] font-black tracking-tighter text-slate-200 uppercase leading-none text-center z-10"
       >
-        {t.title_1} <br/> <span className="text-cyan-400 text-[14vw]">{t.title_2}</span>
+        {t.title_1} <br/> <span className="text-purple-400 text-[14vw]">{t.title_2}</span>
       </motion.h1>
       
       <motion.div 
@@ -317,120 +244,136 @@ function HeroSection({ t }: { t: typeof CONTENT.en.hero }) {
         className="absolute bottom-12 flex flex-col items-center gap-4"
       >
         <p className="text-[10px] text-slate-500 uppercase tracking-[0.5em]">{t.scroll}</p>
-        <div className="h-12 w-px bg-linear-to-b from-cyan-400 to-transparent animate-pulse" />
+        <div className="h-12 w-px bg-linear-to-b from-purple-400 to-transparent animate-pulse" />
       </motion.div>
     </section>
   );
 }
 
 // ----------------------------------------------------------------------
-// PAGE 2: BENTO GRID
+// PAGE 2: MODULES (THE BIG FOUR)
 // ----------------------------------------------------------------------
 
-function BentoSection({ t, onLevelSuccess }: { t: typeof CONTENT.en.bento, onLevelSuccess: () => void }) {
-  // Added pt-28 to clear fixed navbar
+function ModulesSection({ t }: { t: typeof CONTENT.en.modules }) {
   return (
-    <section id="bento-section" className="h-screen w-full p-6 pt-32 lg:p-12 lg:pt-36 flex flex-col snap-start snap-always overflow-hidden relative">
-        <div className="absolute inset-0 bg-linear-to-tr from-slate-950 via-slate-950/95 to-cyan-400/5 pointer-events-none -z-10" />
+    <section id="modules-section" className="h-screen w-full snap-start snap-always flex flex-col items-center justify-center p-6 lg:p-12 relative overflow-hidden bg-slate-950">
+        
+        {/* BIG TITLE */}
+        <motion.div 
+            initial={{ opacity: 0, y: 50 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8 }}
+            className="text-center mb-16 relative z-10"
+        >
+            <h2 className="text-[8vw] lg:text-[5vw] font-black uppercase leading-none tracking-tighter text-slate-200">
+                {t.title}
+            </h2>
+            <div className="absolute -inset-10 bg-emerald-500/10 blur-[100px] pointer-events-none rounded-full" />
+        </motion.div>
 
-        <div className="grid grid-cols-1 md:grid-cols-12 md:grid-rows-6 gap-4 h-full w-full max-w-400 mx-auto pb-4">
+        {/* 2x2 BENTO GRID */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-6 w-full max-w-5xl h-full max-h-[60vh] z-10">
             
-            {/* BIG BOX A: THE GAME DEMO (Hover to Activate) */}
-            <BentoBox className="md:col-span-4 md:row-span-3 bg-slate-900/20 border-slate-800/50 relative group overflow-hidden flex flex-col items-center justify-center p-0 cursor-crosshair">
-                 
-                 {/* Hover Overlay State */}
-                 <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-slate-950/90 backdrop-blur-sm transition-opacity duration-500 group-hover:opacity-0 group-hover:pointer-events-none">
-                     <div className="w-12 h-12 mb-4 border border-cyan-400/30 rounded-full flex items-center justify-center animate-pulse">
-                        <div className="w-2 h-2 bg-cyan-400 rounded-full shadow-[0_0_10px_rgba(34,211,238,1)]" />
-                     </div>
-                     <p className="text-[10px] text-cyan-400 uppercase tracking-[0.4em]">
-                        SECTOR ALPHA // HOVER TO ACTIVATE
-                     </p>
-                </div>
-                
-                {/* The Actual Game Component */}
-                <div className="w-full h-full opacity-40 group-hover:opacity-100 transition-opacity duration-700">
-                    <Level4Demo /> 
-                </div>
-            </BentoBox>
+            {/* 1. MISSIONS */}
+            <ModuleCard 
+                icon={Box} 
+                title={t.mission.title} 
+                desc={t.mission.desc}
+                bgClass="bg-emerald-500/5 hover:bg-emerald-500/10"
+                borderClass="border-emerald-500/20 hover:border-emerald-500/40"
+                iconColor="text-emerald-400"
+            />
 
-            {/* BIG BOX B: MAIN MISSION EDITOR (Playable) */}
-            <BentoBox className="md:col-span-8 md:row-span-4 bg-slate-900/20 border-slate-800/50 p-0 flex flex-col relative overflow-hidden group cursor-crosshair">
-                 {/* Hover Overlay State */}
-                 <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-slate-950/90 backdrop-blur-sm transition-opacity duration-500 group-hover:opacity-0 group-hover:pointer-events-none">
-                     <div className="w-12 h-12 mb-4 border border-cyan-400/30 rounded-full flex items-center justify-center animate-pulse">
-                        <div className="w-2 h-2 bg-cyan-400 rounded-full shadow-[0_0_10px_rgba(34,211,238,1)]" />
-                     </div>
-                     <p className="text-[10px] text-cyan-400 uppercase tracking-[0.4em]">
-                        SECTOR BETA // HOVER TO ACTIVATE
-                     </p>
+            {/* 2. GAME HUB */}
+            <ModuleCard 
+                icon={Gamepad2} 
+                title={t.game.title} 
+                desc={t.game.desc}
+                bgClass="bg-slate-900/40 hover:bg-slate-900/60"
+                borderClass="border-slate-800 hover:border-emerald-500/40"
+                iconColor="text-purple-400"
+            >
+                {/* Visual Hint for Game */}
+                <div className="absolute right-4 top-4 hidden lg:grid grid-cols-3 gap-1 opacity-20">
+                    <div className="w-2 h-2 bg-purple-400 rounded-full" />
+                    <div className="w-2 h-2 bg-slate-700 rounded-full" />
+                    <div className="w-2 h-2 bg-slate-700 rounded-full" />
+                    <div className="w-2 h-2 bg-slate-700 rounded-full" />
+                    <div className="w-2 h-2 bg-purple-400 rounded-full" />
+                    <div className="w-2 h-2 bg-slate-700 rounded-full" />
                 </div>
+            </ModuleCard>
 
-                <div className="absolute top-6 left-8 z-10 flex items-center gap-3 pointer-events-none opacity-40 group-hover:opacity-100 transition-opacity">
-                    <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_10px_rgba(52,211,153,1)]" />
-                    <h4 className="text-xs font-black uppercase text-slate-500 flex items-center gap-2">
-                        {t.mission.title} <span className="text-slate-800">{'//'}</span> LIVE DEMO
-                    </h4>
-                </div>
-                
-                <div className="flex-1 w-full h-full opacity-40 group-hover:opacity-100 transition-opacity duration-700">
-                    <MiniDraggableMission onSuccess={onLevelSuccess} />
-                </div>
-            </BentoBox>
+            {/* 3. TYPEWRITER */}
+            <ModuleCard 
+                icon={Keyboard} 
+                title={t.type.title} 
+                desc={t.type.desc}
+                bgClass="bg-slate-900/40 hover:bg-slate-900/60"
+                borderClass="border-slate-800 hover:border-emerald-500/40"
+                iconColor="text-amber-400"
+            />
 
-            {/* BIG BOX C: 80 LEVELS */}
-            <BentoBox className="md:col-span-4 md:row-span-3 bg-cyan-400/5 border-cyan-400/20 p-8 flex flex-col justify-between">
-                <div className="flex justify-between items-start">
-                    <span className="text-[10px] text-cyan-400 uppercase tracking-widest">{t.levels.status}</span>
-                    <span className="text-5xl font-black text-slate-200">{t.levels.count}</span>
+            {/* 4. PLAYGROUND */}
+            <ModuleCard 
+                icon={Terminal} 
+                title={t.lab.title} 
+                desc={t.lab.desc}
+                bgClass="bg-slate-900/40 hover:bg-slate-900/60"
+                borderClass="border-slate-800 hover:border-emerald-500/40"
+                iconColor="text-blue-400"
+            >
+                <div className="absolute right-6 bottom-6 hidden lg:block font-mono text-[10px] text-slate-600">
+                    &gt; python3 init.py
                 </div>
-                
-                <p className="text-xs text-slate-500 uppercase leading-relaxed max-w-50">
-                    {t.levels.desc}
-                </p>
-
-                {/* Minimalist 80-dot progress bar */}
-                <div className="flex flex-wrap gap-1 content-end opacity-30 mt-4">
-                    {[...Array(80)].map((_, i) => (
-                        <div 
-                            key={i} 
-                            className={`h-1 w-1 rounded-full shrink-0 ${i < 20 ? 'bg-cyan-400 shadow-[0_0_5px_rgba(34,211,238,0.5)]' : 'bg-slate-700'}`} 
-                        />
-                    ))}
-                </div>
-            </BentoBox>
-
-             {/* STATS FILLER (bottom row) */}
-            <BentoBox className="md:col-span-8 md:row-span-2 bg-slate-900/20 border-slate-800/50 p-8 flex items-center justify-between">
-                <StatBit label="Students" value="1.2k" />
-                <StatBit label="Uptime" value="99.9%" />
-                <StatBit label="Global Rank" value="#42" />
-            </BentoBox>
+            </ModuleCard>
 
         </div>
     </section>
   );
 }
 
-function BentoBox({ children, className }: { children: React.ReactNode, className?: string }) {
+function ModuleCard({ 
+    icon: Icon, 
+    title, 
+    desc, 
+    bgClass, 
+    borderClass, 
+    iconColor,
+    children
+}: { 
+    icon: any, 
+    title: string, 
+    desc: string, 
+    bgClass: string, 
+    borderClass: string,
+    iconColor: string,
+    children?: React.ReactNode 
+}) {
     return (
         <motion.div
-            initial={{ opacity: 0, scale: 0.98 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className={`rounded-sm border hover:border-cyan-400/30 transition-colors duration-500 overflow-hidden ${className}`}
+            whileHover={{ scale: 1.02 }}
+            className={`relative p-8 lg:p-10 rounded-lg border backdrop-blur-sm flex flex-col justify-between cursor-pointer group transition-all duration-300 ${bgClass} ${borderClass}`}
         >
+            <div className={`p-3 rounded-lg w-fit mb-6 bg-slate-950/50 border border-white/5`}>
+                <Icon className={`w-8 h-8 lg:w-10 lg:h-10 ${iconColor}`} />
+            </div>
+
+            <div>
+                <h3 className="text-xl lg:text-2xl font-black uppercase tracking-widest text-slate-200 mb-2 group-hover:text-white transition-colors">
+                    {title}
+                </h3>
+                <p className="text-sm text-slate-500 font-mono group-hover:text-slate-400 transition-colors">
+                    {desc}
+                </p>
+            </div>
+
+            <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                <ArrowRight className="w-5 h-5 text-slate-400" />
+            </div>
+            
             {children}
         </motion.div>
-    )
-}
-
-function StatBit({ label, value }: { label: string, value: string }) {
-    return (
-        <div className="text-center px-10 border-r border-slate-800 last:border-0 w-full">
-            <div className="text-3xl font-black tracking-tighter text-slate-200 mb-1">{value}</div>
-            <div className="text-[10px] uppercase tracking-widest text-slate-500">{label}</div>
-        </div>
     )
 }

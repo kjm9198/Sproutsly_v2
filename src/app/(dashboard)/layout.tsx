@@ -25,10 +25,11 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
   const isLesson = pathname.includes('/lesson/');
 
   return (
-    <div className={`min-h-screen w-full bg-[#020617] ${isLesson ? "" : "p-8 lg:p-12 xl:p-16"} overflow-hidden flex flex-col transition-all duration-500 relative`}>
+    // h-screen + overflow-hidden = VIEWPORT LOCK (禁止滚动)
+    <div className={`h-screen w-full bg-[#020617] ${isLesson ? "" : "p-4 lg:p-6"} overflow-hidden flex flex-col relative`}>
       {/* Global Scanline Overlay */}
       {scanlineEffect && (
-        <div className="fixed inset-0 pointer-events-none z-[9999] opacity-[0.03] animate-pulse pointer-events-none"
+        <div className="fixed inset-0 pointer-events-none z-[9999] opacity-[0.03] animate-pulse"
              style={{ 
                backgroundImage: 'linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06))',
                backgroundSize: '100% 2px, 3px 100%'
@@ -37,15 +38,15 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
       )}
       
       <div 
-        className={`flex-1 w-full max-w-[1920px] mx-auto flex relative h-full transition-all duration-300`}
+        className={`flex-1 w-full max-w-[1920px] mx-auto flex relative min-h-0 transition-all duration-300`}
         style={{ 
-          paddingLeft: isPinned ? "312px" : "32px",
-          paddingRight: "32px" 
+          paddingLeft: isPinned ? "296px" : "24px",
+          paddingRight: "24px" 
         }}
       >
         <Sidebar />
         <main
-          className={`flex-1 w-full transition-all duration-300 ease-in-out relative flex flex-col h-full overflow-hidden ${isLesson ? "" : "bg-transparent rounded-none border-none"}`}
+          className={`flex-1 w-full transition-all duration-300 ease-in-out relative flex flex-col min-h-0 overflow-hidden ${isLesson ? "" : "bg-transparent rounded-none border-none"}`}
         >
           {children}
           {showBot && (

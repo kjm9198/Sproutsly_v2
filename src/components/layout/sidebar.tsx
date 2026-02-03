@@ -1,8 +1,8 @@
 "use client";
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { useUI } from "@/context/UIContext";
-import { LayoutDashboard, Target, Settings, Pin, PinOff, LogOut, Gamepad2, ShieldAlert, Terminal, Zap, Keyboard } from "lucide-react";
+import { LayoutDashboard, Target, Settings, Pin, PinOff, LogOut, Gamepad2, ShieldAlert, Terminal, Zap, Keyboard, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useClerk } from "@clerk/nextjs";
@@ -57,7 +57,7 @@ export default function Sidebar() {
   const { isPinned, setIsPinned } = useUI();
   const { signOut } = useClerk();
   const { user } = useCurrentUser();
-  const { t } = useI18n();
+  const { t, locale, setLocale } = useI18n();
   const pathname = usePathname();
   
   // Fetch real game stats for sector progress
@@ -130,7 +130,8 @@ export default function Sidebar() {
               <SidebarLink active={pathname === "/typewriter"} icon={Keyboard} label={t.sidebar.typewriter} href="/typewriter" sm />
             </SidebarGroup>
 
-            <div className="px-3 space-y-3">
+            {/* System Tools - Bottom of Nav */}
+            <div className="px-3 pt-4 mt-auto border-t border-white/5">
               <SidebarGroup>
                 <SidebarLink active={pathname === "/settings"} icon={Settings} label={t.sidebar.settings} href="/settings" sm />
                 {isAdmin && (
@@ -142,7 +143,6 @@ export default function Sidebar() {
                           'u1-m01', 'u1-m02', 'u1-m03', 'u1-m04', 'u1-m05',
                           'u1-m06', 'u1-m07', 'u1-m08', 'u1-m09', 'u1-m10'
                         ];
-                        // Also include old IDs just in case
                         const legacyIds = ['a-3', 'a-4'];
                         const progress: Record<string, any> = {};
                         [...allLevelIds, ...legacyIds].forEach(id => {
@@ -156,23 +156,47 @@ export default function Sidebar() {
                         localStorage.setItem("sproutly-game-progress", JSON.stringify(progress));
                         window.location.reload();
                       }}
-                      className="w-full flex items-center gap-5 px-5 py-4 mx-3 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 transition-all text-left group"
+                      className="w-full flex items-center gap-5 px-5 py-2.5 mx-3 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 transition-all text-left group"
                     >
-                      <Zap size={24} className="text-amber-400 group-hover:scale-110 transition-transform" />
-                      <span className="text-base font-bold uppercase tracking-widest">Unlock Missions</span>
+                      <Zap size={20} className="text-amber-400 group-hover:scale-110 transition-transform" />
+                      <span className="text-sm font-bold uppercase tracking-widest">Unlock Missions</span>
                     </button>
                   </>
                 )}
               </SidebarGroup>
             </div>
+
+            {/* Upgrade CTA Card */}
+            <div className="px-4 pt-4">
+              <Link href="/subscribe">
+                <div className="relative p-4 rounded-lg bg-gradient-to-br from-purple-900/40 via-indigo-900/30 to-slate-900/40 border border-purple-500/30 hover:border-purple-500/50 transition-all group overflow-hidden">
+                  {/* Animated gradient border effect */}
+                  <div className="absolute inset-0 bg-gradient-to-r from-purple-500/0 via-purple-500/10 to-purple-500/0 opacity-0 group-hover:opacity-100 transition-opacity" />
+                  
+                  <div className="relative flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-lg bg-purple-500/20 border border-purple-500/30 flex items-center justify-center shadow-[0_0_15px_rgba(168,85,247,0.3)]">
+                      <Sparkles size={20} className="text-purple-400" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-black uppercase tracking-[0.15em] text-white">PRO ACCESS</p>
+                      <p className="text-[10px] font-mono text-purple-400/80">UNLOCK FULL LINK</p>
+                    </div>
+                  </div>
+                  
+                  <div className="mt-3 h-1 bg-slate-800 rounded-full overflow-hidden">
+                    <div className="h-full w-1/3 bg-gradient-to-r from-purple-500 to-indigo-500 rounded-full animate-pulse" />
+                  </div>
+                </div>
+              </Link>
+            </div>
         </div>
 
-        {/* Profile/Logout Section */}
-        <div className="border-t border-white/5 bg-black/20 shrink-0 pb-8">
-           {/* Mini Progress HUD */}
+        {/* Profile/Logout Section - FIXED HEIGHT (Pixel-locked to 300px) */}
+        <div className="border-t border-white/5 bg-black/20 shrink-0 pb-4 h-[300px] overflow-hidden">
+           {/* Mini Progress HUD - Compact */}
            {user && (
-               <div className="px-6 pt-4 pb-2">
-                   <div className="flex justify-between text-xs font-bold uppercase tracking-widest mb-1 text-slate-500">
+               <div className="px-4 pt-3 pb-2">
+                   <div className="flex justify-between text-[10px] font-bold uppercase tracking-widest mb-1 text-slate-500">
                       <span>{t.sidebar.sectorProgress}</span>
                       <span className="text-purple-400">{sectorProgress}%</span>
                    </div>
@@ -182,66 +206,64 @@ export default function Sidebar() {
                </div>
            )}
 
-             <div className="px-4 pt-2 space-y-4">
-               {/* Live Diagnostics (Neural Sync) */}
-               <div className="p-4 bg-indigo-500/5 border border-indigo-500/20 space-y-4 relative overflow-hidden group">
-                 <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-5 pointer-events-none" />
-
-                 <div className="flex justify-between items-end">
-                   <p className="text-sm font-bold uppercase tracking-widest text-indigo-400">Neural Sync</p>
-                   <p className="text-lg font-black text-white">{neuralSync}%</p>
+             <div className="px-3 pt-1 space-y-3">
+               {/* Live Diagnostics (Neural Sync) - Fixed Height */}
+               <div className="p-3 bg-indigo-500/5 border border-indigo-500/20 space-y-2 relative overflow-hidden group h-[130px]">
+                 <div className="flex justify-between items-center">
+                   <p className="text-[10px] font-bold uppercase tracking-widest text-indigo-400">Neural Sync</p>
+                   <p className="text-sm font-black text-white">{neuralSync}%</p>
                  </div>
 
-                 <div className="space-y-2">
-                   <SkillBar label="LOGIC" progress={logicProgress} color="bg-emerald-500" />
-                   <SkillBar label="SYNTAX" progress={syntaxProgress} color="bg-indigo-500" />
-                   <SkillBar label="LOOPS" progress={loopsProgress} color="bg-amber-500" />
+                 <div className="space-y-1.5">
+                   <SkillBarCompact label="LOGIC" progress={logicProgress} color="bg-emerald-500" />
+                   <SkillBarCompact label="SYNTAX" progress={syntaxProgress} color="bg-indigo-500" />
+                   <SkillBarCompact label="LOOPS" progress={loopsProgress} color="bg-amber-500" />
                  </div>
 
                  <div className="pt-2 border-t border-white/5 flex gap-4">
                    <div className="text-center">
-                     <p className="text-xs font-bold uppercase tracking-widest text-slate-500">Streak</p>
-                     <p className="text-base font-bold text-orange-400">{user?.progress?.currentStreak ?? 0}D</p>
+                     <p className="text-[9px] font-bold uppercase tracking-widest text-slate-500">Streak</p>
+                     <p className="text-sm font-bold text-orange-400">{user?.progress?.currentStreak ?? 0}D</p>
                    </div>
                    <div className="text-center">
-                     <p className="text-xs font-bold uppercase tracking-widest text-slate-500">Rank</p>
-                     <p className="text-base font-bold text-blue-400">{globalRank}</p>
+                     <p className="text-[9px] font-bold uppercase tracking-widest text-slate-500">Rank</p>
+                     <p className="text-sm font-bold text-blue-400">{globalRank}</p>
                    </div>
                  </div>
                </div>
 
-               {/* Profile Link */}
+               {/* Profile Link - Compact */}
                <Link
                  href="/profile"
-                 className="w-full flex items-center justify-between hover:bg-white/5 transition-colors p-3 rounded-xl"
+                 className="w-full flex items-center justify-between hover:bg-white/5 transition-colors p-2 rounded-lg"
                >
-                 <div className="flex items-center gap-4">
+                 <div className="flex items-center gap-3">
                    {user?.avatar ? (
-                     <img src={user.avatar} alt="User Avatar" className="h-10 w-10 rounded-full border border-white/10 shrink-0" />
+                     <img src={user.avatar} alt="User Avatar" className="h-8 w-8 rounded-full border border-white/10 shrink-0" />
                    ) : (
-                     <div className="h-10 w-10 rounded-full bg-slate-800 border border-white/10 flex items-center justify-center text-sm text-white font-bold shrink-0">
+                     <div className="h-8 w-8 rounded-full bg-slate-800 border border-white/10 flex items-center justify-center text-xs text-white font-bold shrink-0">
                        {user?.displayName?.[0] || "U"}
                      </div>
                    )}
                    <div>
-                     <p className="text-base font-bold uppercase tracking-widest text-white truncate max-w-[120px]">{user?.displayName || "User"}</p>
-                     <p className="text-sm font-bold uppercase tracking-widest text-emerald-500 italic">View Cadet File</p>
+                     <p className="text-sm font-bold uppercase tracking-widest text-white truncate max-w-[120px]">{user?.displayName || "User"}</p>
+                     <p className="text-[10px] font-bold uppercase tracking-widest text-emerald-500">View Cadet File</p>
                    </div>
                  </div>
                </Link>
 
-               {/* Disconnect */}
+               {/* Disconnect - Compact */}
                <button 
                  onClick={() => signOut()}
-                 className="flex items-center gap-4 w-full rounded-xl transition-all hover:bg-red-500/10 hover:text-red-400 group p-3"
+                 className="flex items-center gap-3 w-full rounded-lg transition-all hover:bg-red-500/10 hover:text-red-400 group p-2"
                >
-                 <div className="h-10 w-10 rounded-full bg-slate-800 border border-white/10 flex items-center justify-center text-sm text-white font-bold shrink-0">
-                   <LogOut size={16} />
+                 <div className="h-8 w-8 rounded-full bg-slate-800 border border-white/10 flex items-center justify-center text-sm text-white font-bold shrink-0">
+                   <LogOut size={14} />
                  </div>
                
                  <div className="flex-1 text-left overflow-hidden">
-                   <div className="text-sm font-bold uppercase tracking-widest text-white truncate">{t.sidebar.disconnect.toUpperCase()}</div>
-                   <div className="text-xs font-bold uppercase tracking-widest text-slate-500">Session End</div>
+                   <div className="text-xs font-bold uppercase tracking-widest text-white truncate">{t.sidebar.disconnect.toUpperCase()}</div>
+                   <div className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Session End</div>
                  </div>
                </button>
              </div>
@@ -260,5 +282,15 @@ const SkillBar = ({ label, progress, color }: { label: string; progress: number;
     <div className="h-2.5 w-full bg-white/5 overflow-hidden">
       <div className={`h-full ${color} transition-all duration-1000 shadow-[0_0_8px_currentColor]`} style={{ width: `${progress}%` }} />
     </div>
+  </div>
+);
+
+const SkillBarCompact = ({ label, progress, color }: { label: string; progress: number; color: string }) => (
+  <div className="flex items-center gap-2">
+    <span className="text-[9px] font-bold uppercase tracking-wider text-slate-500 w-12">{label}</span>
+    <div className="flex-1 h-1.5 bg-white/5 overflow-hidden rounded-full">
+      <div className={`h-full ${color} transition-all duration-1000`} style={{ width: `${progress}%` }} />
+    </div>
+    <span className="text-[9px] font-bold text-slate-400 w-8 text-right">{progress}%</span>
   </div>
 );
