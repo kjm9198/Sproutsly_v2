@@ -1,205 +1,105 @@
 "use client";
 
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
+import { motion } from 'framer-motion';
 import Link from 'next/link';
+import anime from 'animejs';
 import { 
   Terminal, 
   Gamepad2, 
   Keyboard, 
   Box, 
-  Zap, 
-  CheckCircle2, 
-  ArrowRight 
+  Zap,
+  Play,
+  ChevronDown
 } from 'lucide-react';
 
-// ----------------------------------------------------------------------
-// TYPES & CONTENT
-// ----------------------------------------------------------------------
+// ==============================================================================
+// ANIME.JS INTERACTIVE LANDING PAGE - CYBERPUNK EXPERIENCE
+// Level 6 Intensity | Desktop First | "Drunk Grandma" Safe
+// ==============================================================================
 
-type Lang = 'en';
+// ------------------------------------------------------------------------------
+// CONTENT
+// ------------------------------------------------------------------------------
 
 const CONTENT = {
-  en: {
-    hero: {
-      title_1: "GROW",
-      title_2: "TOGETHER",
-      scroll: "SCROLL TO INITIALIZE"
-    },
-    modules: {
-      title: "MASTER THE CODE",
-      mission: {
-        title: "LEARN PROTOCOLS",
-        desc: "Interactive coding missions."
-      },
-      game: {
-        title: "SOLVE LOGIC",
-        desc: "Visual puzzle algorithms."
-      },
-      type: {
-        title: "NEURAL SPEED",
-        desc: "High-velocity syntax drills."
-      },
-      lab: {
-        title: "SANDBOX LAB",
-        desc: "Unrestricted Python environment."
-      }
-    },
-    pricing: {
-      title: "UPGRADE SYSTEM",
-      free: {
-        name: "CADET",
-        price: "$0",
-        features: ["Access to Sector Alpha", "Basic Missions", "Public Profile"]
-      },
-      pro: {
-        name: "COMMANDER",
-        price: "$12",
-        features: ["All Sectors Unlocked", "Advanced Game Hub", "Private Sandbox", "Priority Support"]
-      },
-      cta: "INITIALIZE UPGRADE"
-    }
+  hero: {
+    subtitle: "NEURAL CODING PROTOCOL",
+    title_1: "INITIALIZE",
+    title_2: "YOUR MIND",
+    cta: "BEGIN TRAINING"
+  },
+  missions: {
+    title: "MISSIONS",
+    subtitle: "LEARN PROTOCOLS",
+    desc: "Navigate through interactive coding challenges. Each node represents a skill you'll master.",
+    cta: "START MISSION"
+  },
+  gameHub: {
+    title: "GAME HUB",
+    subtitle: "SOLVE LOGIC",
+    desc: "Drag and snap logic blocks to solve visual puzzles. Watch your code come alive.",
+    cta: "PLAY NOW"
+  },
+  typewriter: {
+    title: "TYPEWRITER",
+    subtitle: "NEURAL SPEED",
+    desc: "High-velocity syntax drills. Train your muscle memory to code at the speed of thought.",
+    cta: "TEST SPEED"
+  },
+  playground: {
+    title: "SANDBOX",
+    subtitle: "EXPERIMENT FREELY",
+    desc: "Unrestricted Python environment. Write code, see results, break things, learn.",
+    cta: "OPEN LAB"
   }
 };
 
-// ----------------------------------------------------------------------
-// PAGE 3: PRICING / UPGRADE
-// ----------------------------------------------------------------------
-
-function PricingPage() {
-  const t = CONTENT.en.pricing;
-
-  return (
-    <section className="h-screen w-full snap-start flex flex-col items-center justify-center bg-slate-950 relative overflow-hidden p-6 lg:p-12 pt-32">
-      
-      {/* Background Grid */}
-      <div className="absolute inset-0 bg-[linear-gradient(rgba(16,185,129,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(16,185,129,0.03)_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_60%_at_50%_50%,#000_70%,transparent_100%)] pointer-events-none" />
-
-      <motion.div 
-        initial={{ opacity: 0, y: 30 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.8 }}
-        className="text-center mb-16 relative z-10"
-      >
-        <h2 className="text-4xl lg:text-5xl font-black uppercase tracking-tighter text-slate-200 mb-4">
-          {t.title}
-        </h2>
-        <div className="h-1 w-24 bg-emerald-500 mx-auto rounded-full" />
-      </motion.div>
-
-      <div className="flex flex-col lg:flex-row gap-8 lg:gap-12 w-full max-w-5xl z-10">
-        
-        {/* FREE PLAN */}
-        <motion.div 
-          whileHover={{ y: -8 }}
-          className="flex-1 bg-slate-900/40 border border-slate-800 p-8 lg:p-10 rounded-lg backdrop-blur-sm hover:border-slate-700 transition-all group"
-        >
-          <div className="flex justify-between items-start mb-8">
-            <div>
-              <h3 className="text-xl font-bold text-slate-400 uppercase tracking-widest mb-2">{t.free.name}</h3>
-              <div className="text-3xl font-black text-slate-200">{t.free.price}</div>
-            </div>
-            <div className="p-3 bg-slate-800 rounded-lg">
-              <Zap className="w-6 h-6 text-slate-500" />
-            </div>
-          </div>
-          <ul className="space-y-4 mb-10">
-            {t.free.features.map((feat, i) => (
-              <li key={i} className="flex items-center gap-3 text-slate-400 text-sm font-mono">
-                <div className="w-1.5 h-1.5 rounded-full bg-slate-600" />
-                {feat}
-              </li>
-            ))}
-          </ul>
-          <Link href="/auth/sign-up?plan=free" className="block w-full py-4 text-center border border-slate-700 text-slate-300 font-bold uppercase tracking-widest text-xs hover:bg-slate-800 transition-all rounded-sm">
-            ACCESS TERMINAL
-          </Link>
-        </motion.div>
-
-        {/* PRO PLAN */}
-        <motion.div 
-           whileHover={{ y: -8 }}
-           className="flex-1 bg-slate-900/60 border border-emerald-500/30 p-8 lg:p-10 rounded-lg backdrop-blur-sm relative overflow-hidden group shadow-[0_0_40px_rgba(16,185,129,0.05)] hover:shadow-[0_0_60px_rgba(16,185,129,0.1)] transition-all"
-        >
-          <div className="absolute top-0 right-0 p-4">
-             <div className="bg-emerald-500 text-slate-950 text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full">
-               RECOMMENDED
-             </div>
-          </div>
-
-          <div className="flex justify-between items-start mb-8">
-            <div>
-              <h3 className="text-xl font-bold text-emerald-400 uppercase tracking-widest mb-2">{t.pro.name}</h3>
-              <div className="text-3xl font-black text-white">{t.pro.price}<span className="text-sm text-slate-500 font-normal"> / MO</span></div>
-            </div>
-            <div className="p-3 bg-emerald-500/10 rounded-lg border border-emerald-500/20">
-              <Zap className="w-6 h-6 text-emerald-400" />
-            </div>
-          </div>
-          <ul className="space-y-4 mb-10">
-            {t.pro.features.map((feat, i) => (
-              <li key={i} className="flex items-center gap-3 text-emerald-100/80 text-sm font-mono">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                {feat}
-              </li>
-            ))}
-          </ul>
-          <Link href="/auth/sign-up?plan=pro" className="block w-full py-4 text-center bg-emerald-500 text-slate-950 font-black uppercase tracking-widest text-xs hover:bg-emerald-400 hover:shadow-[0_0_20px_rgba(52,211,153,0.5)] transition-all rounded-sm shine-effect">
-            {t.cta}
-          </Link>
-        </motion.div>
-
-      </div>
-
-      {/* FOOTER */}
-      <footer className="absolute bottom-6 left-0 right-0 text-center opacity-30">
-        <div className="text-[10px] uppercase tracking-widest text-slate-500">
-           SECURE CONNECTION // ENCRYPTED
-        </div>
-      </footer>
-    </section>
-  );
-}
-
-// ----------------------------------------------------------------------
-// MAIN LAYOUT
-// ----------------------------------------------------------------------
+// ------------------------------------------------------------------------------
+// MAIN COMPONENT
+// ------------------------------------------------------------------------------
 
 export default function LandingPage() {
-  const [lang, setLang] = useState<Lang>('en');
-  // Removed unused state
-  // const [isLevelComplete, setIsLevelComplete] = useState(false);
-  const t = CONTENT[lang];
-  
   return (
-    <div className="relative h-screen w-full bg-slate-950 overflow-hidden text-slate-200 selection:bg-emerald-500/30">
-        {/* SCROLL CONTAINER */}
-        <main className="relative h-full w-full overflow-y-scroll snap-y snap-mandatory scroll-smooth no-scrollbar">
-            <Navbar t={t} />
-            <HeroSection t={t.hero} />
-            <ModulesSection t={t.modules} />
-            <PricingPage />
-        </main>
+    <div className="relative w-full bg-slate-950 overflow-hidden text-slate-200 selection:bg-emerald-500/30">
+      <Navbar />
+      <main className="relative w-full overflow-y-scroll snap-y snap-mandatory scroll-smooth h-screen no-scrollbar">
+        <HeroSection />
+        <MissionsVignette />
+        <GameHubVignette />
+        <TypewriterVignette />
+        <PlaygroundVignette />
+      </main>
     </div>
   );
 }
 
-// ----------------------------------------------------------------------
+// ------------------------------------------------------------------------------
 // NAVBAR
-// ----------------------------------------------------------------------
+// ------------------------------------------------------------------------------
 
-function Navbar({ t }: { t: any }) {
+function Navbar() {
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 50);
+    };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
   return (
-    <nav className="fixed top-0 left-0 right-0 z-[9999] flex justify-between items-center px-6 lg:px-12 py-6 bg-slate-950/90 backdrop-blur-xl border-b border-emerald-500/10">
-      {/* Logo */}
-      <div className="font-black tracking-tighter text-2xl uppercase text-slate-200 flex items-center gap-2">
-        <div className="w-3 h-3 bg-emerald-500 rounded-sm animate-pulse" />
+    <nav className={`fixed top-0 left-0 right-0 z-[9999] flex justify-between items-center px-8 lg:px-16 py-5 transition-all duration-500 ${
+      scrolled ? 'bg-slate-950/95 backdrop-blur-xl border-b border-emerald-500/10' : 'bg-transparent'
+    }`}>
+      <Link href="/" className="font-black tracking-tighter text-2xl uppercase text-slate-200 flex items-center gap-3 group">
+        <div className="w-3 h-3 bg-emerald-500 rounded-sm group-hover:shadow-[0_0_20px_rgba(16,185,129,0.6)] transition-all" />
         SPROUTLY
-      </div>
+      </Link>
 
-      {/* Actions */}
-      <div className="flex items-center gap-6 lg:gap-8">
+      <div className="flex items-center gap-8">
         <Link 
           href="/auth/sign-in" 
           className="text-xs font-bold uppercase tracking-[0.2em] text-slate-400 hover:text-emerald-400 transition-colors hidden md:block"
@@ -207,173 +107,1186 @@ function Navbar({ t }: { t: any }) {
           LOG_IN
         </Link>
         <Link
-            href="/subscribe"
-            className="px-6 py-2.5 bg-emerald-500 text-slate-950 text-xs font-black uppercase tracking-widest rounded-sm hover:shadow-[0_0_20px_rgba(52,211,153,0.4)] transition-all flex items-center gap-2"
+          href="/auth/sign-up"
+          className="px-8 py-3 bg-emerald-500 text-slate-950 text-xs font-black uppercase tracking-widest rounded-sm hover:shadow-[0_0_30px_rgba(52,211,153,0.5)] hover:bg-emerald-400 transition-all flex items-center gap-2"
         >
-            <Zap className="w-3 h-3 fill-slate-950" />
-            UPGRADE
+          <Zap className="w-4 h-4 fill-slate-950" />
+          START FREE
         </Link>
       </div>
     </nav>
-  )
+  );
 }
 
-// ----------------------------------------------------------------------
-// PAGE 1: HERO
-// ----------------------------------------------------------------------
+// ------------------------------------------------------------------------------
+// HERO SECTION - Neural Network Animation
+// ------------------------------------------------------------------------------
 
-function HeroSection({ t }: { t: typeof CONTENT.en.hero }) {
+function HeroSection() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const titleRef = useRef<HTMLDivElement>(null);
+  const subtitleRef = useRef<HTMLDivElement>(null);
+  const ctaRef = useRef<HTMLDivElement>(null);
+  const [isLoaded, setIsLoaded] = useState(false);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    // Set canvas size
+    const resize = () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    };
+    resize();
+    window.addEventListener('resize', resize);
+
+    // Neural Network Nodes
+    interface Node {
+      x: number;
+      y: number;
+      vx: number;
+      vy: number;
+      radius: number;
+      opacity: number;
+      pulsePhase: number;
+    }
+
+    const nodes: Node[] = [];
+    const nodeCount = 60;
+    const connectionDistance = 200;
+
+    // Initialize nodes from center
+    const centerX = canvas.width / 2;
+    const centerY = canvas.height / 2;
+
+    for (let i = 0; i < nodeCount; i++) {
+      nodes.push({
+        x: centerX,
+        y: centerY,
+        vx: (Math.random() - 0.5) * 2,
+        vy: (Math.random() - 0.5) * 2,
+        radius: Math.random() * 3 + 1,
+        opacity: 0,
+        pulsePhase: Math.random() * Math.PI * 2
+      });
+    }
+
+    // Animate nodes expanding from center
+    anime({
+      targets: nodes,
+      x: () => Math.random() * canvas.width,
+      y: () => Math.random() * canvas.height,
+      opacity: () => Math.random() * 0.5 + 0.3,
+      duration: 2000,
+      easing: 'easeOutExpo',
+      delay: anime.stagger(30),
+      complete: () => setIsLoaded(true)
+    });
+
+    // Animation loop
+    let animationId: number;
+    const animate = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Draw connections
+      ctx.strokeStyle = 'rgba(16, 185, 129, 0.1)';
+      ctx.lineWidth = 1;
+
+      for (let i = 0; i < nodes.length; i++) {
+        for (let j = i + 1; j < nodes.length; j++) {
+          const dx = nodes[i].x - nodes[j].x;
+          const dy = nodes[i].y - nodes[j].y;
+          const distance = Math.sqrt(dx * dx + dy * dy);
+
+          if (distance < connectionDistance) {
+            const opacity = (1 - distance / connectionDistance) * 0.15;
+            ctx.strokeStyle = `rgba(16, 185, 129, ${opacity})`;
+            ctx.beginPath();
+            ctx.moveTo(nodes[i].x, nodes[i].y);
+            ctx.lineTo(nodes[j].x, nodes[j].y);
+            ctx.stroke();
+          }
+        }
+      }
+
+      // Draw and update nodes
+      nodes.forEach((node, index) => {
+        // Gentle floating movement
+        node.x += node.vx * 0.3;
+        node.y += node.vy * 0.3;
+
+        // Bounce off edges
+        if (node.x < 0 || node.x > canvas.width) node.vx *= -1;
+        if (node.y < 0 || node.y > canvas.height) node.vy *= -1;
+
+        // Pulsing effect
+        node.pulsePhase += 0.02;
+        const pulse = Math.sin(node.pulsePhase) * 0.3 + 0.7;
+
+        // Draw node
+        ctx.beginPath();
+        ctx.arc(node.x, node.y, node.radius * pulse, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(16, 185, 129, ${node.opacity * pulse})`;
+        ctx.fill();
+
+        // Glow effect for some nodes
+        if (index % 5 === 0) {
+          ctx.beginPath();
+          ctx.arc(node.x, node.y, node.radius * 3, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(16, 185, 129, ${node.opacity * 0.1 * pulse})`;
+          ctx.fill();
+        }
+      });
+
+      animationId = requestAnimationFrame(animate);
+    };
+
+    animate();
+
+    return () => {
+      window.removeEventListener('resize', resize);
+      cancelAnimationFrame(animationId);
+    };
+  }, []);
+
+  // Text reveal animation
+  useEffect(() => {
+    if (!isLoaded) return;
+
+    const timeline = anime.timeline({
+      easing: 'easeOutQuad'
+    });
+
+    timeline
+      .add({
+        targets: subtitleRef.current,
+        opacity: [0, 1],
+        translateY: [30, 0],
+        duration: 800
+      })
+      .add({
+        targets: titleRef.current?.querySelectorAll('.char'),
+        opacity: [0, 1],
+        translateY: [50, 0],
+        duration: 600,
+        delay: anime.stagger(40)
+      }, '-=400')
+      .add({
+        targets: ctaRef.current,
+        opacity: [0, 1],
+        translateY: [20, 0],
+        scale: [0.9, 1],
+        duration: 600
+      }, '-=200');
+  }, [isLoaded]);
+
   return (
-    <section className="h-screen w-full flex flex-col items-center justify-center relative snap-start snap-always pt-20">
-      {/* Background soft glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-125 h-125 bg-purple-500/10 blur-[120px] rounded-full pointer-events-none" />
-      
-      <motion.h1 
-        initial={{ opacity: 0, scale: 0.9 }}
-        whileInView={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 1.5, ease: "easeOut" }}
-        className="text-[12vw] font-black tracking-tighter text-slate-200 uppercase leading-none text-center z-10"
-      >
-        {t.title_1} <br/> <span className="text-purple-400 text-[14vw]">{t.title_2}</span>
-      </motion.h1>
-      
+    <section className="h-screen w-full flex flex-col items-center justify-center relative snap-start snap-always overflow-hidden">
+      {/* Neural Network Canvas */}
+      <canvas 
+        ref={canvasRef} 
+        className="absolute inset-0 pointer-events-none"
+      />
+
+      {/* Central Glow */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-emerald-500/5 blur-[150px] rounded-full pointer-events-none" />
+
+      {/* Content */}
+      <div className="relative z-10 text-center px-6">
+        <div 
+          ref={subtitleRef}
+          className="text-xs font-bold uppercase tracking-[0.5em] text-emerald-400 mb-8 opacity-0"
+        >
+          {CONTENT.hero.subtitle}
+        </div>
+
+        <div ref={titleRef} className="overflow-hidden">
+          <h1 className="text-[10vw] lg:text-[8vw] font-black tracking-tighter leading-[0.85] mb-12">
+            <span className="block text-slate-200">
+              {CONTENT.hero.title_1.split('').map((char, i) => (
+                <span key={i} className="char inline-block opacity-0">{char}</span>
+              ))}
+            </span>
+            <span className="block text-emerald-400">
+              {CONTENT.hero.title_2.split('').map((char, i) => (
+                <span key={i} className="char inline-block opacity-0">{char === ' ' ? '\u00A0' : char}</span>
+              ))}
+            </span>
+          </h1>
+        </div>
+
+        <div ref={ctaRef} className="opacity-0">
+          <Link
+            href="/auth/sign-up"
+            className="inline-flex items-center gap-3 px-12 py-5 bg-emerald-500 text-slate-950 text-sm font-black uppercase tracking-widest rounded-sm hover:shadow-[0_0_50px_rgba(52,211,153,0.4)] hover:bg-emerald-400 transition-all group"
+          >
+            <Play className="w-5 h-5 fill-slate-950 group-hover:scale-110 transition-transform" />
+            {CONTENT.hero.cta}
+          </Link>
+        </div>
+      </div>
+
+      {/* Scroll Indicator */}
       <motion.div 
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 1, duration: 1 }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 2.5 }}
         className="absolute bottom-12 flex flex-col items-center gap-4"
       >
-        <p className="text-[10px] text-slate-500 uppercase tracking-[0.5em]">{t.scroll}</p>
-        <div className="h-12 w-px bg-linear-to-b from-purple-400 to-transparent animate-pulse" />
+        <span className="text-[10px] text-slate-500 uppercase tracking-[0.4em]">Scroll to explore</span>
+        <motion.div
+          animate={{ y: [0, 8, 0] }}
+          transition={{ duration: 1.5, repeat: Infinity }}
+        >
+          <ChevronDown className="w-5 h-5 text-emerald-500/50" />
+        </motion.div>
       </motion.div>
     </section>
   );
 }
 
-// ----------------------------------------------------------------------
-// PAGE 2: MODULES (THE BIG FOUR)
-// ----------------------------------------------------------------------
+// ------------------------------------------------------------------------------
+// MISSIONS VIGNETTE - SVG Path Drawing
+// ------------------------------------------------------------------------------
 
-function ModulesSection({ t }: { t: typeof CONTENT.en.modules }) {
+function MissionsVignette() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const pathRef = useRef<SVGPathElement>(null);
+  const nodesRef = useRef<(HTMLDivElement | null)[]>([]);
+  const [isVisible, setIsVisible] = useState(false);
+  const [activeNode, setActiveNode] = useState<number | null>(null);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !isVisible) {
+          setIsVisible(true);
+        }
+      },
+      { threshold: 0.5 }
+    );
+
+    if (sectionRef.current) {
+      observer.observe(sectionRef.current);
+    }
+
+    return () => observer.disconnect();
+  }, [isVisible]);
+
+  useEffect(() => {
+    if (!isVisible || !pathRef.current) return;
+
+    const path = pathRef.current;
+    const pathLength = path.getTotalLength();
+
+    // Set up the path for animation
+    path.style.strokeDasharray = `${pathLength}`;
+    path.style.strokeDashoffset = `${pathLength}`;
+
+    // Animate path drawing
+    anime({
+      targets: path,
+      strokeDashoffset: [pathLength, 0],
+      duration: 2000,
+      easing: 'linear',
+      complete: () => {
+        // Animate nodes appearing sequentially
+        anime({
+          targets: nodesRef.current,
+          scale: [0, 1],
+          opacity: [0, 1],
+          duration: 400,
+          delay: anime.stagger(150),
+          easing: 'easeOutElastic(1, 0.5)'
+        });
+      }
+    });
+  }, [isVisible]);
+
+  const handleNodeHover = (index: number) => {
+    setActiveNode(index);
+    if (nodesRef.current[index]) {
+      anime({
+        targets: nodesRef.current[index],
+        scale: 1.3,
+        duration: 300,
+        easing: 'easeOutElastic(1, 0.5)'
+      });
+    }
+  };
+
+  const handleNodeLeave = (index: number) => {
+    setActiveNode(null);
+    if (nodesRef.current[index]) {
+      anime({
+        targets: nodesRef.current[index],
+        scale: 1,
+        duration: 300,
+        easing: 'easeOutQuad'
+      });
+    }
+  };
+
+  const missionNodes = [
+    { x: 15, y: 50, label: "BASICS", level: "01" },
+    { x: 35, y: 30, label: "LOOPS", level: "02" },
+    { x: 55, y: 55, label: "FUNCTIONS", level: "03" },
+    { x: 75, y: 35, label: "DATA", level: "04" },
+    { x: 90, y: 50, label: "MASTER", level: "05" }
+  ];
+
   return (
-    <section id="modules-section" className="h-screen w-full snap-start snap-always flex flex-col items-center justify-center p-6 lg:p-12 relative overflow-hidden bg-slate-950">
+    <section 
+      ref={sectionRef}
+      className="h-screen w-full snap-start snap-always flex items-center justify-center relative overflow-hidden bg-slate-950"
+    >
+      {/* Background */}
+      <div className="absolute inset-0 bg-[linear-gradient(rgba(16,185,129,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(16,185,129,0.02)_1px,transparent_1px)] bg-[size:60px_60px] pointer-events-none" />
+
+      <div className="w-full max-w-7xl px-8 lg:px-16 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
         
-        {/* BIG TITLE */}
-        <motion.div 
-            initial={{ opacity: 0, y: 50 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8 }}
-            className="text-center mb-16 relative z-10"
-        >
-            <h2 className="text-[8vw] lg:text-[5vw] font-black uppercase leading-none tracking-tighter text-slate-200">
-                {t.title}
-            </h2>
-            <div className="absolute -inset-10 bg-emerald-500/10 blur-[100px] pointer-events-none rounded-full" />
-        </motion.div>
+        {/* Left: Info */}
+        <div className="relative z-10">
+          <div className="flex items-center gap-3 mb-6">
+            <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-lg">
+              <Box className="w-8 h-8 text-emerald-400" />
+            </div>
+            <span className="text-xs font-bold uppercase tracking-[0.3em] text-emerald-400">{CONTENT.missions.subtitle}</span>
+          </div>
+          
+          <h2 className="text-5xl lg:text-7xl font-black uppercase tracking-tighter text-slate-200 mb-6">
+            {CONTENT.missions.title}
+          </h2>
+          
+          <p className="text-lg text-slate-400 font-light leading-relaxed mb-10 max-w-md">
+            {CONTENT.missions.desc}
+          </p>
 
-        {/* 2x2 BENTO GRID */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-6 w-full max-w-5xl h-full max-h-[60vh] z-10">
-            
-            {/* 1. MISSIONS */}
-            <ModuleCard 
-                icon={Box} 
-                title={t.mission.title} 
-                desc={t.mission.desc}
-                bgClass="bg-emerald-500/5 hover:bg-emerald-500/10"
-                borderClass="border-emerald-500/20 hover:border-emerald-500/40"
-                iconColor="text-emerald-400"
-            />
-
-            {/* 2. GAME HUB */}
-            <ModuleCard 
-                icon={Gamepad2} 
-                title={t.game.title} 
-                desc={t.game.desc}
-                bgClass="bg-slate-900/40 hover:bg-slate-900/60"
-                borderClass="border-slate-800 hover:border-emerald-500/40"
-                iconColor="text-purple-400"
-            >
-                {/* Visual Hint for Game */}
-                <div className="absolute right-4 top-4 hidden lg:grid grid-cols-3 gap-1 opacity-20">
-                    <div className="w-2 h-2 bg-purple-400 rounded-full" />
-                    <div className="w-2 h-2 bg-slate-700 rounded-full" />
-                    <div className="w-2 h-2 bg-slate-700 rounded-full" />
-                    <div className="w-2 h-2 bg-slate-700 rounded-full" />
-                    <div className="w-2 h-2 bg-purple-400 rounded-full" />
-                    <div className="w-2 h-2 bg-slate-700 rounded-full" />
-                </div>
-            </ModuleCard>
-
-            {/* 3. TYPEWRITER */}
-            <ModuleCard 
-                icon={Keyboard} 
-                title={t.type.title} 
-                desc={t.type.desc}
-                bgClass="bg-slate-900/40 hover:bg-slate-900/60"
-                borderClass="border-slate-800 hover:border-emerald-500/40"
-                iconColor="text-amber-400"
-            />
-
-            {/* 4. PLAYGROUND */}
-            <ModuleCard 
-                icon={Terminal} 
-                title={t.lab.title} 
-                desc={t.lab.desc}
-                bgClass="bg-slate-900/40 hover:bg-slate-900/60"
-                borderClass="border-slate-800 hover:border-emerald-500/40"
-                iconColor="text-blue-400"
-            >
-                <div className="absolute right-6 bottom-6 hidden lg:block font-mono text-[10px] text-slate-600">
-                    &gt; python3 init.py
-                </div>
-            </ModuleCard>
-
+          <Link
+            href="/missions"
+            className="inline-flex items-center gap-3 px-10 py-4 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-sm font-black uppercase tracking-widest rounded-sm hover:bg-emerald-500/20 hover:border-emerald-500/50 transition-all group"
+          >
+            {CONTENT.missions.cta}
+            <span className="group-hover:translate-x-1 transition-transform">→</span>
+          </Link>
         </div>
+
+        {/* Right: Interactive Mission Path */}
+        <div className="relative h-[400px] lg:h-[500px]">
+          {/* SVG Path */}
+          <svg className="absolute inset-0 w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+            <path
+              ref={pathRef}
+              d="M 15 50 Q 25 30 35 30 Q 45 30 55 55 Q 65 80 75 35 Q 82 10 90 50"
+              fill="none"
+              stroke="rgba(16, 185, 129, 0.4)"
+              strokeWidth="0.5"
+              strokeLinecap="round"
+            />
+          </svg>
+
+          {/* Mission Nodes */}
+          {missionNodes.map((node, index) => (
+            <div
+              key={index}
+              ref={el => { nodesRef.current[index] = el; }}
+              className="absolute cursor-pointer opacity-0"
+              style={{ left: `${node.x}%`, top: `${node.y}%`, transform: 'translate(-50%, -50%)' }}
+              onMouseEnter={() => handleNodeHover(index)}
+              onMouseLeave={() => handleNodeLeave(index)}
+            >
+              <div className={`relative w-16 h-16 rounded-full border-2 flex items-center justify-center transition-all duration-300 ${
+                activeNode === index 
+                  ? 'bg-emerald-500 border-emerald-400 shadow-[0_0_40px_rgba(16,185,129,0.6)]' 
+                  : 'bg-slate-900 border-emerald-500/30 hover:border-emerald-500/60'
+              }`}>
+                <span className={`text-xs font-black tracking-wider ${activeNode === index ? 'text-slate-950' : 'text-emerald-400'}`}>
+                  {node.level}
+                </span>
+                
+                {/* Pulse ring */}
+                <div className="absolute inset-0 rounded-full border border-emerald-500/20 animate-ping" style={{ animationDuration: '2s' }} />
+              </div>
+
+              {/* Label */}
+              <div className={`absolute top-full left-1/2 -translate-x-1/2 mt-3 text-[10px] font-bold uppercase tracking-widest transition-all duration-300 whitespace-nowrap ${
+                activeNode === index ? 'text-emerald-400 opacity-100' : 'text-slate-500 opacity-60'
+              }`}>
+                {node.label}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
     </section>
   );
 }
 
-function ModuleCard({ 
-    icon: Icon, 
-    title, 
-    desc, 
-    bgClass, 
-    borderClass, 
-    iconColor,
-    children
-}: { 
-    icon: any, 
-    title: string, 
-    desc: string, 
-    bgClass: string, 
-    borderClass: string,
-    iconColor: string,
-    children?: React.ReactNode 
-}) {
-    return (
-        <motion.div
-            whileHover={{ scale: 1.02 }}
-            className={`relative p-8 lg:p-10 rounded-lg border backdrop-blur-sm flex flex-col justify-between cursor-pointer group transition-all duration-300 ${bgClass} ${borderClass}`}
+// ------------------------------------------------------------------------------
+// GAME HUB VIGNETTE - Real 5x5 Grid Demo
+// ------------------------------------------------------------------------------
+
+function GameHubVignette() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const [isVisible, setIsVisible] = useState(false);
+  const [isAnimating, setIsAnimating] = useState(false);
+  const [robotPos, setRobotPos] = useState({ row: 0, col: 0 });
+  const [pathCells, setPathCells] = useState<{row: number, col: number}[]>([]);
+  const [completed, setCompleted] = useState(false);
+  const gridRef = useRef<HTMLDivElement>(null);
+
+  // 5x5 Grid layout - 0 = empty, 1 = hazard, 2 = goal
+  const GRID = [
+    [0, 0, 1, 0, 0],
+    [0, 1, 0, 0, 1],
+    [0, 0, 0, 1, 0],
+    [1, 0, 0, 0, 0],
+    [0, 0, 1, 0, 2],
+  ];
+
+  // Pre-calculated path from (0,0) to goal (4,4) - memoized
+  const SOLUTION_PATH = React.useMemo(() => [
+    {row: 0, col: 0}, {row: 0, col: 1}, {row: 1, col: 1},
+    {row: 2, col: 1}, {row: 2, col: 2}, {row: 3, col: 2},
+    {row: 3, col: 3}, {row: 4, col: 3}, {row: 4, col: 4}
+  ], []);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !isVisible) {
+          setIsVisible(true);
+        }
+      },
+      { threshold: 0.5 }
+    );
+
+    if (sectionRef.current) {
+      observer.observe(sectionRef.current);
+    }
+
+    return () => observer.disconnect();
+  }, [isVisible]);
+
+  const handleGridClick = useCallback(() => {
+    if (isAnimating || completed) return;
+    setIsAnimating(true);
+
+    // Animate robot along the path
+    let step = 0;
+    const animatePath = () => {
+      if (step >= SOLUTION_PATH.length) {
+        setCompleted(true);
+        setIsAnimating(false);
+        
+        // Victory pulse effect
+        if (gridRef.current) {
+          anime({
+            targets: gridRef.current,
+            boxShadow: [
+              '0 0 0 rgba(168, 85, 247, 0)',
+              '0 0 80px rgba(168, 85, 247, 0.6)',
+              '0 0 40px rgba(168, 85, 247, 0.3)'
+            ],
+            duration: 800,
+            easing: 'easeOutQuad'
+          });
+        }
+        return;
+      }
+
+      const nextPos = SOLUTION_PATH[step];
+      setRobotPos(nextPos);
+      setPathCells(prev => [...prev, nextPos]);
+      step++;
+
+      setTimeout(animatePath, 200);
+    };
+
+    animatePath();
+  }, [isAnimating, completed, SOLUTION_PATH]);
+
+  const handleReset = () => {
+    setRobotPos({ row: 0, col: 0 });
+    setPathCells([]);
+    setCompleted(false);
+  };
+
+  const getCellContent = (row: number, col: number) => {
+    const value = GRID[row][col];
+    const isRobot = robotPos.row === row && robotPos.col === col;
+    const isPath = pathCells.some(p => p.row === row && p.col === col);
+
+    if (isRobot) {
+      return (
+        <motion.div 
+          className="text-2xl"
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          transition={{ type: 'spring', stiffness: 500, damping: 20 }}
         >
-            <div className={`p-3 rounded-lg w-fit mb-6 bg-slate-950/50 border border-white/5`}>
-                <Icon className={`w-8 h-8 lg:w-10 lg:h-10 ${iconColor}`} />
-            </div>
-
-            <div>
-                <h3 className="text-xl lg:text-2xl font-black uppercase tracking-widest text-slate-200 mb-2 group-hover:text-white transition-colors">
-                    {title}
-                </h3>
-                <p className="text-sm text-slate-500 font-mono group-hover:text-slate-400 transition-colors">
-                    {desc}
-                </p>
-            </div>
-
-            <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                <ArrowRight className="w-5 h-5 text-slate-400" />
-            </div>
-            
-            {children}
+          🤖
         </motion.div>
-    )
+      );
+    }
+
+    if (value === 1) return <span className="text-lg">⚡</span>; // Hazard
+    if (value === 2) return <span className="text-lg">🎯</span>; // Goal
+
+    if (isPath) {
+      return (
+        <motion.div 
+          className="w-2 h-2 bg-purple-400/60 rounded-full"
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+        />
+      );
+    }
+
+    return null;
+  };
+
+  return (
+    <section 
+      ref={sectionRef}
+      className="h-screen w-full snap-start snap-always flex items-center justify-center relative overflow-hidden bg-slate-900"
+    >
+      {/* Purple accent background */}
+      <div className="absolute top-1/2 right-0 w-[600px] h-[600px] bg-purple-500/10 blur-[150px] rounded-full pointer-events-none" />
+
+      <div className="w-full max-w-7xl px-8 lg:px-16 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+        
+        {/* Left: Interactive 5x5 Grid Demo */}
+        <div className="relative h-[400px] lg:h-[500px] order-2 lg:order-1 flex items-center justify-center">
+          
+          {/* Grid Container */}
+          <div 
+            ref={gridRef}
+            onClick={handleGridClick}
+            className={`relative bg-slate-950/90 border-2 rounded-xl p-4 cursor-pointer transition-all duration-500 ${
+              completed 
+                ? 'border-purple-500 shadow-[0_0_40px_rgba(168,85,247,0.3)]' 
+                : 'border-purple-500/30 hover:border-purple-500/60 hover:shadow-[0_0_30px_rgba(168,85,247,0.2)]'
+            }`}
+          >
+            {/* Grid Header */}
+            <div className="flex items-center justify-between mb-4 pb-3 border-b border-purple-500/20">
+              <span className="text-[10px] text-purple-400 font-bold uppercase tracking-widest">SECTOR_ALPHA // LEVEL_01</span>
+              <div className="flex gap-1">
+                <div className="w-2 h-2 bg-emerald-400 rounded-full animate-pulse" />
+                <div className="w-2 h-2 bg-purple-400 rounded-full" />
+                <div className="w-2 h-2 bg-purple-400/50 rounded-full" />
+              </div>
+            </div>
+
+            {/* 5x5 Grid */}
+            <div className="grid grid-cols-5 gap-2">
+              {GRID.map((row, rowIdx) => 
+                row.map((_, colIdx) => (
+                  <div
+                    key={`${rowIdx}-${colIdx}`}
+                    className={`w-14 h-14 rounded-lg flex items-center justify-center transition-all duration-200 ${
+                      GRID[rowIdx][colIdx] === 1 
+                        ? 'bg-red-500/20 border border-red-500/30' 
+                        : GRID[rowIdx][colIdx] === 2
+                          ? 'bg-emerald-500/20 border border-emerald-500/30'
+                          : pathCells.some(p => p.row === rowIdx && p.col === colIdx)
+                            ? 'bg-purple-500/20 border border-purple-500/30'
+                            : 'bg-slate-800/50 border border-slate-700/30'
+                    }`}
+                  >
+                    {getCellContent(rowIdx, colIdx)}
+                  </div>
+                ))
+              )}
+            </div>
+
+            {/* Status Bar */}
+            <div className="mt-4 pt-3 border-t border-purple-500/20 flex items-center justify-between">
+              <span className="text-[9px] text-slate-500 font-mono uppercase">
+                {completed ? 'PATH_COMPLETE' : isAnimating ? 'CALCULATING...' : 'CLICK_TO_SOLVE'}
+              </span>
+              {completed && (
+                <motion.span 
+                  className="text-[9px] text-emerald-400 font-bold uppercase"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                >
+                  ✓ MISSION SUCCESS
+                </motion.span>
+              )}
+            </div>
+          </div>
+
+          {/* Reset button */}
+          {completed && (
+            <button
+              onClick={handleReset}
+              className="absolute bottom-4 left-1/2 -translate-x-1/2 text-xs text-slate-500 hover:text-purple-400 transition-colors uppercase tracking-widest"
+            >
+              Reset Demo
+            </button>
+          )}
+
+          {/* Instructions */}
+          {!isAnimating && !completed && isVisible && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.5 }}
+              className="absolute bottom-8 left-1/2 -translate-x-1/2 text-xs text-slate-500 uppercase tracking-widest"
+            >
+              Click the grid to pathfind
+            </motion.div>
+          )}
+        </div>
+
+        {/* Right: Info */}
+        <div className="relative z-10 order-1 lg:order-2">
+          <div className="flex items-center gap-3 mb-6">
+            <div className="p-3 bg-purple-500/10 border border-purple-500/20 rounded-lg">
+              <Gamepad2 className="w-8 h-8 text-purple-400" />
+            </div>
+            <span className="text-xs font-bold uppercase tracking-[0.3em] text-purple-400">{CONTENT.gameHub.subtitle}</span>
+          </div>
+          
+          <h2 className="text-5xl lg:text-7xl font-black uppercase tracking-tighter text-slate-200 mb-6">
+            {CONTENT.gameHub.title}
+          </h2>
+          
+          <p className="text-lg text-slate-400 font-light leading-relaxed mb-10 max-w-md">
+            {CONTENT.gameHub.desc}
+          </p>
+
+          <Link
+            href="/game-hub"
+            className="inline-flex items-center gap-3 px-10 py-4 bg-purple-500/10 border border-purple-500/30 text-purple-400 text-sm font-black uppercase tracking-widest rounded-sm hover:bg-purple-500/20 hover:border-purple-500/50 transition-all group"
+          >
+            {CONTENT.gameHub.cta}
+            <span className="group-hover:translate-x-1 transition-transform">→</span>
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ------------------------------------------------------------------------------
+// TYPEWRITER VIGNETTE - JetBrains Mono Code Typing
+// ------------------------------------------------------------------------------
+
+function TypewriterVignette() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const codeRef = useRef<HTMLDivElement>(null);
+  const [isVisible, setIsVisible] = useState(false);
+  const [isHovering, setIsHovering] = useState(false);
+  const [typedCode, setTypedCode] = useState('');
+  const [showCta, setShowCta] = useState(false);
+
+  // Impressive but simple Python - Fibonacci with visual output
+  const codeLines = [
+    'def fibonacci(n):',
+    '    """Generate Fibonacci sequence"""',
+    '    a, b = 0, 1',
+    '    result = []',
+    '    for _ in range(n):',
+    '        result.append(a)',
+    '        a, b = b, a + b',
+    '    return result',
+    '',
+    '# Neural pattern detected',
+    'sequence = fibonacci(10)',
+    'print(sequence)',
+    '# [0, 1, 1, 2, 3, 5, 8, 13, 21, 34]'
+  ];
+
+  const fullCode = codeLines.join('\n');
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !isVisible) {
+          setIsVisible(true);
+        }
+      },
+      { threshold: 0.5 }
+    );
+
+    if (sectionRef.current) {
+      observer.observe(sectionRef.current);
+    }
+
+    return () => observer.disconnect();
+  }, [isVisible]);
+
+  useEffect(() => {
+    if (!isHovering || !codeRef.current) {
+      setTypedCode('');
+      setShowCta(false);
+      return;
+    }
+
+    let currentIndex = 0;
+    // 100+ WPM = ~8-10 chars/second = ~100-120ms per char
+    // Using Anime.js stagger-like timing
+    const typeInterval = setInterval(() => {
+      if (currentIndex <= fullCode.length) {
+        setTypedCode(fullCode.slice(0, currentIndex));
+        currentIndex++;
+      } else {
+        clearInterval(typeInterval);
+        // Show CTA after typing complete
+        setTimeout(() => setShowCta(true), 300);
+      }
+    }, 25); // ~40 chars/second for impressive speed feel
+
+    return () => clearInterval(typeInterval);
+  }, [isHovering, fullCode]);
+
+  // Syntax highlighting helper
+  const highlightCode = (code: string) => {
+    return code.split('\n').map((line, idx) => {
+      let highlighted = line;
+      
+      // Keywords - purple
+      highlighted = highlighted.replace(
+        /\b(def|for|in|return|import|from|print|range)\b/g,
+        '<span class="text-purple-400">$1</span>'
+      );
+      
+      // Strings - amber
+      highlighted = highlighted.replace(
+        /(["'].*?["'])/g,
+        '<span class="text-amber-300">$1</span>'
+      );
+      
+      // Comments - slate
+      highlighted = highlighted.replace(
+        /(#.*$)/gm,
+        '<span class="text-slate-500">$1</span>'
+      );
+      
+      // Numbers - emerald
+      highlighted = highlighted.replace(
+        /\b(\d+)\b/g,
+        '<span class="text-emerald-400">$1</span>'
+      );
+      
+      // Function names - cyan
+      highlighted = highlighted.replace(
+        /(\w+)(\()/g,
+        '<span class="text-cyan-400">$1</span>$2'
+      );
+
+      return (
+        <div key={idx} dangerouslySetInnerHTML={{ __html: highlighted || '&nbsp;' }} />
+      );
+    });
+  };
+
+  return (
+    <section 
+      ref={sectionRef}
+      className="h-screen w-full snap-start snap-always flex items-center justify-center relative overflow-hidden bg-slate-950"
+    >
+      {/* Amber accent background */}
+      <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-amber-500/10 blur-[150px] rounded-full pointer-events-none" />
+
+      <div className="w-full max-w-7xl px-8 lg:px-16 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+        
+        {/* Left: Info */}
+        <div className="relative z-10">
+          <div className="flex items-center gap-3 mb-6">
+            <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg">
+              <Keyboard className="w-8 h-8 text-amber-400" />
+            </div>
+            <span className="text-xs font-bold uppercase tracking-[0.3em] text-amber-400">{CONTENT.typewriter.subtitle}</span>
+          </div>
+          
+          <h2 className="text-5xl lg:text-7xl font-black uppercase tracking-tighter text-slate-200 mb-6">
+            {CONTENT.typewriter.title}
+          </h2>
+          
+          <p className="text-lg text-slate-400 font-light leading-relaxed mb-10 max-w-md">
+            {CONTENT.typewriter.desc}
+          </p>
+
+          <Link
+            href="/typewriter"
+            className="inline-flex items-center gap-3 px-10 py-4 bg-amber-500/10 border border-amber-500/30 text-amber-400 text-sm font-black uppercase tracking-widest rounded-sm hover:bg-amber-500/20 hover:border-amber-500/50 transition-all group"
+          >
+            {CONTENT.typewriter.cta}
+            <span className="group-hover:translate-x-1 transition-transform">→</span>
+          </Link>
+        </div>
+
+        {/* Right: Interactive Terminal with JetBrains Mono */}
+        <div 
+          ref={codeRef}
+          className="relative"
+          onMouseEnter={() => setIsHovering(true)}
+          onMouseLeave={() => setIsHovering(false)}
+        >
+          <div className={`bg-slate-900/90 border rounded-xl overflow-hidden transition-all duration-500 ${
+            isHovering 
+              ? 'border-amber-500/40 shadow-[0_0_60px_rgba(245,158,11,0.15)]' 
+              : 'border-slate-800'
+          }`}>
+            {/* Terminal Header */}
+            <div className="flex items-center gap-2 px-4 py-3 bg-slate-800/50 border-b border-slate-700/50">
+              <div className="flex gap-2">
+                <div className="w-3 h-3 rounded-full bg-red-500/60" />
+                <div className="w-3 h-3 rounded-full bg-amber-500/60" />
+                <div className="w-3 h-3 rounded-full bg-emerald-500/60" />
+              </div>
+              <span className="text-[10px] text-slate-500 ml-4 font-[family-name:var(--font-jetbrains-mono)] uppercase tracking-widest">fibonacci.py</span>
+            </div>
+
+            {/* Code Area - JetBrains Mono */}
+            <div className="p-6 font-[family-name:var(--font-jetbrains-mono)] text-sm leading-relaxed min-h-[300px]">
+              {isHovering ? (
+                <pre className="text-amber-100/90 whitespace-pre-wrap">
+                  {highlightCode(typedCode)}
+                  <span className="inline-block w-2 h-5 bg-amber-400 ml-0.5 animate-pulse" />
+                </pre>
+              ) : (
+                <div className="flex flex-col items-center justify-center h-[250px] text-slate-500">
+                  <Keyboard className="w-12 h-12 mb-4 opacity-30" />
+                  <span className="text-xs uppercase tracking-widest">Hover to activate</span>
+                </div>
+              )}
+            </div>
+
+            {/* Speed indicator */}
+            {isHovering && typedCode.length > 0 && (
+              <div className="px-6 pb-4 flex items-center gap-3">
+                <div className="h-1 flex-1 bg-slate-800 rounded-full overflow-hidden">
+                  <motion.div 
+                    className="h-full bg-gradient-to-r from-amber-500 to-amber-400"
+                    initial={{ width: 0 }}
+                    animate={{ width: `${(typedCode.length / fullCode.length) * 100}%` }}
+                  />
+                </div>
+                <span className="text-[10px] text-amber-400 font-[family-name:var(--font-jetbrains-mono)]">
+                  {Math.round((typedCode.length / fullCode.length) * 100)}%
+                </span>
+              </div>
+            )}
+
+            {/* CTA after completion */}
+            {showCta && (
+              <motion.div 
+                className="px-6 pb-4"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+              >
+                <Link
+                  href="/auth/sign-up"
+                  className="block w-full py-3 bg-amber-500/20 border border-amber-500/40 text-amber-400 text-center text-xs font-black uppercase tracking-widest rounded hover:bg-amber-500/30 transition-all"
+                >
+                  Create Agent Profile to Continue →
+                </Link>
+              </motion.div>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ------------------------------------------------------------------------------
+// PLAYGROUND VIGNETTE - Code Bloom Effect
+// ------------------------------------------------------------------------------
+
+function PlaygroundVignette() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [isVisible, setIsVisible] = useState(false);
+  const [isClicked, setIsClicked] = useState(false);
+  const [codeLines, setCodeLines] = useState<string[]>([]);
+  const [showCta, setShowCta] = useState(false);
+
+  const pythonCode = React.useMemo(() => [
+    'import neural',
+    'from matrix import *',
+    '',
+    'def bloom():',
+    '    shapes = []',
+    '    for i in range(8):',
+    '        angle = i * 45',
+    '        shapes.append(',
+    '            create_node(angle)',
+    '        )',
+    '    return shapes',
+    '',
+    '# Execute',
+    'bloom()'
+  ], []);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !isVisible) {
+          setIsVisible(true);
+        }
+      },
+      { threshold: 0.5 }
+    );
+
+    if (sectionRef.current) {
+      observer.observe(sectionRef.current);
+    }
+
+    return () => observer.disconnect();
+  }, [isVisible]);
+
+  const handleClick = useCallback(() => {
+    if (isClicked) return;
+    setIsClicked(true);
+
+    // Reveal code lines with stagger
+    pythonCode.forEach((line, index) => {
+      setTimeout(() => {
+        setCodeLines(prev => [...prev, line]);
+        
+        // Show CTA after all lines revealed
+        if (index === pythonCode.length - 1) {
+          setTimeout(() => setShowCta(true), 500);
+        }
+      }, index * 100);
+    });
+
+    // Draw bloom on canvas
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    canvas.width = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+
+    const centerX = canvas.width / 2;
+    const centerY = canvas.height / 2;
+
+    // Animate geometric bloom
+    interface Shape {
+      angle: number;
+      distance: number;
+      targetDistance: number;
+      size: number;
+      opacity: number;
+      rotation: number;
+    }
+
+    const shapes: Shape[] = [];
+    for (let i = 0; i < 8; i++) {
+      shapes.push({
+        angle: i * 45,
+        distance: 0,
+        targetDistance: 80 + Math.random() * 40,
+        size: 20 + Math.random() * 20,
+        opacity: 0,
+        rotation: 0
+      });
+    }
+
+    anime({
+      targets: shapes,
+      distance: (el: Shape) => el.targetDistance,
+      opacity: 1,
+      rotation: 45,
+      duration: 1500,
+      easing: 'easeOutExpo',
+      delay: anime.stagger(100),
+      update: () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        shapes.forEach(shape => {
+          const x = centerX + Math.cos(shape.angle * Math.PI / 180) * shape.distance;
+          const y = centerY + Math.sin(shape.angle * Math.PI / 180) * shape.distance;
+
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(shape.rotation * Math.PI / 180);
+          ctx.globalAlpha = shape.opacity;
+
+          // Draw diamond shape
+          ctx.beginPath();
+          ctx.moveTo(0, -shape.size / 2);
+          ctx.lineTo(shape.size / 2, 0);
+          ctx.lineTo(0, shape.size / 2);
+          ctx.lineTo(-shape.size / 2, 0);
+          ctx.closePath();
+
+          ctx.strokeStyle = 'rgba(59, 130, 246, 0.8)';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.fillStyle = 'rgba(59, 130, 246, 0.1)';
+          ctx.fill();
+
+          ctx.restore();
+
+          // Connection lines to center
+          ctx.beginPath();
+          ctx.moveTo(centerX, centerY);
+          ctx.lineTo(x, y);
+          ctx.strokeStyle = `rgba(59, 130, 246, ${shape.opacity * 0.3})`;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        });
+
+        // Center dot
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, 8, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(59, 130, 246, 0.8)';
+        ctx.fill();
+      }
+    });
+  }, [isClicked, pythonCode]);
+
+  const handleReset = () => {
+    setIsClicked(false);
+    setCodeLines([]);
+    setShowCta(false);
+    const canvas = canvasRef.current;
+    if (canvas) {
+      const ctx = canvas.getContext('2d');
+      if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+  };
+
+  return (
+    <section 
+      ref={sectionRef}
+      className="h-screen w-full snap-start snap-always flex items-center justify-center relative overflow-hidden bg-slate-900"
+    >
+      {/* Blue accent background */}
+      <div className="absolute top-0 right-1/4 w-[600px] h-[600px] bg-blue-500/10 blur-[150px] rounded-full pointer-events-none" />
+
+      <div className="w-full max-w-7xl px-8 lg:px-16 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+        
+        {/* Left: Interactive Canvas + Code */}
+        <div className="relative h-[500px] order-2 lg:order-1">
+          <div className="grid grid-cols-2 gap-4 h-full">
+            {/* Code Panel */}
+            <div className="bg-slate-950 border border-slate-800 rounded-xl overflow-hidden flex flex-col">
+              <div className="px-4 py-3 bg-slate-900 border-b border-slate-800">
+                <span className="text-[10px] text-slate-500 font-[family-name:var(--font-jetbrains-mono)] uppercase tracking-widest">sandbox.py</span>
+              </div>
+              <div className="p-4 font-[family-name:var(--font-jetbrains-mono)] text-xs text-blue-300/80 leading-relaxed overflow-auto flex-1">
+                {codeLines.length > 0 ? (
+                  codeLines.map((line, i) => (
+                    <motion.div
+                      key={i}
+                      initial={{ opacity: 0, x: -10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      className={line.startsWith('#') ? 'text-slate-500' : ''}
+                    >
+                      {line || '\u00A0'}
+                    </motion.div>
+                  ))
+                ) : (
+                  <div className="h-full flex items-center justify-center text-slate-600">
+                    <span className="text-[10px] uppercase tracking-widest">Click canvas to run</span>
+                  </div>
+                )}
+              </div>
+              
+              {/* CTA after execution */}
+              {showCta && (
+                <motion.div 
+                  className="p-3 border-t border-slate-800"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                >
+                  <Link
+                    href="/auth/sign-up"
+                    className="block w-full py-2 bg-blue-500/20 border border-blue-500/40 text-blue-400 text-center text-[10px] font-black uppercase tracking-widest rounded hover:bg-blue-500/30 transition-all"
+                  >
+                    Create Agent Profile →
+                  </Link>
+                </motion.div>
+              )}
+            </div>
+
+            {/* Canvas Panel */}
+            <div 
+              className={`relative bg-slate-950 border rounded-xl overflow-hidden cursor-pointer transition-all duration-500 ${
+                isClicked 
+                  ? 'border-blue-500/40 shadow-[0_0_40px_rgba(59,130,246,0.2)]' 
+                  : 'border-slate-800 hover:border-blue-500/30'
+              }`}
+              onClick={handleClick}
+            >
+              <div className="px-4 py-3 bg-slate-900 border-b border-slate-800">
+                <span className="text-[10px] text-slate-500 font-[family-name:var(--font-jetbrains-mono)] uppercase tracking-widest">output</span>
+              </div>
+              <canvas 
+                ref={canvasRef}
+                className="w-full h-[calc(100%-48px)]"
+              />
+              {!isClicked && (
+                <div className="absolute inset-0 flex items-center justify-center pt-12">
+                  <div className="text-center">
+                    <Terminal className="w-12 h-12 text-blue-500/30 mx-auto mb-4" />
+                    <span className="text-[10px] text-slate-600 uppercase tracking-widest">Click to execute</span>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Reset button */}
+          {isClicked && (
+            <button
+              onClick={handleReset}
+              className="absolute -bottom-2 left-1/2 -translate-x-1/2 text-xs text-slate-500 hover:text-blue-400 transition-colors uppercase tracking-widest"
+            >
+              Reset Demo
+            </button>
+          )}
+        </div>
+
+        {/* Right: Info */}
+        <div className="relative z-10 order-1 lg:order-2">
+          <div className="flex items-center gap-3 mb-6">
+            <div className="p-3 bg-blue-500/10 border border-blue-500/20 rounded-lg">
+              <Terminal className="w-8 h-8 text-blue-400" />
+            </div>
+            <span className="text-xs font-bold uppercase tracking-[0.3em] text-blue-400">{CONTENT.playground.subtitle}</span>
+          </div>
+          
+          <h2 className="text-5xl lg:text-7xl font-black uppercase tracking-tighter text-slate-200 mb-6">
+            {CONTENT.playground.title}
+          </h2>
+          
+          <p className="text-lg text-slate-400 font-light leading-relaxed mb-10 max-w-md">
+            {CONTENT.playground.desc}
+          </p>
+
+          <Link
+            href="/playground"
+            className="inline-flex items-center gap-3 px-10 py-4 bg-blue-500/10 border border-blue-500/30 text-blue-400 text-sm font-black uppercase tracking-widest rounded-sm hover:bg-blue-500/20 hover:border-blue-500/50 transition-all group"
+          >
+            {CONTENT.playground.cta}
+            <span className="group-hover:translate-x-1 transition-transform">→</span>
+          </Link>
+        </div>
+      </div>
+
+      {/* Footer */}
+      <footer className="absolute bottom-6 left-0 right-0 text-center">
+        <div className="text-[10px] uppercase tracking-widest text-slate-600">
+          SPROUTLY © 2026 // NEURAL CODING PROTOCOL
+        </div>
+      </footer>
+    </section>
+  );
 }

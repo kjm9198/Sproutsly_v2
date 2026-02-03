@@ -1,7 +1,7 @@
 // FILE: src/app/(marketing)/auth/sign-in/[[...sign-in]]/page.tsx
 // UPDATED: 2026-02-03 - Tech Lead Approved
-// CHANGES: Terminal theme with purple accents, matrix rain effect,
-//          boot sequence animation, "AGENT LOGIN TERMINAL" aesthetic
+// CHANGES: Terminal theme with purple accents, neural constellation effect,
+//          boot sequence animation, scanline reveal, "AGENT LOGIN TERMINAL" aesthetic
 
 'use client';
 
@@ -14,22 +14,11 @@ import { useI18n } from '@/providers/i18n-provider';
 import { LANGUAGES } from '@/lib/language-config';
 import { Locale } from '@/lib/i18n';
 import { useState, useEffect, useRef } from 'react';
+import anime from 'animejs';
 
-// Matrix rain character set
-const MATRIX_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*<>[]{}|/=+-';
-
-interface RainDrop {
-  x: number;
-  y: number;
-  char: string;
-  speed: number;
-  opacity: number;
-}
-
-function MatrixRain() {
+// Neural Constellation Background - Deep blue/black with connected dots
+function NeuralConstellation() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const dropsRef = useRef<RainDrop[]>([]);
-  const animationRef = useRef<number | undefined>(undefined);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -39,57 +28,171 @@ function MatrixRain() {
     if (!ctx) return;
 
     const resize = () => {
-      canvas.width = canvas.offsetWidth;
-      canvas.height = canvas.offsetHeight;
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
     };
     resize();
     window.addEventListener('resize', resize);
 
-    // Initialize drops
-    const numDrops = Math.floor(canvas.width / 20);
-    dropsRef.current = Array.from({ length: numDrops }, (_, i) => ({
-      x: i * 20,
-      y: Math.random() * canvas.height,
-      char: MATRIX_CHARS[Math.floor(Math.random() * MATRIX_CHARS.length)],
-      speed: 1 + Math.random() * 2,
-      opacity: 0.05 + Math.random() * 0.15,
-    }));
+    // Neural nodes
+    interface Node {
+      x: number;
+      y: number;
+      vx: number;
+      vy: number;
+      radius: number;
+      pulsePhase: number;
+    }
 
+    const nodes: Node[] = [];
+    const nodeCount = 45;
+    const connectionDistance = 140;
+
+    // Initialize nodes
+    for (let i = 0; i < nodeCount; i++) {
+      nodes.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        vx: (Math.random() - 0.5) * 0.4,
+        vy: (Math.random() - 0.5) * 0.4,
+        radius: Math.random() * 2 + 1,
+        pulsePhase: Math.random() * Math.PI * 2
+      });
+    }
+
+    let animationId: number;
     const animate = () => {
-      ctx.fillStyle = 'rgba(2, 6, 23, 0.08)';
+      // Clear with deep blue/black
+      ctx.fillStyle = '#020617';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      dropsRef.current.forEach((drop) => {
-        ctx.font = '14px JetBrains Mono, monospace';
-        ctx.fillStyle = `rgba(168, 85, 247, ${drop.opacity})`;
-        ctx.fillText(drop.char, drop.x, drop.y);
+      // Draw connections (thin purple lines)
+      for (let i = 0; i < nodes.length; i++) {
+        for (let j = i + 1; j < nodes.length; j++) {
+          const dx = nodes[i].x - nodes[j].x;
+          const dy = nodes[i].y - nodes[j].y;
+          const distance = Math.sqrt(dx * dx + dy * dy);
 
-        drop.y += drop.speed;
-        if (drop.y > canvas.height) {
-          drop.y = 0;
-          drop.char = MATRIX_CHARS[Math.floor(Math.random() * MATRIX_CHARS.length)];
-          drop.opacity = 0.05 + Math.random() * 0.15;
+          if (distance < connectionDistance) {
+            const opacity = (1 - distance / connectionDistance) * 0.2;
+            ctx.strokeStyle = `rgba(168, 85, 247, ${opacity})`;
+            ctx.lineWidth = 0.5;
+            ctx.beginPath();
+            ctx.moveTo(nodes[i].x, nodes[i].y);
+            ctx.lineTo(nodes[j].x, nodes[j].y);
+            ctx.stroke();
+          }
+        }
+      }
+
+      // Draw and update nodes
+      nodes.forEach((node, index) => {
+        // Gentle drift
+        node.x += node.vx;
+        node.y += node.vy;
+
+        // Wrap around edges
+        if (node.x < 0) node.x = canvas.width;
+        if (node.x > canvas.width) node.x = 0;
+        if (node.y < 0) node.y = canvas.height;
+        if (node.y > canvas.height) node.y = 0;
+
+        // Pulsing effect
+        node.pulsePhase += 0.015;
+        const pulse = Math.sin(node.pulsePhase) * 0.3 + 0.7;
+
+        // Draw node glow
+        const glowGradient = ctx.createRadialGradient(
+          node.x, node.y, 0,
+          node.x, node.y, node.radius * 6
+        );
+        glowGradient.addColorStop(0, `rgba(168, 85, 247, ${0.25 * pulse})`);
+        glowGradient.addColorStop(1, 'rgba(168, 85, 247, 0)');
+        ctx.fillStyle = glowGradient;
+        ctx.beginPath();
+        ctx.arc(node.x, node.y, node.radius * 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Draw node core
+        ctx.beginPath();
+        ctx.arc(node.x, node.y, node.radius * pulse, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(168, 85, 247, ${0.5 + pulse * 0.5})`;
+        ctx.fill();
+
+        // Brighter core for key nodes
+        if (index % 5 === 0) {
+          ctx.beginPath();
+          ctx.arc(node.x, node.y, node.radius * 0.6 * pulse, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${0.4 * pulse})`;
+          ctx.fill();
         }
       });
 
-      animationRef.current = requestAnimationFrame(animate);
+      animationId = requestAnimationFrame(animate);
     };
 
     animate();
 
     return () => {
       window.removeEventListener('resize', resize);
-      if (animationRef.current) {
-        cancelAnimationFrame(animationRef.current);
-      }
+      cancelAnimationFrame(animationId);
     };
   }, []);
 
+  return <canvas ref={canvasRef} className="absolute inset-0 pointer-events-none" />;
+}
+
+// Scanline Reveal Effect - Anime.js powered form reveal
+function ScanlineReveal({ children, show }: { children: React.ReactNode; show: boolean }) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const scanlineRef = useRef<HTMLDivElement>(null);
+  const [revealed, setRevealed] = useState(false);
+
+  useEffect(() => {
+    if (!show || revealed || !containerRef.current || !scanlineRef.current) return;
+
+    const container = containerRef.current;
+    const scanline = scanlineRef.current;
+
+    // Initial state - content hidden
+    anime.set(container, { clipPath: 'inset(0 0 100% 0)' });
+
+    // Animate scanline + reveal
+    const timeline = anime.timeline({
+      easing: 'easeOutQuad',
+      complete: () => setRevealed(true)
+    });
+
+    timeline
+      .add({
+        targets: scanline,
+        translateY: ['0%', '100%'],
+        duration: 800,
+        easing: 'linear'
+      })
+      .add({
+        targets: container,
+        clipPath: ['inset(0 0 100% 0)', 'inset(0 0 0% 0)'],
+        duration: 800,
+        easing: 'linear'
+      }, 0); // Run simultaneously
+
+  }, [show, revealed]);
+
   return (
-    <canvas
-      ref={canvasRef}
-      className="absolute inset-0 w-full h-full pointer-events-none opacity-40"
-    />
+    <div className="relative">
+      {/* Scanline */}
+      {!revealed && show && (
+        <div 
+          ref={scanlineRef}
+          className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-purple-500 to-transparent z-50 shadow-[0_0_20px_rgba(168,85,247,0.8),0_0_40px_rgba(168,85,247,0.4)]"
+        />
+      )}
+      {/* Content */}
+      <div ref={containerRef} className={revealed ? '' : 'opacity-0'} style={revealed ? {} : { clipPath: 'inset(0 0 100% 0)' }}>
+        {children}
+      </div>
+    </div>
   );
 }
 
@@ -123,8 +226,8 @@ export default function SignInPage() {
 
   return (
     <div className="min-h-screen flex bg-slate-950 relative overflow-hidden">
-      {/* Matrix Rain Background */}
-      <MatrixRain />
+      {/* Neural Constellation Background */}
+      <NeuralConstellation />
       
       {/* Terminal Grid Overlay */}
       <div className="absolute inset-0 bg-[linear-gradient(rgba(168,85,247,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(168,85,247,0.02)_1px,transparent_1px)] bg-size-[60px_60px] pointer-events-none" />
@@ -287,41 +390,43 @@ export default function SignInPage() {
             </span>
           </div>
 
-          <SignIn 
-            appearance={{
-              baseTheme: dark,
-              variables: {
-                colorPrimary: '#a855f7',
-                colorBackground: '#0f172a',
-                colorInputBackground: '#1e293b',
-                colorInputText: '#e2e8f0',
-                colorText: '#e2e8f0',
-                colorTextSecondary: '#64748b',
-                borderRadius: '0.125rem',
-                fontFamily: '"JetBrains Mono", monospace',
-              },
-              elements: {
-                rootBox: 'mx-auto w-full',
-                card: 'bg-slate-900/80 backdrop-blur-xl border border-slate-800 shadow-2xl rounded-sm p-2',
-                headerTitle: 'text-slate-200 font-black uppercase tracking-wider text-sm',
-                headerSubtitle: 'text-slate-500 font-mono text-[10px] uppercase tracking-widest',
-                socialButtonsBlockButton: 'bg-slate-800/50 border border-slate-700 hover:bg-slate-800 hover:border-purple-400/30 transition-all rounded-sm',
-                socialButtonsBlockButtonText: 'text-slate-300 font-bold text-[10px] uppercase tracking-wider',
-                dividerLine: 'bg-slate-800',
-                dividerText: 'text-slate-600 font-mono text-[10px] uppercase',
-                formFieldLabel: 'text-slate-400 font-bold text-[10px] uppercase tracking-widest',
-                formFieldInput: 'bg-slate-800/50 border-slate-700 focus:border-purple-400 rounded-sm text-slate-200 font-mono',
-                formButtonPrimary: 'bg-purple-500 hover:bg-purple-400 text-white rounded-sm font-black uppercase tracking-widest shadow-[0_0_20px_rgba(168,85,247,0.3)] hover:shadow-[0_0_30px_rgba(168,85,247,0.5)]',
-                footerActionLink: 'text-purple-400 hover:text-purple-300 font-bold',
-                identityPreviewEditButton: 'text-purple-400',
-                formFieldInputShowPasswordButton: 'text-slate-400 hover:text-purple-400',
-                otpCodeFieldInput: 'bg-slate-800/50 border-slate-700 text-slate-200 rounded-sm',
-                alert: 'bg-red-500/10 border-red-500/30 text-red-400 rounded-sm',
-                alertText: 'text-red-400 text-[10px] font-mono',
-              }
-            }}
-            forceRedirectUrl="/dashboard"
-          />
+          <ScanlineReveal show={!bootSequence}>
+            <SignIn 
+              appearance={{
+                baseTheme: dark,
+                variables: {
+                  colorPrimary: '#a855f7',
+                  colorBackground: '#0f172a',
+                  colorInputBackground: '#1e293b',
+                  colorInputText: '#e2e8f0',
+                  colorText: '#e2e8f0',
+                  colorTextSecondary: '#64748b',
+                  borderRadius: '0.125rem',
+                  fontFamily: '"JetBrains Mono", monospace',
+                },
+                elements: {
+                  rootBox: 'mx-auto w-full',
+                  card: 'bg-slate-900/80 backdrop-blur-xl border border-slate-800 shadow-2xl rounded-sm p-2',
+                  headerTitle: 'text-slate-200 font-black uppercase tracking-wider text-sm',
+                  headerSubtitle: 'text-slate-500 font-mono text-[10px] uppercase tracking-widest',
+                  socialButtonsBlockButton: 'bg-slate-800/50 border border-slate-700 hover:bg-slate-800 hover:border-purple-400/30 transition-all rounded-sm',
+                  socialButtonsBlockButtonText: 'text-slate-300 font-bold text-[10px] uppercase tracking-wider',
+                  dividerLine: 'bg-slate-800',
+                  dividerText: 'text-slate-600 font-mono text-[10px] uppercase',
+                  formFieldLabel: 'text-slate-400 font-bold text-[10px] uppercase tracking-widest',
+                  formFieldInput: 'bg-slate-800/50 border-slate-700 focus:border-purple-400 rounded-sm text-slate-200 font-mono',
+                  formButtonPrimary: 'bg-purple-500 hover:bg-purple-400 text-white rounded-sm font-black uppercase tracking-widest shadow-[0_0_20px_rgba(168,85,247,0.3)] hover:shadow-[0_0_30px_rgba(168,85,247,0.5)]',
+                  footerActionLink: 'text-purple-400 hover:text-purple-300 font-bold',
+                  identityPreviewEditButton: 'text-purple-400',
+                  formFieldInputShowPasswordButton: 'text-slate-400 hover:text-purple-400',
+                  otpCodeFieldInput: 'bg-slate-800/50 border-slate-700 text-slate-200 rounded-sm',
+                  alert: 'bg-red-500/10 border-red-500/30 text-red-400 rounded-sm',
+                  alertText: 'text-red-400 text-[10px] font-mono',
+                }
+              }}
+              forceRedirectUrl="/dashboard"
+            />
+          </ScanlineReveal>
 
           {/* Mobile Back Link */}
           <div className="lg:hidden mt-6 text-center">
