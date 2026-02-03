@@ -711,7 +711,6 @@ function GameHubVignette({ onInteract }: { onInteract: () => void }) {
   const [cellsSpawned, setCellsSpawned] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
   const [robot, setRobot] = useState<{ x: number; y: number; dir: Direction }>(LEVEL_CONFIG.start);
-  const [pathCells, setPathCells] = useState<{x: number, y: number}[]>([]);
   const [completed, setCompleted] = useState(false);
   const [currentCommand, setCurrentCommand] = useState('');
   const gridRef = useRef<HTMLDivElement>(null);
@@ -772,7 +771,6 @@ function GameHubVignette({ onInteract }: { onInteract: () => void }) {
 
     let currentRobot: { x: number; y: number; dir: Direction } = { ...LEVEL_CONFIG.start };
     setRobot(currentRobot);
-    setPathCells([{ x: currentRobot.x, y: currentRobot.y }]);
 
     for (let i = 0; i < SOLUTION_COMMANDS.length; i++) {
       const cmd = SOLUTION_COMMANDS[i];
@@ -787,7 +785,6 @@ function GameHubVignette({ onInteract }: { onInteract: () => void }) {
       } else if (cmd === 'move_forward()') {
         const { dx, dy } = directionDelta[currentRobot.dir];
         currentRobot = { ...currentRobot, x: currentRobot.x + dx, y: currentRobot.y + dy };
-        setPathCells(prev => [...prev, { x: currentRobot.x, y: currentRobot.y }]);
       }
       
       setRobot({ ...currentRobot });
@@ -825,7 +822,6 @@ function GameHubVignette({ onInteract }: { onInteract: () => void }) {
 
   const handleReset = () => {
     setRobot(LEVEL_CONFIG.start);
-    setPathCells([]);
     setCompleted(false);
     setCurrentCommand('');
   };
@@ -836,43 +832,36 @@ function GameHubVignette({ onInteract }: { onInteract: () => void }) {
   const getCellContent = (x: number, y: number) => {
     const isRobotHere = robot.x === x && robot.y === y;
     const isTarget = LEVEL_CONFIG.target.x === x && LEVEL_CONFIG.target.y === y;
-    const isPath = pathCells.some(p => p.x === x && p.y === y);
 
     if (isRobotHere) {
       // Use the REAL SproutEIcon with direction
       return (
         <motion.div 
-          className="relative"
+          className="relative z-10"
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
           transition={{ type: 'spring', stiffness: 500, damping: 20 }}
         >
-          <SproutEIcon size="md" direction={robot.dir} />
+          <SproutEIcon size="sm" direction={robot.dir} />
         </motion.div>
       );
     }
 
     if (isTarget) {
+      // Match the REAL game target - green circle with pulsing ring
       return (
         <motion.div 
-          className="relative flex items-center justify-center"
-          animate={{ scale: [1, 1.1, 1] }}
+          className="relative w-full h-full flex items-center justify-center"
+          animate={{ scale: [1, 1.05, 1] }}
           transition={{ duration: 2, repeat: Infinity }}
         >
-          <div className="w-12 h-12 rounded-full border-2 border-emerald-500/40" />
-          <div className="absolute w-6 h-6 rounded-full bg-emerald-500 shadow-[0_0_20px_#10b981]" />
-          <div className="absolute inset-0 rounded-full border border-emerald-500/20 animate-ping" style={{ animationDuration: '2s' }} />
+          {/* Outer ring */}
+          <div className="absolute w-12 h-12 rounded-full border-2 border-emerald-500/40" />
+          {/* Inner solid circle */}
+          <div className="w-7 h-7 rounded-full bg-emerald-500 shadow-[0_0_25px_rgba(16,185,129,0.8)]" />
+          {/* Pulse effect */}
+          <div className="absolute w-12 h-12 rounded-full border border-emerald-500/30 animate-ping" style={{ animationDuration: '2s' }} />
         </motion.div>
-      );
-    }
-
-    if (isPath && !isRobotHere) {
-      return (
-        <motion.div 
-          className="w-4 h-4 border-2 border-cyan-400 rotate-45 shadow-[0_0_10px_rgba(34,211,238,0.8)]"
-          initial={{ scale: 0 }}
-          animate={{ scale: 1 }}
-        />
       );
     }
 
@@ -933,20 +922,17 @@ function GameHubVignette({ onInteract }: { onInteract: () => void }) {
                 const y = Math.floor(idx / 5);
                 const hazard = isHazard(x, y);
                 const isTargetCell = x === LEVEL_CONFIG.target.x && y === LEVEL_CONFIG.target.y;
-                const isPath = pathCells.some(p => p.x === x && p.y === y);
                 
                 return (
                   <div
                     key={idx}
                     ref={el => { gridCellsRef.current[idx] = el; }}
-                    className={`w-14 h-14 lg:w-[72px] lg:h-[72px] rounded-xl flex items-center justify-center transition-all duration-200 opacity-0 relative overflow-hidden ${
+                    className={`w-14 h-14 lg:w-[72px] lg:h-[72px] rounded-2xl flex items-center justify-center transition-all duration-200 opacity-0 relative overflow-hidden ${
                       isTargetCell
-                        ? 'bg-emerald-500/20 border-2 border-emerald-500/40 shadow-[inset_0_0_20px_rgba(52,211,153,0.2)]'
-                        : isPath
-                          ? 'bg-cyan-500/10 border-2 border-cyan-500/30'
-                          : !hazard 
-                            ? 'bg-slate-800/60 border border-slate-700/50 hover:border-purple-500/30'
-                            : 'border border-transparent'
+                        ? 'bg-emerald-500/10 border border-emerald-500/30'
+                        : !hazard 
+                          ? 'bg-slate-800/60 border border-slate-700/40'
+                          : 'border border-transparent rounded-xl'
                     }`}
                   >
                     {/* Render HazardBlock as background for hazard cells */}
