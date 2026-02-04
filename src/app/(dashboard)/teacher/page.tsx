@@ -36,7 +36,6 @@ export default function TeacherDashboard() {
     e.preventDefault();
     if (newClassName.trim()) {
       // TODO: Call Convex function to create class
-      console.log("Creating class:", newClassName);
       setNewClassName("");
       setShowCreateForm(false);
     }

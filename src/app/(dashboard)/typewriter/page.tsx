@@ -1669,37 +1669,31 @@ export default function TypewriterPage() {
   // Handle completion - save results and play success sound
   useEffect(() => {
     if (isComplete && !showResults) {
-      const adjustedWpm = Math.round(wpm * (accuracy / 100));
-      const duration = mode === "time" ? effectiveTime : elapsedTime;
+      const endTime = Date.now();
       
       // Play cinematic success sound
       playSuccess();
       
-      // Calculate XP based on performance
-      const baseXP = Math.round(adjustedWpm * 0.5);
-      const accuracyBonus = accuracy >= 95 ? Math.round(baseXP * 0.5) : accuracy >= 90 ? Math.round(baseXP * 0.25) : 0;
-      const xpEarned = baseXP + accuracyBonus;
-      
+      // SECURITY: Send raw timing data - server calculates WPM/accuracy
       saveResult({
-        wpm: adjustedWpm,
-        accuracy,
-        rawWpm: wpm,
+        startTime: startTime || endTime - 60000, // Fallback to 1 minute if missing
+        endTime,
         difficulty,
-        duration,
         correctChars: totalCorrect,
         incorrectChars: totalErrors,
         totalChars: totalCorrect + totalErrors,
         wpmTimeline: wpmHistory,
-        xpEarned,
       }).then((result) => {
         if (result) {
           setXpResult(result);
         }
-      }).catch(console.error);
+      }).catch(() => {
+        // Silent error handling - user sees results anyway
+      });
 
       setTimeout(() => setShowResults(true), 500);
     }
-  }, [isComplete, showResults, wpm, accuracy, difficulty, totalCorrect, totalErrors, saveResult, mode, effectiveTime, elapsedTime, playSuccess, wpmHistory]);
+  }, [isComplete, showResults, startTime, difficulty, totalCorrect, totalErrors, saveResult, playSuccess, wpmHistory]);
 
   // Handle keydown
   useEffect(() => {

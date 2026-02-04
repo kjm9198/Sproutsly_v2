@@ -380,7 +380,7 @@ export function PatternMatchingGame({
 
   const playSound = useCallback((type: "drop" | "correct" | "incorrect" | "complete" | "star") => {
     if (!soundEnabled) return;
-    console.log(`🔊 Sound: ${type}`);
+    // Sound implementation - debug logging removed for production
   }, [soundEnabled]);
 
   // Drag and drop handlers

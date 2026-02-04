@@ -3,18 +3,38 @@
  * Configured for Polish BLIK payments via Przelewy24
  * 
  * For "Działalność Nierejestrowana" - tracks all transactions for tax compliance
+ * SECURITY: Requires authenticated user
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { auth } from '@clerk/nextjs/server';
 import Stripe from 'stripe';
 
-// Initialize Stripe
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || "sk_test_placeholder", {
-  apiVersion: '2025-12-15.clover',
-});
+// SECURITY: Lazy initialization - fail at runtime if key missing
+function getStripe(): Stripe {
+  const key = process.env.STRIPE_SECRET_KEY;
+  if (!key) {
+    throw new Error("[CRITICAL] STRIPE_SECRET_KEY not configured");
+  }
+  return new Stripe(key, {
+    apiVersion: '2025-12-15.clover',
+  });
+}
 
 export async function POST(request: NextRequest) {
   try {
+    // SECURITY: Verify user is authenticated
+    const { userId } = await auth();
+    if (!userId) {
+      return NextResponse.json(
+        { error: '[ACCESS_DENIED]: Authentication required' },
+        { status: 401 }
+      );
+    }
+
+    // Get Stripe instance (fails if key missing)
+    const stripe = getStripe();
+
     const body = await request.json();
     const { 
       amount, 

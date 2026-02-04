@@ -537,9 +537,7 @@ export function CodePlaygroundGame({
   // Play sound effect (placeholder - you can add actual sound files)
   const playSound = useCallback((type: "move" | "collect" | "goal" | "crash" | "success") => {
     if (!soundEnabled) return;
-    // Sound implementation would go here
-    // For now, we use visual feedback
-    console.log(`🔊 Sound: ${type}`);
+    // Sound implementation would go here - debug logging removed for production
   }, [soundEnabled]);
 
   // Reset character to initial state

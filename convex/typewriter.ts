@@ -1,30 +1,97 @@
 import { v } from "convex/values";
-import { mutation, query } from "./_generated/server";
+import { mutation, query, internalMutation } from "./_generated/server";
 
 // ============================================
 // Typewriter - Python Typing Practice
 // Save and query typing test results
+// SECURITY: Server-side WPM/Accuracy calculation
 // ============================================
+
+// Validation constants
+const MAX_WPM = 300; // World record is ~220 WPM, allow some buffer
+const MIN_WPM = 0;
+const MAX_ACCURACY = 100;
+const MIN_ACCURACY = 0;
+const MIN_DURATION_MS = 5000; // Minimum 5 seconds
+const MAX_DURATION_MS = 600000; // Maximum 10 minutes
+
+// Server-side WPM calculation (prevents client spoofing)
+function calculateServerWPM(
+  correctChars: number,
+  durationMs: number
+): number {
+  if (durationMs <= 0) return 0;
+  // WPM = (characters / 5) / (minutes)
+  const words = correctChars / 5;
+  const minutes = durationMs / 60000;
+  const wpm = Math.round(words / minutes);
+  return Math.min(Math.max(wpm, MIN_WPM), MAX_WPM);
+}
+
+// Server-side accuracy calculation
+function calculateServerAccuracy(
+  correctChars: number,
+  totalChars: number
+): number {
+  if (totalChars <= 0) return 0;
+  const accuracy = Math.round((correctChars / totalChars) * 100);
+  return Math.min(Math.max(accuracy, MIN_ACCURACY), MAX_ACCURACY);
+}
+
+// Validate typing result is physically possible
+function validateTypingResult(args: {
+  startTime: number;
+  endTime: number;
+  correctChars: number;
+  totalChars: number;
+}): { valid: boolean; reason?: string } {
+  const duration = args.endTime - args.startTime;
+  
+  // Check duration bounds
+  if (duration < MIN_DURATION_MS) {
+    return { valid: false, reason: "Duration too short - possible exploit" };
+  }
+  if (duration > MAX_DURATION_MS) {
+    return { valid: false, reason: "Duration exceeds maximum" };
+  }
+  
+  // Check character counts are sane
+  if (args.correctChars < 0 || args.totalChars < 0) {
+    return { valid: false, reason: "Invalid character counts" };
+  }
+  if (args.correctChars > args.totalChars) {
+    return { valid: false, reason: "Correct chars cannot exceed total" };
+  }
+  
+  // Calculate and validate WPM
+  const wpm = calculateServerWPM(args.correctChars, duration);
+  if (wpm > MAX_WPM) {
+    return { valid: false, reason: `WPM ${wpm} exceeds human limit of ${MAX_WPM}` };
+  }
+  
+  return { valid: true };
+}
 
 /**
  * Save a completed typing test result
+ * SECURITY: Server calculates WPM/accuracy from raw timing data
  */
 export const saveTypingResult = mutation({
   args: {
-    wpm: v.number(),
-    accuracy: v.number(),
-    rawWpm: v.number(),
+    // Raw timing data (server calculates WPM from this)
+    startTime: v.number(),
+    endTime: v.number(),
+    // Character counts (server calculates accuracy from this)
+    correctChars: v.number(),
+    incorrectChars: v.number(),
+    totalChars: v.number(),
+    // Metadata
     difficulty: v.union(
       v.literal("beginner"),
       v.literal("intermediate"),
       v.literal("advanced")
     ),
-    duration: v.number(),
-    correctChars: v.number(),
-    incorrectChars: v.number(),
-    totalChars: v.number(),
     wpmTimeline: v.optional(v.array(v.number())),
-    xpEarned: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
     const identity = await ctx.auth.getUserIdentity();
@@ -42,17 +109,35 @@ export const saveTypingResult = mutation({
       throw new Error("User not found");
     }
 
-    // Calculate XP if not provided
-    const xpEarned = args.xpEarned ?? Math.round(args.wpm * (args.accuracy / 100) * 2);
+    // SECURITY: Validate the timing data
+    const validation = validateTypingResult({
+      startTime: args.startTime,
+      endTime: args.endTime,
+      correctChars: args.correctChars,
+      totalChars: args.totalChars,
+    });
+
+    if (!validation.valid) {
+      throw new Error(`[NEURAL_DISCREPANCY]: ${validation.reason}`);
+    }
+
+    // SECURITY: Server-side calculations
+    const duration = args.endTime - args.startTime;
+    const wpm = calculateServerWPM(args.correctChars, duration);
+    const rawWpm = calculateServerWPM(args.correctChars + args.incorrectChars, duration);
+    const accuracy = calculateServerAccuracy(args.correctChars, args.totalChars);
+
+    // Calculate XP server-side (never trust client)
+    const xpEarned = Math.round(wpm * (accuracy / 100) * 2);
 
     // Save the typing result
     const resultId = await ctx.db.insert("typingResults", {
       userId: user._id,
-      wpm: args.wpm,
-      accuracy: args.accuracy,
-      rawWpm: args.rawWpm,
+      wpm,
+      accuracy,
+      rawWpm,
       difficulty: args.difficulty,
-      duration: args.duration,
+      duration,
       correctChars: args.correctChars,
       incorrectChars: args.incorrectChars,
       totalChars: args.totalChars,
@@ -90,8 +175,8 @@ export const saveTypingResult = mutation({
 
     return { 
       resultId, 
-      wpm: args.wpm, 
-      accuracy: args.accuracy,
+      wpm,
+      accuracy,
       xpEarned,
       newTotalXP,
       newLevel,
@@ -366,8 +451,73 @@ export const getTypingLeaderboard = query({
 
       return leaderboard;
     } catch (error) {
-      console.error("Error in getTypingLeaderboard:", error);
+      // Silent fail for production - no console.log
       return [];
     }
+  },
+});
+
+// ============================================
+// DATA PURGE - Remove impossible/cheated scores
+// Usage: npx convex run typewriter:purgeInvalidScores
+// ============================================
+export const purgeInvalidScores = internalMutation({
+  args: {
+    dryRun: v.optional(v.boolean()),
+  },
+  handler: async (ctx, args) => {
+    const dryRun = args.dryRun ?? true;
+    
+    const allResults = await ctx.db.query("typingResults").collect();
+    
+    const invalidResults: Array<{
+      id: string;
+      wpm: number;
+      accuracy: number;
+      reason: string;
+    }> = [];
+    
+    for (const result of allResults) {
+      const reasons: string[] = [];
+      
+      // Flag impossible WPM (human limit ~220, allow 250 buffer)
+      if (result.wpm > 250) {
+        reasons.push(`WPM ${result.wpm} exceeds human limit`);
+      }
+      
+      // Flag impossible accuracy with high WPM
+      if (result.accuracy > 100) {
+        reasons.push(`Accuracy ${result.accuracy}% exceeds 100`);
+      }
+      
+      // Flag results with impossible timing
+      if (result.duration && result.correctChars) {
+        const calculatedWpm = calculateServerWPM(result.correctChars, result.duration);
+        const discrepancy = Math.abs(calculatedWpm - result.wpm);
+        if (discrepancy > 50) {
+          reasons.push(`WPM discrepancy: stored=${result.wpm}, calculated=${calculatedWpm}`);
+        }
+      }
+      
+      if (reasons.length > 0) {
+        invalidResults.push({
+          id: result._id,
+          wpm: result.wpm,
+          accuracy: result.accuracy,
+          reason: reasons.join("; "),
+        });
+        
+        if (!dryRun) {
+          await ctx.db.delete(result._id);
+        }
+      }
+    }
+    
+    return {
+      mode: dryRun ? "DRY_RUN" : "PURGED",
+      totalScanned: allResults.length,
+      invalidCount: invalidResults.length,
+      invalidResults: invalidResults.slice(0, 50), // Limit output
+    };
   },
 });

@@ -122,9 +122,9 @@ export function recordTransaction(params: {
     }
     
     fs.writeFileSync(REGISTRY_PATH, JSON.stringify(transactions, null, 2), 'utf-8');
-    console.log(`[Ewidencja] Transaction recorded: ${transaction.id} - ${params.amount} PLN`);
+    // SECURITY: Removed debug logging for production
   } catch (error) {
-    console.error('Error writing transaction to registry:', error);
+    // Silent fail in production - error is still thrown
     throw new Error('Failed to record transaction');
   }
 

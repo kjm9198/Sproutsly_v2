@@ -1,19 +1,34 @@
-import { mutation } from "./_generated/server";
+import { internalMutation } from "./_generated/server";
 import { v } from "convex/values";
 
 // ============================================
-// One-time admin setup - Run this once to make yourself admin
-// Usage: npx convex run adminSetup:makeAdmin --args '{"email": "your-email@example.com"}'
+// INTERNAL ADMIN SETUP - Only callable via CLI or internal functions
+// Usage: npx convex run adminSetup:initializeAdmin --args '{"email": "your-email@example.com", "clerkId": "clerk_id", "secretKey": "your-env-secret"}'
 // ============================================
 
+// Verify admin secret key for CLI operations
+function verifyAdminSecret(providedKey: string | undefined): void {
+  const expectedKey = process.env.ADMIN_SECRET_KEY;
+  if (!expectedKey) {
+    throw new Error("ADMIN_SECRET_KEY not configured in environment");
+  }
+  if (providedKey !== expectedKey) {
+    throw new Error("Invalid admin secret key - access denied");
+  }
+}
+
 // Create user AND make admin in one step (for when user doesn't exist in DB yet)
-export const createAndMakeAdmin = mutation({
+export const createAndMakeAdmin = internalMutation({
   args: {
     email: v.string(),
     clerkId: v.string(),
     displayName: v.optional(v.string()),
+    secretKey: v.string(),
   },
   async handler(ctx, args) {
+    // SECURITY: Verify admin secret
+    verifyAdminSecret(args.secretKey);
+
     // Check if user already exists
     const user = await ctx.db
       .query("users")
@@ -67,11 +82,15 @@ export const createAndMakeAdmin = mutation({
   },
 });
 
-export const makeAdmin = mutation({
+export const makeAdmin = internalMutation({
   args: {
     email: v.string(),
+    secretKey: v.string(),
   },
   async handler(ctx, args) {
+    // SECURITY: Verify admin secret
+    verifyAdminSecret(args.secretKey);
+
     // Find user by email
     const user = await ctx.db
       .query("users")
@@ -99,9 +118,14 @@ export const makeAdmin = mutation({
 });
 
 // List all users (for admin to see who to unlock)
-export const listUsers = mutation({
-  args: {},
-  async handler(ctx) {
+export const listUsers = internalMutation({
+  args: {
+    secretKey: v.string(),
+  },
+  async handler(ctx, args) {
+    // SECURITY: Verify admin secret
+    verifyAdminSecret(args.secretKey);
+
     const users = await ctx.db.query("users").collect();
     
     return users.map(u => ({
@@ -115,12 +139,16 @@ export const listUsers = mutation({
 });
 
 // Quick grant access to a user by email (for running from terminal)
-export const grantAccessByEmail = mutation({
+export const grantAccessByEmail = internalMutation({
   args: {
     email: v.string(),
     reason: v.string(),
+    secretKey: v.string(),
   },
   async handler(ctx, args) {
+    // SECURITY: Verify admin secret
+    verifyAdminSecret(args.secretKey);
+
     // Find the user
     const targetUser = await ctx.db
       .query("users")
@@ -159,11 +187,15 @@ export const grantAccessByEmail = mutation({
 });
 
 // Revoke access by email
-export const revokeAccessByEmail = mutation({
+export const revokeAccessByEmail = internalMutation({
   args: {
     email: v.string(),
+    secretKey: v.string(),
   },
   async handler(ctx, args) {
+    // SECURITY: Verify admin secret
+    verifyAdminSecret(args.secretKey);
+
     const targetUser = await ctx.db
       .query("users")
       .withIndex("by_email", (q) => q.eq("email", args.email))

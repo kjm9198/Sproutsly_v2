@@ -448,14 +448,17 @@ export const getUserLessonProgressForClass = query({
 
 export const initializeUserProgress = mutation({
   args: {
-    userId: v.id("users"),
     classId: v.id("classes"),
   },
   async handler(ctx, args) {
+    // SECURITY: Derive userId from auth token
+    const currentUser = await getCurrentAuthUser(ctx);
+    const userId = currentUser._id;
+
     const existingProgress = await ctx.db
       .query("classProgress")
       .withIndex("by_user_class", (q) => 
-        q.eq("userId", args.userId).eq("classId", args.classId)
+        q.eq("userId", userId).eq("classId", args.classId)
       )
       .first();
 
@@ -465,7 +468,7 @@ export const initializeUserProgress = mutation({
     if (!cls) throw new Error("Class not found");
 
     return await ctx.db.insert("classProgress", {
-      userId: args.userId,
+      userId: userId,
       classId: args.classId,
       status: "available",
       lessonsCompleted: 0,
@@ -770,9 +773,12 @@ export const createDojoClass = mutation({
 export const joinDojoClass = mutation({
   args: {
     code: v.string(),
-    userId: v.id("users"),
   },
   async handler(ctx, args) {
+    // SECURITY: Derive userId from auth token
+    const currentUser = await getCurrentAuthUser(ctx);
+    const userId = currentUser._id;
+
     const dojoClass = await ctx.db
       .query("dojoClasses")
       .withIndex("by_code", (q) => q.eq("code", args.code.toUpperCase()))
@@ -790,7 +796,7 @@ export const joinDojoClass = mutation({
     const existingMember = await ctx.db
       .query("dojoClassMembers")
       .withIndex("by_class_user", (q) => 
-        q.eq("dojoClassId", dojoClass._id).eq("userId", args.userId)
+        q.eq("dojoClassId", dojoClass._id).eq("userId", userId)
       )
       .first();
 
@@ -810,16 +816,16 @@ export const joinDojoClass = mutation({
 
     await ctx.db.insert("dojoClassMembers", {
       dojoClassId: dojoClass._id,
-      userId: args.userId,
+      userId: userId,
       role: "student",
       points: 0,
       joinedAt: Date.now(),
     });
 
     // Update user's dojoClasses array
-    const user = await ctx.db.get(args.userId);
+    const user = await ctx.db.get(userId);
     if (user) {
-      await ctx.db.patch(args.userId, {
+      await ctx.db.patch(userId, {
         dojoClasses: [...user.dojoClasses, dojoClass._id],
       });
     }
@@ -907,21 +913,29 @@ export const awardPoints = mutation({
   args: {
     dojoClassId: v.id("dojoClasses"),
     studentId: v.id("users"),
-    teacherId: v.id("users"),
     points: v.number(),
     reason: v.string(),
   },
   async handler(ctx, args) {
+    // SECURITY: Derive teacherId from auth token
+    const currentUser = await getCurrentAuthUser(ctx);
+    const teacherId = currentUser._id;
+
     // Verify teacher is actually a teacher of this class
     const teacherMembership = await ctx.db
       .query("dojoClassMembers")
       .withIndex("by_class_user", (q) => 
-        q.eq("dojoClassId", args.dojoClassId).eq("userId", args.teacherId)
+        q.eq("dojoClassId", args.dojoClassId).eq("userId", teacherId)
       )
       .first();
 
     if (!teacherMembership || teacherMembership.role !== "teacher") {
       throw new Error("Not authorized to award points");
+    }
+
+    // SECURITY: Validate points bounds (prevent abuse)
+    if (args.points < -100 || args.points > 100) {
+      throw new Error("Points must be between -100 and 100");
     }
 
     // Update student's points in this class
@@ -944,7 +958,7 @@ export const awardPoints = mutation({
     await ctx.db.insert("pointAwards", {
       dojoClassId: args.dojoClassId,
       studentId: args.studentId,
-      teacherId: args.teacherId,
+      teacherId: teacherId,
       points: args.points,
       reason: args.reason,
       awardedAt: Date.now(),
