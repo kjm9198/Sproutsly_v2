@@ -211,19 +211,25 @@ export function toPublicUser(user: any) {
 
 /**
  * Log admin actions for audit trail.
- * TODO: Implement audit log table and insert logic
+ * Uses subscriptionEvents table with admin_grant/admin_revoke types.
  */
 export async function logAdminAction(
   ctx: MutationCtx,
-  adminUser: any,
-  action: string,
+  adminUser: { email: string; _id: any },
+  action: "grant" | "revoke",
   targetUserId?: string,
   details?: string
 ): Promise<void> {
-  // TODO: Implement when audit log table is added to schema
-  console.log(`[AUDIT] Admin ${adminUser.email} performed ${action}`, {
-    targetUserId,
-    details,
-    timestamp: new Date().toISOString(),
+  await ctx.db.insert("subscriptionEvents", {
+    userId: adminUser._id,
+    eventType: action === "grant" ? "admin_grant" : "admin_revoke",
+    adminId: adminUser._id,
+    details: JSON.stringify({
+      adminEmail: adminUser.email,
+      targetUserId,
+      details,
+      timestamp: new Date().toISOString(),
+    }),
+    createdAt: Date.now(),
   });
 }

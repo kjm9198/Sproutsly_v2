@@ -102,7 +102,7 @@ export default function Sidebar() {
         }}
         onMouseLeave={() => setIsHovered(false)}
         transition={{ type: "spring", stiffness: 300, damping: 30 }}
-        className="fixed inset-y-0 left-0 flex flex-col border-none bg-slate-950/95 backdrop-blur-3xl shadow-2xl shrink-0 transition-all duration-500 z-[100]"
+        className="fixed inset-y-0 left-0 flex flex-col border-none bg-slate-950/95 backdrop-blur-3xl shadow-2xl shrink-0 z-[100] overflow-hidden"
       >
         {/* Brand & Pin Toggle */}
         <div className="flex items-center justify-between h-16 px-6 border-none shrink-0">
@@ -166,7 +166,7 @@ export default function Sidebar() {
         </div>
 
         {/* Profile/Logout Section - FIXED TO BOTTOM */}
-        <div className="border-t border-white/5 bg-black/20 shrink-0 flex flex-col">
+        <div className="mt-auto border-t border-white/5 bg-black/20 shrink-0 flex flex-col">
            {/* Mini Progress HUD - Compact */}
            {user && (
                <div className="px-4 pt-3 pb-2">
