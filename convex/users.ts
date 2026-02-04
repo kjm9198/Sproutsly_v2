@@ -380,58 +380,38 @@ export const getUserDetail = query({
 });
 
 /**
- * Check if a user is banned (for middleware)
- * Returns safe defaults if user is not found or not authenticated
- * ULTRA-DEFENSIVE: Never throws, always returns safe default
+ * FIXED: checkBanStatus
+ * This function must not use validateSuperAdmin because every user 
+ * needs to be able to check their own ban status to see the "Banned" page.
+ * 
+ * PUBLIC ACCESS - No Iron Vault verification
  */
 export const checkBanStatus = query({
   args: {},
-  async handler(ctx) {
-    // Safe default response
-    const safeDefault = { isBanned: false, banReason: null, banTimestamp: null };
+  handler: async (ctx) => {
+    const identity = await ctx.auth.getUserIdentity();
     
-    try {
-      // Safely get identity
-      let identity;
-      try {
-        identity = await ctx.auth.getUserIdentity();
-      } catch {
-        // Auth failed - return safe default
-        return safeDefault;
-      }
-      
-      // No identity or no subject
-      if (!identity?.subject) {
-        return safeDefault;
-      }
-
-      // Safely query user
-      let user;
-      try {
-        user = await ctx.db
-          .query("users")
-          .withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
-          .first();
-      } catch {
-        // Database query failed - return safe default
-        return safeDefault;
-      }
-
-      // No user found
-      if (!user) {
-        return safeDefault;
-      }
-
-      // Return actual ban status
-      return {
-        isBanned: Boolean(user.isBanned),
-        banReason: user.banReason ?? null,
-        banTimestamp: user.banTimestamp ?? null,
-      };
-    } catch (error) {
-      // Ultimate fallback - never throw
-      console.error("[checkBanStatus] Unexpected error:", error);
-      return safeDefault;
+    // 1. If not logged in, they obviously aren't banned yet.
+    if (!identity) {
+      return { isBanned: false, reason: null };
     }
+
+    // 2. Fetch the user safely.
+    const user = await ctx.db
+      .query("users")
+      .withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
+      .first();
+
+    // 3. If user doesn't exist in DB yet, they aren't banned.
+    if (!user) {
+      return { isBanned: false, reason: null };
+    }
+
+    // 4. Return the actual status. 
+    // We use "?? false" to handle old user records that don't have the field yet.
+    return {
+      isBanned: user.isBanned ?? false,
+      reason: user.banReason ?? "Violation of System Protocols",
+    };
   },
 });

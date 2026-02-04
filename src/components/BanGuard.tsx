@@ -54,7 +54,7 @@ export function BanGuard({ children }: BanGuardProps) {
         <SystemInterferenceOverlay
           isActive={true}
           type="ACCESS_DENIED"
-          message={banStatus?.banReason || "Your access has been revoked."}
+          message={banStatus?.reason || "Your access has been revoked."}
           cooldownSeconds={3}
           autoHide={false}
         />
