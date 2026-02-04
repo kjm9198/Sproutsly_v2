@@ -22,7 +22,7 @@ export default function ProUpgradeCard({ hasPro, onHoverChange }: ProUpgradeCard
     // Pro User: OVERCLOCKED Status
     return (
       <div className="px-3 pb-3">
-        <div className="relative p-3 bg-white/5 border border-emerald-500/30 rounded-lg overflow-hidden">
+        <div className="relative px-4 py-3 bg-white/5 border border-emerald-500/30 rounded-lg overflow-hidden">
           {/* Aurora Background Effect */}
           <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/10 via-transparent to-purple-500/10 animate-pulse" />
           
@@ -57,7 +57,7 @@ export default function ProUpgradeCard({ hasPro, onHoverChange }: ProUpgradeCard
         <motion.div
           onHoverStart={() => handleHoverChange(true)}
           onHoverEnd={() => handleHoverChange(false)}
-          className="relative p-3 bg-white/5 border border-purple-500/20 rounded-lg overflow-hidden group cursor-pointer transition-all hover:border-purple-500/40"
+          className="relative px-4 py-3 bg-white/5 border border-purple-500/20 rounded-lg overflow-hidden group cursor-pointer transition-all hover:border-purple-500/40"
         >
           {/* Breathing Purple Glow */}
           <motion.div
