@@ -53,73 +53,72 @@ export default function ProUpgradeCard({ hasPro, onHoverChange }: ProUpgradeCard
   // Free User: STANDARD Status with Upgrade CTA
   return (
     <div className="px-3 pb-3">
-      <motion.div
-        onHoverStart={() => handleHoverChange(true)}
-        onHoverEnd={() => handleHoverChange(false)}
-        className="relative p-3 bg-white/5 border border-purple-500/20 rounded-lg overflow-hidden group cursor-pointer transition-all hover:border-purple-500/40"
-      >
-        {/* Breathing Purple Glow */}
+      <Link href="/subscribe" className="block">
         <motion.div
-          className="absolute inset-0 bg-gradient-to-br from-purple-500/5 via-transparent to-purple-500/10"
-          animate={{
-            opacity: [0.3, 0.6, 0.3],
-          }}
-          transition={{
-            duration: 3,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
-        />
+          onHoverStart={() => handleHoverChange(true)}
+          onHoverEnd={() => handleHoverChange(false)}
+          className="relative p-3 bg-white/5 border border-purple-500/20 rounded-lg overflow-hidden group cursor-pointer transition-all hover:border-purple-500/40"
+        >
+          {/* Breathing Purple Glow */}
+          <motion.div
+            className="absolute inset-0 bg-gradient-to-br from-purple-500/5 via-transparent to-purple-500/10"
+            animate={{
+              opacity: [0.3, 0.6, 0.3],
+            }}
+            transition={{
+              duration: 3,
+              repeat: Infinity,
+              ease: "easeInOut",
+            }}
+          />
 
-        {/* Corner Accent Glow */}
-        <div className="absolute top-0 right-0 w-20 h-20 bg-purple-500/10 rounded-full blur-2xl" />
+          {/* Corner Accent Glow */}
+          <div className="absolute top-0 right-0 w-20 h-20 bg-purple-500/10 rounded-full blur-2xl" />
 
-        <div className="relative z-10 space-y-2">
-          <div className="flex items-center justify-between">
-            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-purple-400">
-              Neural Core
+          <div className="relative z-10 space-y-2">
+            <div className="flex items-center justify-between">
+              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-purple-400">
+                Neural Core
+              </p>
+              <motion.div
+                animate={{
+                  scale: [1, 1.2, 1],
+                }}
+                transition={{
+                  duration: 2,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
+              >
+                <Zap size={12} className="text-purple-500" />
+              </motion.div>
+            </div>
+
+            <p className="text-sm font-black uppercase tracking-widest text-slate-300">
+              STANDARD
             </p>
-            <motion.div
-              animate={{
-                scale: [1, 1.2, 1],
-              }}
-              transition={{
-                duration: 2,
-                repeat: Infinity,
-                ease: "easeInOut",
-              }}
-            >
-              <Zap size={12} className="text-purple-500" />
-            </motion.div>
+
+            <span className="inline-block text-[9px] font-bold uppercase tracking-wider text-purple-400 group-hover:text-purple-300 transition-colors border-b border-purple-500/30 group-hover:border-purple-400/60">
+              [ ASCEND TO PRO ]
+            </span>
+
+            <p className="text-[8px] font-bold uppercase tracking-wider text-slate-500 pt-1">
+              Unlock Advanced Algorithms
+            </p>
           </div>
 
-          <p className="text-sm font-black uppercase tracking-widest text-slate-300">
-            STANDARD
-          </p>
-
-          <Link
-            href="/subscribe"
-            className="inline-block text-[9px] font-bold uppercase tracking-wider text-purple-400 hover:text-purple-300 transition-colors border-b border-purple-500/30 hover:border-purple-400/60"
-          >
-            [ ASCEND TO PRO ]
-          </Link>
-
-          <p className="text-[8px] font-bold uppercase tracking-wider text-slate-500 pt-1">
-            Unlock Advanced Algorithms
-          </p>
-        </div>
-
-        {/* Hover State: Subtle Scale */}
-        {isHovered && (
-          <motion.div
-            className="absolute inset-0 border-2 border-purple-500/40 rounded-lg"
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-          />
-        )}
-      </motion.div>
+          {/* Hover State: Subtle Scale */}
+          {isHovered && (
+            <motion.div
+              className="absolute inset-0 border-2 border-purple-500/40 rounded-lg"
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+            />
+          )}
+        </motion.div>
+      </Link>
     </div>
   );
 }
