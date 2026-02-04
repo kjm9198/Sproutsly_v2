@@ -1,10 +1,11 @@
 import { v } from "convex/values";
-import { mutation, query, internalMutation } from "./_generated/server";
+import { mutation, query, internalMutation, MutationCtx } from "./_generated/server";
 
 // ============================================
 // Typewriter - Python Typing Practice
 // Save and query typing test results
 // SECURITY: Server-side WPM/Accuracy calculation
+// SECURITY: Rate limiting to prevent bot floods
 // ============================================
 
 // Validation constants
@@ -14,6 +15,63 @@ const MAX_ACCURACY = 100;
 const MIN_ACCURACY = 0;
 const MIN_DURATION_MS = 5000; // Minimum 5 seconds
 const MAX_DURATION_MS = 600000; // Maximum 10 minutes
+
+// Rate limiting constants
+const RATE_LIMIT_WINDOW_MS = 60000; // 1 minute window
+const RATE_LIMIT_MAX_REQUESTS = 10; // Max 10 requests per minute
+
+// Rate limiting helper - checks and records action
+async function checkRateLimit(
+  ctx: MutationCtx,
+  identifier: string,
+  action: string
+): Promise<{ allowed: boolean; remaining: number; resetMs: number }> {
+  const now = Date.now();
+  const windowStart = now - RATE_LIMIT_WINDOW_MS;
+
+  // Get all recent actions in the window
+  const recentActions = await ctx.db
+    .query("rateLimits")
+    .withIndex("by_identifier_action", (q) =>
+      q.eq("identifier", identifier).eq("action", action)
+    )
+    .filter((q) => q.gt(q.field("timestamp"), windowStart))
+    .collect();
+
+  // Clean up old entries (older than window)
+  const oldEntries = await ctx.db
+    .query("rateLimits")
+    .withIndex("by_timestamp", (q) => q.lt("timestamp", windowStart))
+    .take(100); // Limit cleanup batch size
+
+  for (const entry of oldEntries) {
+    await ctx.db.delete(entry._id);
+  }
+
+  // Check if rate limited
+  if (recentActions.length >= RATE_LIMIT_MAX_REQUESTS) {
+    const oldestInWindow = Math.min(...recentActions.map((a) => a.timestamp));
+    const resetMs = oldestInWindow + RATE_LIMIT_WINDOW_MS - now;
+    return {
+      allowed: false,
+      remaining: 0,
+      resetMs: Math.max(0, resetMs),
+    };
+  }
+
+  // Record this action
+  await ctx.db.insert("rateLimits", {
+    identifier,
+    action,
+    timestamp: now,
+  });
+
+  return {
+    allowed: true,
+    remaining: RATE_LIMIT_MAX_REQUESTS - recentActions.length - 1,
+    resetMs: RATE_LIMIT_WINDOW_MS,
+  };
+}
 
 // Server-side WPM calculation (prevents client spoofing)
 function calculateServerWPM(
@@ -107,6 +165,18 @@ export const saveTypingResult = mutation({
 
     if (!user) {
       throw new Error("User not found");
+    }
+
+    // SECURITY: Rate limiting - prevent bot floods
+    const rateCheck = await checkRateLimit(
+      ctx,
+      identity.subject,
+      "typewriter:save"
+    );
+    if (!rateCheck.allowed) {
+      throw new Error(
+        `[RATE_LIMITED]: Neural cooldown active. Try again in ${Math.ceil(rateCheck.resetMs / 1000)}s`
+      );
     }
 
     // SECURITY: Validate the timing data

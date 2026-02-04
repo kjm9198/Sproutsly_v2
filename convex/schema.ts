@@ -576,4 +576,15 @@ export default defineSchema({
     .index("by_user", ["userId"])
     .index("by_user_difficulty", ["userId", "difficulty"])
     .index("by_completedAt", ["completedAt"]),
+
+  // ============================================
+  // Rate Limiting - Bot Flood Prevention
+  // ============================================
+  rateLimits: defineTable({
+    identifier: v.string(),           // userId or IP address
+    action: v.string(),               // e.g., "typewriter:save", "game:submit"
+    timestamp: v.number(),            // When the action occurred
+  })
+    .index("by_identifier_action", ["identifier", "action"])
+    .index("by_timestamp", ["timestamp"]),
 });
