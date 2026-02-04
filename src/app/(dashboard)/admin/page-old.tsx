@@ -80,8 +80,8 @@ function AdminContent() {
       <AnimatePresence>
         {systemError && (
           <SystemErrorOverlay
-            error={systemError}
-            onDismiss={() => setSystemError(null)}
+            message={systemError}
+            onClose={() => setSystemError(null)}
           />
         )}
       </AnimatePresence>

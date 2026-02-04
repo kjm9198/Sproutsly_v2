@@ -159,8 +159,8 @@ export default function BannedPage() {
               <div className="pt-4 border-t border-white/5">
                 <p className="text-xs text-slate-500 text-center">
                   If you believe this action was made in error, contact{' '}
-                  <a href="mailto:support@sproutsly.io" className="text-indigo-400 hover:text-indigo-300 transition-colors">
-                    support@sproutsly.io
+                  <a href="mailto:sproutsly.team@gmail.com" className="text-indigo-400 hover:text-indigo-300 transition-colors">
+                    sproutsly.team@gmail.com
                   </a>
                 </p>
               </div>

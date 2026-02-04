@@ -50,6 +50,7 @@ function TacticalDashboard() {
   const [selectedUser, setSelectedUser] = useState<UserData | null>(null);
   const [systemError, setSystemError] = useState<string | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<'all' | 'pro' | 'banned'>('all');
   
   // XP Control State
   const [xpMode, setXpMode] = useState<'add' | 'absolute'>('add');
@@ -71,8 +72,14 @@ function TacticalDashboard() {
     );
   }
 
-  const isPro = (user: UserData) => user.subscription?.status === "active";
-  const isBanned = (user: UserData) => user.isBanned === true;
+  const isPro = (user: UserData) => user.subscription?.status === "active" || !!user.adminOverride?.hasAccess;
+  const isBanned = (user: UserData) => !!user.isBanned;
+
+  const filteredUsers = users.filter((user) => {
+    if (activeTab === 'pro') return isPro(user);
+    if (activeTab === 'banned') return isBanned(user);
+    return true;
+  });
 
   const handleXPAdjust = async () => {
     if (!selectedUser) return;
@@ -81,21 +88,17 @@ function TacticalDashboard() {
       if (xpMode === 'add') {
         await updateUser({
           userId: selectedUser._id,
-          updates: {
-            progress: {
-              ...selectedUser.progress,
-              totalXP: (selectedUser.progress?.totalXP || 0) + xpValue,
-            },
+          operation: "xp",
+          data: {
+            xpAmount: xpValue,
           },
         });
       } else {
         await updateUser({
           userId: selectedUser._id,
-          updates: {
-            progress: {
-              ...selectedUser.progress,
-              totalXP: xpValue,
-            },
+          operation: "xp",
+          data: {
+            xpAbsolute: xpValue,
           },
         });
       }
@@ -145,7 +148,8 @@ function TacticalDashboard() {
     try {
       await updateUser({
         userId: selectedUser._id,
-        updates: {
+        operation: "stealth",
+        data: {
           isStealth: !selectedUser.isStealth,
         },
       });
@@ -189,65 +193,105 @@ function TacticalDashboard() {
         </div>
 
         {/* Stats Cards */}
-        <div className="grid grid-cols-3 gap-6 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
           {/* Total Neural Links */}
-          <motion.div
+          <motion.button
             whileHover={{ scale: 1.02 }}
-            className="relative group"
+            whileTap={{ scale: 0.98 }}
+            onClick={() => setActiveTab('all')}
+            className={`relative group text-left ${activeTab === 'all' ? 'ring-2 ring-cyan-400' : ''} rounded-xl`}
           >
             <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/20 to-blue-500/20 rounded-xl blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-            <div className="relative bg-white/[0.02] backdrop-blur-xl border border-cyan-500/20 rounded-xl p-6">
+            <div className="relative bg-white/[0.02] backdrop-blur-xl border border-cyan-500/20 rounded-xl p-6 h-full">
               <div className="flex items-center justify-between mb-4">
                 <Users className="w-6 h-6 text-cyan-400" />
                 <div className="text-right">
                   <div className="text-3xl font-bold text-white">{stats.totalUsers}</div>
-                  <div className="text-xs text-cyan-400/60 font-mono">ACTIVE</div>
+                  <div className="text-xs text-cyan-400/60 font-mono">TOTAL</div>
                 </div>
               </div>
-              <div className="text-sm font-mono text-cyan-400/80">Total Neural Links</div>
+              <div className="text-sm font-mono text-cyan-400/80">Neural Links Connected</div>
             </div>
-          </motion.div>
+          </motion.button>
 
           {/* Premium Operatives */}
-          <motion.div
+          <motion.button
             whileHover={{ scale: 1.02 }}
-            className="relative group"
+            whileTap={{ scale: 0.98 }}
+            onClick={() => setActiveTab('pro')}
+            className={`relative group text-left ${activeTab === 'pro' ? 'ring-2 ring-purple-400' : ''} rounded-xl`}
           >
             <div className="absolute inset-0 bg-gradient-to-br from-purple-500/20 to-pink-500/20 rounded-xl blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-            <div className="relative bg-white/[0.02] backdrop-blur-xl border border-purple-500/20 rounded-xl p-6">
+            <div className="relative bg-white/[0.02] backdrop-blur-xl border border-purple-500/20 rounded-xl p-6 h-full">
               <div className="flex items-center justify-between mb-4">
                 <Crown className="w-6 h-6 text-purple-400" />
                 <div className="text-right">
                   <div className="text-3xl font-bold text-white">{stats.premiumUsers}</div>
-                  <div className="text-xs text-purple-400/60 font-mono">PRO</div>
+                  <div className="text-xs text-purple-400/60 font-mono">PREMIUM</div>
                 </div>
               </div>
               <div className="text-sm font-mono text-purple-400/80">Premium Operatives</div>
             </div>
-          </motion.div>
+          </motion.button>
 
           {/* Sanctioned */}
-          <motion.div
+          <motion.button
             whileHover={{ scale: 1.02 }}
-            className="relative group"
+            whileTap={{ scale: 0.98 }}
+            onClick={() => setActiveTab('banned')}
+            className={`relative group text-left ${activeTab === 'banned' ? 'ring-2 ring-red-400' : ''} rounded-xl`}
           >
             <div className="absolute inset-0 bg-gradient-to-br from-red-500/20 to-orange-500/20 rounded-xl blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-            <div className="relative bg-white/[0.02] backdrop-blur-xl border border-red-500/20 rounded-xl p-6">
+            <div className="relative bg-white/[0.02] backdrop-blur-xl border border-red-500/20 rounded-xl p-6 h-full">
               <div className="flex items-center justify-between mb-4">
                 <Ban className="w-6 h-6 text-red-400" />
                 <div className="text-right">
                   <div className="text-3xl font-bold text-white">{stats.bannedUsers}</div>
-                  <div className="text-xs text-red-400/60 font-mono">BANNED</div>
+                  <div className="text-xs text-red-400/60 font-mono">SANCTIONED</div>
                 </div>
               </div>
-              <div className="text-sm font-mono text-red-400/80">Sanctioned Operatives</div>
+              <div className="text-sm font-mono text-red-400/80">Banned Accounts</div>
             </div>
-          </motion.div>
+          </motion.button>
+        </div>
+
+        {/* Tab Controls */}
+        <div className="flex items-center gap-4 mb-8">
+          <button
+            onClick={() => setActiveTab('all')}
+            className={`px-6 py-2.5 rounded-lg font-mono text-sm font-bold tracking-wider transition-all duration-200 border ${
+              activeTab === 'all'
+                ? 'bg-cyan-500/20 border-cyan-500 text-cyan-400 shadow-[0_0_20px_rgba(34,211,238,0.2)]'
+                : 'bg-white/[0.02] border-white/10 text-white/40 hover:text-white/60 hover:border-white/20'
+            }`}
+          >
+            [ ALL_OPERATIVES ]
+          </button>
+          <button
+            onClick={() => setActiveTab('pro')}
+            className={`px-6 py-2.5 rounded-lg font-mono text-sm font-bold tracking-wider transition-all duration-200 border ${
+              activeTab === 'pro'
+                ? 'bg-purple-500/20 border-purple-500 text-purple-400 shadow-[0_0_20px_rgba(168,85,247,0.2)]'
+                : 'bg-white/[0.02] border-white/10 text-white/40 hover:text-white/60 hover:border-white/20'
+            }`}
+          >
+            [ PRO_MODS ]
+          </button>
+          <button
+            onClick={() => setActiveTab('banned')}
+            className={`px-6 py-2.5 rounded-lg font-mono text-sm font-bold tracking-wider transition-all duration-200 border ${
+              activeTab === 'banned'
+                ? 'bg-red-500/20 border-red-500 text-red-400 shadow-[0_0_20px_rgba(239,68,68,0.2)]'
+                : 'bg-white/[0.02] border-white/10 text-white/40 hover:text-white/60 hover:border-white/20'
+            }`}
+          >
+            [ SANCTIONED ]
+          </button>
         </div>
 
         {/* Operatives Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-          {users.map((user) => (
+          {filteredUsers.map((user) => (
             <OperativeCard
               key={user._id}
               user={user}
@@ -260,6 +304,13 @@ function TacticalDashboard() {
               }}
             />
           ))}
+          {filteredUsers.length === 0 && (
+            <div className="col-span-full py-20 text-center border-2 border-dashed border-white/5 rounded-2xl">
+              <div className="text-white/20 font-mono text-lg uppercase tracking-[0.2em]">
+                No Operatives Found in This Sector
+              </div>
+            </div>
+          )}
         </div>
       </div>
 

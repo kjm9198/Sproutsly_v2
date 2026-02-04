@@ -5,11 +5,11 @@ import { X, AlertTriangle, Wifi, WifiOff } from "lucide-react";
 import { useState, useEffect } from "react";
 
 interface SystemErrorOverlayProps {
-  error: string;
-  onDismiss: () => void;
+  message: string;
+  onClose: () => void;
 }
 
-export function SystemErrorOverlay({ error, onDismiss }: SystemErrorOverlayProps) {
+export function SystemErrorOverlay({ message, onClose }: SystemErrorOverlayProps) {
   const [glitchOffset, setGlitchOffset] = useState(0);
 
   useEffect(() => {
@@ -19,13 +19,15 @@ export function SystemErrorOverlay({ error, onDismiss }: SystemErrorOverlayProps
     return () => clearInterval(interval);
   }, []);
 
+  const isConfigError = message?.includes("ADMIN_SECRET_KEY");
+
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
-      onClick={onDismiss}
+      onClick={onClose}
     >
       <motion.div
         initial={{ scale: 0.9, y: 20 }}
@@ -43,7 +45,7 @@ export function SystemErrorOverlay({ error, onDismiss }: SystemErrorOverlayProps
 
         {/* Close Button */}
         <button
-          onClick={onDismiss}
+          onClick={onClose}
           className="absolute top-4 right-4 p-1.5 rounded-lg bg-slate-800/50 hover:bg-slate-700 transition-colors"
         >
           <X size={16} className="text-slate-400" />
@@ -81,17 +83,17 @@ export function SystemErrorOverlay({ error, onDismiss }: SystemErrorOverlayProps
           {/* Error Message */}
           <div className="space-y-2 pt-2 border-t border-white/5">
             <p className="text-sm font-bold text-white font-mono">
-              {error.includes("ADMIN_SECRET_KEY") 
+              {isConfigError 
                 ? "Security Vault Misconfiguration"
                 : "Operation Failed"}
             </p>
             <div className="p-3 bg-slate-950/50 border border-red-500/20 rounded text-xs text-slate-300 font-mono leading-relaxed">
-              {error}
+              {message}
             </div>
           </div>
 
           {/* Technical Details */}
-          {error.includes("ADMIN_SECRET_KEY") && (
+          {isConfigError && (
             <div className="p-3 bg-slate-950/50 border border-slate-800 rounded space-y-2">
               <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
                 Resolution Steps:
@@ -106,7 +108,7 @@ export function SystemErrorOverlay({ error, onDismiss }: SystemErrorOverlayProps
 
           {/* Dismiss Button */}
           <button
-            onClick={onDismiss}
+            onClick={onClose}
             className="w-full px-4 py-2.5 rounded-lg bg-gradient-to-r from-red-600/80 to-red-500/80 hover:from-red-500 hover:to-red-400 text-sm font-bold uppercase tracking-wider text-white transition-all shadow-[0_0_20px_rgba(239,68,68,0.4)] flex items-center justify-center gap-2"
           >
             <Wifi size={14} />
