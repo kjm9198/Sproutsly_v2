@@ -24,10 +24,10 @@ export function BanGuard({ children }: BanGuardProps) {
                     pathname === '/' || 
                     pathname?.startsWith('/auth/');
   
-  // Query ban status (use "skip" as second argument for conditional execution)
+  // Query ban status (pass "skip" as special value to skip query execution)
   const banStatus = useQuery(
     api.users.checkBanStatus,
-    skipCheck ? "skip" : {}
+    (skipCheck ? "skip" : {}) as any
   );
 
   // Derive overlay state from banStatus (no useState needed)
