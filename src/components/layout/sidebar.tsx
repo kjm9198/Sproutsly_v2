@@ -10,6 +10,8 @@ import { useCurrentUser } from "@/hooks/use-current-user";
 import { useQuery } from "convex/react";
 import { api } from "@/../convex/_generated/api";
 import { useI18n } from "@/providers/i18n-provider";
+import ProUpgradeCard from "./ProUpgradeCard";
+import { ProAvatar } from "@/components/ui/ProBadge";
 
 // Group Component for Hierarchy
 const SidebarGroup = ({ label, children }: { label?: string; children: React.ReactNode }) => (
@@ -54,6 +56,7 @@ const SidebarLink = ({ icon: Icon, label, href, active, sm = false }: { icon: Si
 
 export default function Sidebar() {
   const [isHovered, setIsHovered] = useState(false);
+  const [isProCardHovered, setIsProCardHovered] = useState(false);
   const { isPinned, setIsPinned } = useUI();
   const { signOut } = useClerk();
   const { user } = useCurrentUser();
@@ -210,9 +213,9 @@ export default function Sidebar() {
                  </div>
 
                  <div className="space-y-1.5">
-                   <SkillBarCompact label="MISSIONS" progress={logicProgress} color="bg-emerald-500" />
-                   <SkillBarCompact label="GAME HUB" progress={syntaxProgress} color="bg-indigo-500" />
-                   <SkillBarCompact label="TYPEWRITER" progress={loopsProgress} color="bg-amber-500" />
+                   <SkillBarCompact label="MISSIONS" progress={logicProgress} color="bg-emerald-500" forceColor={isProCardHovered ? "bg-purple-500" : undefined} />
+                   <SkillBarCompact label="GAME HUB" progress={syntaxProgress} color="bg-indigo-500" forceColor={isProCardHovered ? "bg-purple-500" : undefined} />
+                   <SkillBarCompact label="TYPEWRITER" progress={loopsProgress} color="bg-amber-500" forceColor={isProCardHovered ? "bg-purple-500" : undefined} />
                  </div>
 
                  <div className="pt-2 border-t border-white/5 flex gap-4">
@@ -226,20 +229,30 @@ export default function Sidebar() {
                    </div>
                  </div>
                </div>
+             </div>
 
+             {/* Pro Upgrade Card */}
+             <ProUpgradeCard 
+               hasPro={user?.subscription?.status === "active" || user?.adminOverride?.hasAccess === true}
+               onHoverChange={setIsProCardHovered}
+             />
+
+             <div className="px-3 space-y-3 pb-3">
                {/* Profile Link - Compact */}
                <Link
                  href="/profile"
                  className="w-full flex items-center justify-between hover:bg-white/5 transition-colors p-2 rounded-lg"
                >
                  <div className="flex items-center gap-3">
-                   {user?.avatar ? (
-                     <img src={user.avatar} alt="User Avatar" className="h-8 w-8 rounded-full border border-white/10 shrink-0" />
-                   ) : (
-                     <div className="h-8 w-8 rounded-full bg-slate-800 border border-white/10 flex items-center justify-center text-xs text-white font-bold shrink-0">
-                       {user?.displayName?.[0] || "U"}
-                     </div>
-                   )}
+                   <ProAvatar
+                     src={user?.avatar}
+                     alt="User Avatar"
+                     fallbackText={user?.displayName?.[0] || "U"}
+                     size="sm"
+                     hasPro={user?.subscription?.status === "active" || user?.adminOverride?.hasAccess === true}
+                     showBadge={true}
+                     badgeVariant="zap"
+                   />
                    <div>
                      <p className="text-sm font-bold uppercase tracking-widest text-white truncate max-w-[120px]">{user?.displayName || "User"}</p>
                      <p className="text-[10px] font-bold uppercase tracking-widest text-emerald-500">View Cadet File</p>
@@ -280,9 +293,10 @@ const SkillBar = ({ label, progress, color }: { label: string; progress: number;
   </div>
 );
 
-const SkillBarCompact = ({ label, progress, color }: { label: string; progress: number; color: string }) => {
+const SkillBarCompact = ({ label, progress, color, forceColor }: { label: string; progress: number; color: string; forceColor?: string }) => {
   // Dynamic color based on progress
   const getProgressColor = () => {
+    if (forceColor) return forceColor; // Override color when Pro card is hovered
     if (progress < 30) return "bg-slate-600"; // Dim when low
     if (progress < 80) return color; // Use provided color
     return `${color} animate-pulse shadow-[0_0_10px_currentColor]`; // Pulse when high
