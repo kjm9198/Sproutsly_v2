@@ -186,13 +186,13 @@ export default function Sidebar() {
             </div>
         </div>
 
-        {/* Profile/Logout Section - FIXED HEIGHT (Pixel-locked to 300px) */}
-        <div className="border-t border-white/5 bg-black/20 shrink-0 pb-4 h-[300px] overflow-hidden">
+        {/* Profile/Logout Section - FIXED TO BOTTOM */}
+        <div className="border-t border-white/5 bg-black/20 shrink-0 flex flex-col">
            {/* Mini Progress HUD - Compact */}
            {user && (
                <div className="px-4 pt-3 pb-2">
                    <div className="flex justify-between text-[10px] font-bold uppercase tracking-widest mb-1 text-slate-500">
-                      <span>{t.sidebar.sectorProgress}</span>
+                      <span>OVERALL PROGRESS</span>
                       <span className="text-purple-400">{sectorProgress}%</span>
                    </div>
                    <div className="h-1 w-full bg-slate-800 rounded-full overflow-hidden">
@@ -201,18 +201,18 @@ export default function Sidebar() {
                </div>
            )}
 
-             <div className="px-3 pt-1 space-y-3">
-               {/* Live Diagnostics (Neural Sync) - Fixed Height */}
-               <div className="p-3 bg-indigo-500/5 border border-indigo-500/20 space-y-2 relative overflow-hidden group h-[130px]">
+             <div className="px-3 pt-1 pb-3 space-y-3">
+               {/* Live Diagnostics (Neural Sync) */}
+               <div className="p-3 bg-indigo-500/5 border border-indigo-500/20 space-y-2 relative overflow-hidden group">
                  <div className="flex justify-between items-center">
                    <p className="text-[10px] font-bold uppercase tracking-widest text-indigo-400">Neural Sync</p>
                    <p className="text-sm font-black text-white">{neuralSync}%</p>
                  </div>
 
                  <div className="space-y-1.5">
-                   <SkillBarCompact label="LOGIC" progress={logicProgress} color="bg-emerald-500" />
-                   <SkillBarCompact label="SYNTAX" progress={syntaxProgress} color="bg-indigo-500" />
-                   <SkillBarCompact label="LOOPS" progress={loopsProgress} color="bg-amber-500" />
+                   <SkillBarCompact label="MISSIONS" progress={logicProgress} color="bg-emerald-500" />
+                   <SkillBarCompact label="GAME HUB" progress={syntaxProgress} color="bg-indigo-500" />
+                   <SkillBarCompact label="TYPEWRITER" progress={loopsProgress} color="bg-amber-500" />
                  </div>
 
                  <div className="pt-2 border-t border-white/5 flex gap-4">
@@ -250,7 +250,7 @@ export default function Sidebar() {
                {/* Disconnect - Compact */}
                <button 
                  onClick={() => signOut()}
-                 className="flex items-center gap-3 w-full rounded-lg transition-all hover:bg-red-500/10 hover:text-red-400 group p-2"
+                 className="flex items-center gap-3 w-full rounded-lg transition-all hover:bg-red-500/10 hover:text-red-400 group p-2 mb-0"
                >
                  <div className="h-8 w-8 rounded-full bg-slate-800 border border-white/10 flex items-center justify-center text-sm text-white font-bold shrink-0">
                    <LogOut size={14} />
@@ -290,7 +290,7 @@ const SkillBarCompact = ({ label, progress, color }: { label: string; progress: 
 
   return (
     <div className="flex items-center gap-2">
-      <span className="text-[9px] font-bold uppercase tracking-wider text-slate-500 w-12">{label}</span>
+      <span className="text-[9px] font-bold uppercase tracking-wider text-slate-500 w-[60px]">{label}</span>
       <div className="flex-1 h-1.5 bg-white/5 overflow-hidden rounded-full">
         <div className={`h-full ${getProgressColor()} transition-all duration-1000`} style={{ width: `${progress}%` }} />
       </div>
