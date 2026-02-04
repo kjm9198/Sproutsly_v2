@@ -1,12 +1,18 @@
 import { mutation } from "./_generated/server";
+import { validateSuperAdmin, requireSystemLock } from "./securityUtils";
 
 // ============================================
 // Seed Python Curriculum (Units 1-4)
+// 🛡️ IRON VAULT PROTECTED - Admin only
 // ============================================
 
 export const seedPythonCurriculum = mutation({
   args: {},
   async handler(ctx) {
+    // 🛡️ IRON VAULT: Triple-lock verification
+    requireSystemLock();
+    await validateSuperAdmin(ctx);
+    
     // 1. Create or Get the "Python Developer" Course
     let course = await ctx.db
       .query("courses")

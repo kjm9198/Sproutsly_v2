@@ -15,6 +15,7 @@ import type * as functions from "../functions.js";
 import type * as game from "../game.js";
 import type * as http from "../http.js";
 import type * as internal_ from "../internal.js";
+import type * as securityUtils from "../securityUtils.js";
 import type * as seedContent from "../seedContent.js";
 import type * as seedCourses from "../seedCourses.js";
 import type * as seedPythonCurriculum from "../seedPythonCurriculum.js";
@@ -35,6 +36,7 @@ declare const fullApi: ApiFromModules<{
   game: typeof game;
   http: typeof http;
   internal: typeof internal_;
+  securityUtils: typeof securityUtils;
   seedContent: typeof seedContent;
   seedCourses: typeof seedCourses;
   seedPythonCurriculum: typeof seedPythonCurriculum;

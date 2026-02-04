@@ -1,8 +1,10 @@
 import { mutation } from "./_generated/server";
 import { Id } from "./_generated/dataModel";
+import { validateSuperAdmin, requireSystemLock } from "./securityUtils";
 
 // ============================================
 // Seed Content for Sproutly CS/IT Learning Platform
+// 🛡️ IRON VAULT PROTECTED - Admin only
 // 
 // This creates the initial content structure:
 // - 4 Levels: Beginner, Intermediate, Advanced, Expert
@@ -13,6 +15,10 @@ import { Id } from "./_generated/dataModel";
 export const seedLevels = mutation({
   args: {},
   async handler(ctx) {
+    // 🛡️ IRON VAULT: Triple-lock verification
+    requireSystemLock();
+    await validateSuperAdmin(ctx);
+    
     // Check if levels already exist
     const existingLevels = await ctx.db.query("levels").collect();
     if (existingLevels.length > 0) {
@@ -102,6 +108,10 @@ export const seedLevels = mutation({
 export const seedClasses = mutation({
   args: {},
   async handler(ctx) {
+    // 🛡️ IRON VAULT: Triple-lock verification
+    requireSystemLock();
+    await validateSuperAdmin(ctx);
+    
     // Check if classes already exist
     const existingClasses = await ctx.db.query("classes").collect();
     if (existingClasses.length > 0) {
@@ -284,6 +294,10 @@ export const seedClasses = mutation({
 export const seedLessons = mutation({
   args: {},
   async handler(ctx) {
+    // 🛡️ IRON VAULT: Triple-lock verification
+    requireSystemLock();
+    await validateSuperAdmin(ctx);
+    
     // Check if lessons already exist
     const existingLessons = await ctx.db.query("lessons").collect();
     if (existingLessons.length > 0) {
@@ -722,6 +736,10 @@ To zawsze wypisze First, potem Second, potem Third.
 export const seedPythonChallenges = mutation({
   args: {},
   async handler(ctx) {
+    // 🛡️ IRON VAULT: Triple-lock verification
+    requireSystemLock();
+    await validateSuperAdmin(ctx);
+    
     // Check if python challenges already exist
     const existingChallenges = await ctx.db.query("pythonChallenges").collect();
     if (existingChallenges.length > 0) {
@@ -950,8 +968,11 @@ export const seedPythonChallenges = mutation({
 // Run all seeds in order
 export const seedAll = mutation({
   args: {},
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  async handler(_ctx) {
+  async handler(ctx) {
+    // 🛡️ IRON VAULT: Triple-lock verification
+    requireSystemLock();
+    await validateSuperAdmin(ctx);
+    
     // This is a helper to run from the dashboard
     // In practice, call each seed function separately
     return { 
@@ -967,6 +988,10 @@ export const seedAll = mutation({
 export const seedCourses = mutation({
   args: {},
   async handler(ctx) {
+    // 🛡️ IRON VAULT: Triple-lock verification
+    requireSystemLock();
+    await validateSuperAdmin(ctx);
+    
     // Check if courses already exist
     const existingCourses = await ctx.db.query("courses").collect();
     if (existingCourses.length > 0) {
@@ -1166,6 +1191,10 @@ export const seedCourses = mutation({
 export const seedCompleteLessons = mutation({
   args: {},
   async handler(ctx) {
+    // 🛡️ IRON VAULT: Triple-lock verification
+    requireSystemLock();
+    await validateSuperAdmin(ctx);
+    
     // Get the "Introduction to Programming" class
     const introClass = await ctx.db
       .query("classes")

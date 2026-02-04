@@ -9,9 +9,11 @@
  * 2. Always derive the current user from the auth token
  * 3. Verify resource ownership before mutations
  * 4. Log admin actions for audit trail
+ * 5. 🛡️ IRON VAULT: Super admin operations require whitelist verification
  */
 
 import { QueryCtx, MutationCtx } from "./_generated/server";
+import { validateSuperAdmin, validateSuperAdminStrict, requireSystemLock } from "./securityUtils";
 
 /**
  * Get the currently authenticated user from the database.
@@ -46,6 +48,8 @@ export async function getCurrentAuthUser(
  * Require admin role for the current user.
  * Throws if user is not authenticated or not an admin.
  * 
+ * 🛡️ IRON VAULT: Now includes whitelist verification for super admin ops
+ * 
  * @example
  * const admin = await requireAdmin(ctx);
  * // Admin-only logic here
@@ -53,6 +57,9 @@ export async function getCurrentAuthUser(
 export async function requireAdmin(
   ctx: QueryCtx | MutationCtx
 ) {
+  // 🛡️ LOCK 1 & 2: Verify user is in admin whitelist
+  await validateSuperAdmin(ctx);
+  
   const user = await getCurrentAuthUser(ctx);
 
   if (user.role !== "admin") {
@@ -60,6 +67,20 @@ export async function requireAdmin(
   }
 
   return user;
+}
+
+/**
+ * Require SUPER ADMIN with strict double verification
+ * Whitelist + Database role check
+ */
+export async function requireSuperAdmin(
+  ctx: QueryCtx | MutationCtx
+) {
+  // 🛡️ LOCK 3: Environment check
+  requireSystemLock();
+  
+  // 🛡️ LOCK 1, 2 + DB verification
+  return await validateSuperAdminStrict(ctx);
 }
 
 /**

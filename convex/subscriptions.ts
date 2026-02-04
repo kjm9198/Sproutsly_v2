@@ -1,5 +1,6 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
+import { validateSuperAdmin, requireSystemLock } from "./securityUtils";
 
 // ============================================
 // Type Definitions
@@ -456,6 +457,10 @@ export const adminGrantAccess = mutation({
     expiresAt: v.optional(v.number()),
   },
   async handler(ctx, args) {
+    // 🛡️ IRON VAULT: Triple-lock verification
+    requireSystemLock();
+    await validateSuperAdmin(ctx);
+    
     const identity = await ctx.auth.getUserIdentity();
     if (!identity) throw new Error("Not authenticated");
     
@@ -500,6 +505,10 @@ export const adminRevokeAccess = mutation({
     reason: v.string(),
   },
   async handler(ctx, args) {
+    // 🛡️ IRON VAULT: Triple-lock verification
+    requireSystemLock();
+    await validateSuperAdmin(ctx);
+    
     const identity = await ctx.auth.getUserIdentity();
     if (!identity) throw new Error("Not authenticated");
     
@@ -542,6 +551,10 @@ export const adminClearOverride = mutation({
     userId: v.id("users"),
   },
   async handler(ctx, args) {
+    // 🛡️ IRON VAULT: Triple-lock verification
+    requireSystemLock();
+    await validateSuperAdmin(ctx);
+    
     const identity = await ctx.auth.getUserIdentity();
     if (!identity) throw new Error("Not authenticated");
     
@@ -569,6 +582,10 @@ export const adminSetLessonFree = mutation({
     isFree: v.boolean(),
   },
   async handler(ctx, args) {
+    // 🛡️ IRON VAULT: Triple-lock verification
+    requireSystemLock();
+    await validateSuperAdmin(ctx);
+    
     const identity = await ctx.auth.getUserIdentity();
     if (!identity) throw new Error("Not authenticated");
     

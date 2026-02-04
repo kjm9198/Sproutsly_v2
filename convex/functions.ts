@@ -1,6 +1,7 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
 import { getCurrentAuthUser } from "./auth";
+import { validateSuperAdmin, requireSystemLock } from "./securityUtils";
 
 // Type for interface language
 type InterfaceLanguage = "en" | "vi" | "pl";
@@ -642,6 +643,10 @@ export const getUserStats = query({
 export const seedDatabase = mutation({
   args: {},
   async handler(ctx) {
+    // 🛡️ IRON VAULT: Triple-lock verification
+    requireSystemLock();
+    await validateSuperAdmin(ctx);
+    
     // Check if already seeded
     const existingLevels = await ctx.db.query("levels").first();
     if (existingLevels) {
@@ -1126,6 +1131,10 @@ export const adminGrantGameAccess = mutation({
     reason: v.optional(v.string()),
   },
   async handler(ctx, args) {
+    // 🛡️ IRON VAULT: Triple-lock verification
+    requireSystemLock();
+    await validateSuperAdmin(ctx);
+    
     const identity = await ctx.auth.getUserIdentity();
     if (!identity) throw new Error("Not authenticated");
 
@@ -1180,6 +1189,10 @@ export const adminRevokeGameAccess = mutation({
     unitIndex: v.number(),
   },
   async handler(ctx, args) {
+    // 🛡️ IRON VAULT: Triple-lock verification
+    requireSystemLock();
+    await validateSuperAdmin(ctx);
+    
     const identity = await ctx.auth.getUserIdentity();
     if (!identity) throw new Error("Not authenticated");
 
@@ -1219,6 +1232,10 @@ export const adminGrantAllGameAccess = mutation({
     reason: v.optional(v.string()),
   },
   async handler(ctx, args) {
+    // 🛡️ IRON VAULT: Triple-lock verification
+    requireSystemLock();
+    await validateSuperAdmin(ctx);
+    
     const identity = await ctx.auth.getUserIdentity();
     if (!identity) throw new Error("Not authenticated");
 
@@ -1270,6 +1287,10 @@ export const adminRevokeAllGameAccess = mutation({
     gameId: v.string(),
   },
   async handler(ctx, args) {
+    // 🛡️ IRON VAULT: Triple-lock verification
+    requireSystemLock();
+    await validateSuperAdmin(ctx);
+    
     const identity = await ctx.auth.getUserIdentity();
     if (!identity) throw new Error("Not authenticated");
 

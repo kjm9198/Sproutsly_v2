@@ -1,12 +1,18 @@
 import { mutation } from "./_generated/server";
+import { validateSuperAdmin, requireSystemLock } from "./securityUtils";
 
 // ============================================
 // Seed Sproutly Courses with Python Challenges
+// 🛡️ IRON VAULT PROTECTED - Admin only
 // ============================================
 
 export const seedCourses = mutation({
   args: {},
   async handler(ctx) {
+    // 🛡️ IRON VAULT: Triple-lock verification
+    requireSystemLock();
+    await validateSuperAdmin(ctx);
+    
     // Check if already seeded
     const existingCourse = await ctx.db.query("courses").first();
     if (existingCourse) {

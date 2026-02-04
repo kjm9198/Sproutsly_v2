@@ -1,19 +1,23 @@
 import { internalMutation } from "./_generated/server";
 import { v } from "convex/values";
+import { verifyAdminSecretKey, requireSystemLock, getAuthorizedAdminEmails } from "./securityUtils";
 
 // ============================================
-// INTERNAL ADMIN SETUP - Only callable via CLI or internal functions
+// 🛡️ INTERNAL ADMIN SETUP - IRON VAULT PROTECTED
+// Only callable via CLI or internal functions
 // Usage: npx convex run adminSetup:initializeAdmin --args '{"email": "your-email@example.com", "clerkId": "clerk_id", "secretKey": "your-env-secret"}'
 // ============================================
 
-// Verify admin secret key for CLI operations
-function verifyAdminSecret(providedKey: string | undefined): void {
-  const expectedKey = process.env.ADMIN_SECRET_KEY;
-  if (!expectedKey) {
-    throw new Error("ADMIN_SECRET_KEY not configured in environment");
-  }
-  if (providedKey !== expectedKey) {
-    throw new Error("Invalid admin secret key - access denied");
+/**
+ * Verify the provided email is in the authorized whitelist
+ * Extra layer of protection for admin creation
+ */
+function verifyAuthorizedEmail(email: string): void {
+  const authorizedEmails = getAuthorizedAdminEmails();
+  if (!authorizedEmails.includes(email.toLowerCase())) {
+    throw new Error(
+      `[FATAL_SECURITY_BREACH]: Email ${email} is not in the authorized admin whitelist. Cannot create admin.`
+    );
   }
 }
 
@@ -26,8 +30,14 @@ export const createAndMakeAdmin = internalMutation({
     secretKey: v.string(),
   },
   async handler(ctx, args) {
-    // SECURITY: Verify admin secret
-    verifyAdminSecret(args.secretKey);
+    // 🛡️ IRON VAULT LOCK 3: System lock check
+    requireSystemLock();
+    
+    // 🛡️ IRON VAULT: Verify admin secret
+    verifyAdminSecretKey(args.secretKey);
+    
+    // 🛡️ IRON VAULT: Verify email is in whitelist
+    verifyAuthorizedEmail(args.email);
 
     // Check if user already exists
     const user = await ctx.db
@@ -88,8 +98,14 @@ export const makeAdmin = internalMutation({
     secretKey: v.string(),
   },
   async handler(ctx, args) {
-    // SECURITY: Verify admin secret
-    verifyAdminSecret(args.secretKey);
+    // 🛡️ IRON VAULT LOCK 3: System lock check
+    requireSystemLock();
+    
+    // 🛡️ IRON VAULT: Verify admin secret
+    verifyAdminSecretKey(args.secretKey);
+    
+    // 🛡️ IRON VAULT: Verify email is in whitelist
+    verifyAuthorizedEmail(args.email);
 
     // Find user by email
     const user = await ctx.db
@@ -123,8 +139,11 @@ export const listUsers = internalMutation({
     secretKey: v.string(),
   },
   async handler(ctx, args) {
-    // SECURITY: Verify admin secret
-    verifyAdminSecret(args.secretKey);
+    // 🛡️ IRON VAULT LOCK 3: System lock check
+    requireSystemLock();
+    
+    // 🛡️ IRON VAULT: Verify admin secret
+    verifyAdminSecretKey(args.secretKey);
 
     const users = await ctx.db.query("users").collect();
     
@@ -146,8 +165,11 @@ export const grantAccessByEmail = internalMutation({
     secretKey: v.string(),
   },
   async handler(ctx, args) {
-    // SECURITY: Verify admin secret
-    verifyAdminSecret(args.secretKey);
+    // 🛡️ IRON VAULT LOCK 3: System lock check
+    requireSystemLock();
+    
+    // 🛡️ IRON VAULT: Verify admin secret
+    verifyAdminSecretKey(args.secretKey);
 
     // Find the user
     const targetUser = await ctx.db
@@ -193,8 +215,11 @@ export const revokeAccessByEmail = internalMutation({
     secretKey: v.string(),
   },
   async handler(ctx, args) {
-    // SECURITY: Verify admin secret
-    verifyAdminSecret(args.secretKey);
+    // 🛡️ IRON VAULT LOCK 3: System lock check
+    requireSystemLock();
+    
+    // 🛡️ IRON VAULT: Verify admin secret
+    verifyAdminSecretKey(args.secretKey);
 
     const targetUser = await ctx.db
       .query("users")
