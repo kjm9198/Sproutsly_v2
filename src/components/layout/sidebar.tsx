@@ -102,7 +102,7 @@ export default function Sidebar() {
         }}
         onMouseLeave={() => setIsHovered(false)}
         transition={{ type: "spring", stiffness: 300, damping: 30 }}
-        className="fixed inset-y-0 left-0 flex flex-col border-none bg-slate-950/95 backdrop-blur-3xl shadow-2xl overflow-hidden shrink-0 transition-all duration-500 z-[100]"
+        className="fixed inset-y-0 left-0 flex flex-col border-none bg-slate-950/95 backdrop-blur-3xl shadow-2xl shrink-0 transition-all duration-500 z-[100]"
       >
         {/* Brand & Pin Toggle */}
         <div className="flex items-center justify-between h-16 px-6 border-none shrink-0">
@@ -160,32 +160,8 @@ export default function Sidebar() {
                       <span className="text-sm font-bold uppercase tracking-widest">Unlock Missions</span>
                     </button>
                   </>
-                )}
+                )}  
               </SidebarGroup>
-            </div>
-
-            {/* Upgrade CTA Card */}
-            <div className="px-4 pt-4">
-              <Link href="/subscribe">
-                <div className="relative p-4 rounded-lg bg-gradient-to-br from-purple-900/40 via-indigo-900/30 to-slate-900/40 border border-purple-500/30 hover:border-purple-500/50 transition-all group overflow-hidden">
-                  {/* Animated gradient border effect */}
-                  <div className="absolute inset-0 bg-gradient-to-r from-purple-500/0 via-purple-500/10 to-purple-500/0 opacity-0 group-hover:opacity-100 transition-opacity" />
-                  
-                  <div className="relative flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-purple-500/20 border border-purple-500/30 flex items-center justify-center shadow-[0_0_15px_rgba(168,85,247,0.3)]">
-                      <Sparkles size={20} className="text-purple-400" />
-                    </div>
-                    <div>
-                      <p className="text-xs font-black uppercase tracking-[0.15em] text-white">PRO ACCESS</p>
-                      <p className="text-[10px] font-mono text-purple-400/80">UNLOCK FULL LINK</p>
-                    </div>
-                  </div>
-                  
-                  <div className="mt-3 h-1 bg-slate-800 rounded-full overflow-hidden">
-                    <div className="h-full w-1/3 bg-gradient-to-r from-purple-500 to-indigo-500 rounded-full animate-pulse" />
-                  </div>
-                </div>
-              </Link>
             </div>
         </div>
 
@@ -204,9 +180,9 @@ export default function Sidebar() {
                </div>
            )}
 
-             <div className="px-3 pt-1 pb-3 space-y-3">
+             <div className="px-3 pt-2 pb-3 space-y-3">
                {/* Live Diagnostics (Neural Sync) */}
-               <div className="p-3 bg-indigo-500/5 border border-indigo-500/20 space-y-2 relative overflow-hidden group">
+               <div className="p-3 bg-indigo-500/5 border border-indigo-500/20 rounded-lg space-y-2 relative overflow-hidden group">
                  <div className="flex justify-between items-center">
                    <p className="text-[10px] font-bold uppercase tracking-widest text-indigo-400">Neural Sync</p>
                    <p className="text-sm font-black text-white">{neuralSync}%</p>

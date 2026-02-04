@@ -177,16 +177,20 @@ export default function SubscribePage() {
   const currentPlan = PRICING_PLANS.find(p => p.period === selectedPlan)!;
 
   return (
-    <div className="min-h-screen bg-slate-950 relative overflow-hidden">
+    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 relative overflow-hidden">
       {/* Matrix Rain Background */}
       <MatrixRain />
+      
+      {/* Scanlines Effect */}
+      <div className="absolute inset-0 bg-[linear-gradient(transparent_50%,rgba(34,211,238,0.01)_50%)] bg-[size:100%_4px] pointer-events-none opacity-20" />
       
       {/* Terminal Grid */}
       <div className="absolute inset-0 bg-[linear-gradient(rgba(34,211,238,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(34,211,238,0.02)_1px,transparent_1px)] bg-size-[60px_60px] pointer-events-none" />
       
-      {/* Glow Effects */}
-      <div className="absolute top-0 left-1/4 w-150 h-150 bg-cyan-400/5 blur-[150px] rounded-full pointer-events-none" />
-      <div className="absolute bottom-0 right-1/4 w-100 h-100 bg-emerald-400/5 blur-[100px] rounded-full pointer-events-none" />
+      {/* Enhanced Glow Effects */}
+      <div className="absolute top-0 left-1/4 w-[600px] h-[600px] bg-purple-500/10 blur-[150px] rounded-full pointer-events-none animate-pulse" />
+      <div className="absolute bottom-0 right-1/4 w-[500px] h-[500px] bg-cyan-400/10 blur-[120px] rounded-full pointer-events-none" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] bg-emerald-400/5 blur-[100px] rounded-full pointer-events-none" />
 
       {/* Boot Sequence Overlay */}
       <AnimatePresence>
@@ -279,8 +283,8 @@ export default function SubscribePage() {
                 UPGRADE YOUR CLEARANCE
               </span>
             </div>
-            <h1 className="text-4xl lg:text-5xl font-black uppercase text-slate-200 mb-4">
-              Unlock <span className="text-cyan-400">Full Access</span>
+            <h1 className="text-4xl lg:text-5xl font-black uppercase text-slate-200 mb-4 font-mono tracking-[0.1em]">
+              UNLOCK <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-cyan-400 to-emerald-400">FULL ACCESS</span>
             </h1>
             <p className="text-slate-500 text-sm uppercase tracking-wider max-w-lg mx-auto">
               Choose your subscription period and gain access to all missions, features, and future content.
@@ -288,103 +292,132 @@ export default function SubscribePage() {
           </div>
 
           {/* Pricing Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-12">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
             {PRICING_PLANS.map((plan) => (
               <motion.button
                 key={plan.period}
                 onClick={() => setSelectedPlan(plan.period)}
-                whileHover={{ scale: 1.02 }}
+                whileHover={{ scale: 1.02, y: -4 }}
                 whileTap={{ scale: 0.98 }}
-                className={`relative p-6 rounded-sm border transition-all text-left ${
+                className={`relative p-6 rounded-lg border-2 transition-all text-left backdrop-blur-xl ${
                   selectedPlan === plan.period
-                    ? 'bg-cyan-400/10 border-cyan-400 shadow-[0_0_30px_rgba(34,211,238,0.2)]'
-                    : 'bg-slate-900/50 border-slate-800 hover:border-slate-700'
+                    ? 'bg-white/5 border-purple-500/60 shadow-[0_0_40px_rgba(168,85,247,0.4)]'
+                    : 'bg-white/[0.02] border-slate-800 hover:border-slate-700 hover:bg-white/5'
                 }`}
               >
+                {/* Animated Purple Glow on Selected */}
+                {selectedPlan === plan.period && (
+                  <motion.div
+                    className="absolute inset-0 bg-gradient-to-br from-purple-500/10 via-transparent to-purple-500/5 rounded-lg"
+                    animate={{
+                      opacity: [0.3, 0.6, 0.3],
+                    }}
+                    transition={{
+                      duration: 2,
+                      repeat: Infinity,
+                      ease: "easeInOut",
+                    }}
+                  />
+                )}
+                
                 {plan.badge && (
-                  <div className={`absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-sm text-[9px] font-black uppercase tracking-wider ${
+                  <div className={`absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded text-[9px] font-black uppercase tracking-wider shadow-lg ${
                     plan.badge === 'BEST VALUE' 
-                      ? 'bg-emerald-400 text-slate-950' 
-                      : 'bg-cyan-400 text-slate-950'
+                      ? 'bg-gradient-to-r from-emerald-500 to-emerald-400 text-slate-950' 
+                      : 'bg-gradient-to-r from-cyan-500 to-cyan-400 text-slate-950'
                   }`}>
                     {plan.badge}
                   </div>
                 )}
                 
-                <div className="flex items-center justify-between mb-4">
-                  <span className="text-[10px] font-mono text-slate-500 uppercase tracking-widest">
-                    {plan.label}
-                  </span>
-                  <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
-                    selectedPlan === plan.period 
-                      ? 'border-cyan-400 bg-cyan-400/20' 
-                      : 'border-slate-700'
-                  }`}>
-                    {selectedPlan === plan.period && (
-                      <div className="w-2 h-2 bg-cyan-400 rounded-full" />
+                <div className="relative z-10">
+                  <div className="flex items-center justify-between mb-4">
+                    <span className="text-[10px] font-mono text-slate-500 uppercase tracking-widest">
+                      {plan.label}
+                    </span>
+                    <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all ${
+                      selectedPlan === plan.period 
+                        ? 'border-purple-400 bg-purple-400/20' 
+                        : 'border-slate-700'
+                    }`}>
+                      {selectedPlan === plan.period && (
+                        <motion.div 
+                          initial={{ scale: 0 }}
+                          animate={{ scale: 1 }}
+                          className="w-2.5 h-2.5 bg-purple-400 rounded-full shadow-[0_0_10px_rgba(168,85,247,0.8)]"
+                        />
+                      )}
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-baseline gap-2 mb-2">
+                    <span className="text-4xl font-black text-white">${plan.price}</span>
+                    {plan.savings > 0 && (
+                      <span className="text-sm line-through text-slate-600">${plan.originalPrice}</span>
                     )}
                   </div>
-                </div>
-                
-                <div className="flex items-baseline gap-2 mb-2">
-                  <span className="text-4xl font-black text-slate-200">${plan.price}</span>
+                  
                   {plan.savings > 0 && (
-                    <span className="text-sm line-through text-slate-600">${plan.originalPrice}</span>
+                    <div className="flex items-center gap-1.5 text-emerald-400 text-[10px] font-bold uppercase tracking-wider">
+                      <div className="w-1 h-1 bg-emerald-400 rounded-full shadow-[0_0_8px_rgba(52,211,153,1)]" />
+                      Save {plan.savings}%
+                    </div>
                   )}
-                </div>
-                
-                {plan.savings > 0 && (
-                  <div className="text-emerald-400 text-[10px] font-bold uppercase tracking-wider">
-                    Save {plan.savings}%
+                  
+                  <div className="mt-4 pt-4 border-t border-slate-800/50">
+                    <span className="text-[10px] text-slate-500 font-mono">
+                      ${(plan.price / plan.period).toFixed(2)}/month
+                    </span>
                   </div>
-                )}
-                
-                <div className="mt-4 pt-4 border-t border-slate-800/50">
-                  <span className="text-[10px] text-slate-500 font-mono">
-                    ${(plan.price / plan.period).toFixed(2)}/month
-                  </span>
                 </div>
               </motion.button>
             ))}
           </div>
 
           {/* Feature Comparison */}
-          <div className="bg-slate-900/30 border border-slate-800/50 rounded-sm p-8 mb-12">
-            <h3 className="text-[10px] font-mono text-cyan-400 uppercase tracking-[0.3em] mb-6">
+          <div className="bg-white/[0.02] backdrop-blur-xl border border-slate-800/50 rounded-lg p-8 mb-12">
+            <h3 className="text-[10px] font-mono text-cyan-400 uppercase tracking-[0.3em] mb-6 flex items-center gap-2">
+              <div className="w-1 h-1 bg-cyan-400 rounded-full shadow-[0_0_8px_rgba(34,211,238,1)]" />
               FEATURE COMPARISON
             </h3>
             
             <div className="grid grid-cols-3 gap-4 mb-4 pb-4 border-b border-slate-800/50">
               <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Feature</span>
               <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider text-center">Free</span>
-              <span className="text-[10px] font-bold text-cyan-400 uppercase tracking-wider text-center">Pro</span>
+              <span className="text-[10px] font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-cyan-400 uppercase tracking-wider text-center">Pro</span>
             </div>
             
             <div className="space-y-3">
               {FEATURES.map((feature, i) => (
-                <div key={i} className="grid grid-cols-3 gap-4 items-center">
+                <motion.div 
+                  key={i} 
+                  initial={{ opacity: 0, x: -10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: i * 0.05 }}
+                  className="grid grid-cols-3 gap-4 items-center hover:bg-white/[0.02] p-2 rounded transition-colors"
+                >
                   <span className="text-sm text-slate-300">{feature.name}</span>
                   <div className="flex justify-center">
                     {feature.basic ? (
-                      <Check size={16} className="text-emerald-400" />
+                      <span className="text-[9px] font-mono font-bold text-emerald-400 px-2 py-1 bg-emerald-400/10 border border-emerald-400/30 rounded">[ SYNCED ]</span>
                     ) : (
-                      <X size={16} className="text-slate-700" />
+                      <span className="text-[9px] font-mono font-bold text-slate-700 px-2 py-1 bg-slate-900/30 border border-slate-800 rounded">[ ENCRYPTED ]</span>
                     )}
                   </div>
                   <div className="flex justify-center">
-                    <Check size={16} className="text-cyan-400 shadow-[0_0_10px_rgba(34,211,238,0.5)]" />
+                    <span className="text-[9px] font-mono font-bold text-cyan-400 px-2 py-1 bg-cyan-400/10 border border-cyan-400/30 rounded shadow-[0_0_10px_rgba(34,211,238,0.2)]">[ DECRYPTED ]</span>
                   </div>
-                </div>
+                </motion.div>
               ))}
             </div>
           </div>
 
           {/* Contact Section */}
           {!hasAccess && (
-            <div className="bg-slate-900/30 border border-slate-800/50 rounded-sm p-8">
+            <div className="bg-white/[0.02] backdrop-blur-xl border border-slate-800/50 rounded-lg p-8">
               <div className="text-center mb-8">
-                <h3 className="text-lg font-black text-slate-200 uppercase tracking-wider mb-2">
-                  Ready to Upgrade?
+                <h3 className="text-lg font-black text-white uppercase tracking-wider mb-2 font-mono">
+                  READY TO <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-cyan-400">UPGRADE</span>?
                 </h3>
                 <p className="text-slate-500 text-sm">
                   Contact us to activate your {currentPlan.label.toLowerCase()} subscription
@@ -394,20 +427,22 @@ export default function SubscribePage() {
               <div className="flex flex-col sm:flex-row gap-4 max-w-md mx-auto">
                 <a
                   href={`tel:${phoneNumber.replace(/\s/g, '')}`}
-                  className="flex-1 flex items-center justify-center gap-3 px-6 py-4 bg-emerald-400 text-slate-950 rounded-sm font-black uppercase tracking-wider hover:shadow-[0_0_20px_rgba(52,211,153,0.5)] transition-all"
+                  className="group relative flex-1 flex items-center justify-center gap-3 px-6 py-4 bg-gradient-to-br from-emerald-500 to-emerald-600 text-slate-950 font-black uppercase tracking-wider overflow-hidden transition-all hover:shadow-[0_0_30px_rgba(52,211,153,0.6)] before:absolute before:inset-0 before:bg-white/20 before:translate-x-[-100%] hover:before:translate-x-[100%] before:transition-transform before:duration-500"
+                  style={{ clipPath: 'polygon(8% 0%, 100% 0%, 92% 100%, 0% 100%)' }}
                 >
-                  <Phone size={18} />
-                  <span className="text-sm">Call Us</span>
+                  <Phone size={18} className="relative z-10" />
+                  <span className="text-sm relative z-10">CALL US</span>
                 </a>
                 
                 <a
                   href={facebookUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex-1 flex items-center justify-center gap-3 px-6 py-4 bg-cyan-400 text-slate-950 rounded-sm font-black uppercase tracking-wider hover:shadow-[0_0_20px_rgba(34,211,238,0.5)] transition-all"
+                  className="group relative flex-1 flex items-center justify-center gap-3 px-6 py-4 bg-gradient-to-br from-cyan-500 to-cyan-600 text-slate-950 font-black uppercase tracking-wider overflow-hidden transition-all hover:shadow-[0_0_30px_rgba(34,211,238,0.6)] before:absolute before:inset-0 before:bg-white/20 before:translate-x-[-100%] hover:before:translate-x-[100%] before:transition-transform before:duration-500"
+                  style={{ clipPath: 'polygon(8% 0%, 100% 0%, 92% 100%, 0% 100%)' }}
                 >
-                  <MessageCircle size={18} />
-                  <span className="text-sm">Message</span>
+                  <MessageCircle size={18} className="relative z-10" />
+                  <span className="text-sm relative z-10">MESSAGE</span>
                 </a>
               </div>
               
