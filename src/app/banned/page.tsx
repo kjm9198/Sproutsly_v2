@@ -35,7 +35,7 @@ export default function BannedPage() {
     return () => clearTimeout(timer);
   }, []);
 
-  const formatDate = (timestamp?: number) => {
+  const formatDate = (timestamp?: number | null) => {
     if (!timestamp) return 'Unknown';
     return new Date(timestamp).toLocaleDateString('en-US', {
       year: 'numeric',

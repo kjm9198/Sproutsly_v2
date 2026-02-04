@@ -17,7 +17,7 @@ import { validateSuperAdminStrict, requireSystemLock } from "./securityUtils";
 
 /**
  * Master user update mutation
- * Supports: ban, identity, xp, subscription, stealth operations
+ * Supports: ban, identity, xp, subscription, stealth, role operations
  */
 export const updateUserOperational = mutation({
   args: {
@@ -28,7 +28,8 @@ export const updateUserOperational = mutation({
       v.literal("identity"),
       v.literal("xp"),
       v.literal("subscription"),
-      v.literal("stealth")
+      v.literal("stealth"),
+      v.literal("role")
     ),
     // Operation-specific data
     data: v.optional(v.object({
@@ -50,6 +51,9 @@ export const updateUserOperational = mutation({
       
       // For stealth operation
       isStealth: v.optional(v.boolean()),
+      
+      // For role operation
+      role: v.optional(v.union(v.literal("student"), v.literal("admin"))),
     })),
   },
   async handler(ctx, args) {
@@ -231,6 +235,35 @@ export const updateUserOperational = mutation({
         };
       }
 
+      // ========================================
+      // ROLE OPERATION (Promote/Demote)
+      // ========================================
+      case "role": {
+        const newRole = args.data?.role;
+        if (!newRole) {
+          throw new Error("No role specified");
+        }
+        
+        // Prevent demoting yourself
+        if (args.userId === adminId && newRole === "student") {
+          throw new Error("Cannot demote yourself from admin");
+        }
+
+        await ctx.db.patch(args.userId, {
+          role: newRole,
+        });
+
+        return {
+          success: true,
+          operation: "role",
+          message: newRole === "admin" 
+            ? `${targetUser.displayName} promoted to Admin` 
+            : `${targetUser.displayName} demoted to Student`,
+          previousRole: targetUser.role,
+          newRole,
+        };
+      }
+
       default:
         throw new Error(`Unknown operation: ${args.operation}`);
     }
@@ -348,24 +381,35 @@ export const getUserDetail = query({
 
 /**
  * Check if a user is banned (for middleware)
+ * Returns safe defaults if user is not found or not authenticated
  */
 export const checkBanStatus = query({
   args: {},
   async handler(ctx) {
-    const identity = await ctx.auth.getUserIdentity();
-    if (!identity) return { isBanned: false };
+    try {
+      const identity = await ctx.auth.getUserIdentity();
+      if (!identity || !identity.subject) {
+        return { isBanned: false, banReason: null, banTimestamp: null };
+      }
 
-    const user = await ctx.db
-      .query("users")
-      .withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
-      .first();
+      const user = await ctx.db
+        .query("users")
+        .withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
+        .first();
 
-    if (!user) return { isBanned: false };
+      if (!user) {
+        return { isBanned: false, banReason: null, banTimestamp: null };
+      }
 
-    return {
-      isBanned: user.isBanned || false,
-      banReason: user.banReason,
-      banTimestamp: user.banTimestamp,
-    };
+      return {
+        isBanned: user.isBanned === true,
+        banReason: user.banReason ?? null,
+        banTimestamp: user.banTimestamp ?? null,
+      };
+    } catch (error) {
+      // Fail safe - don't block users if there's an error
+      console.error("[checkBanStatus] Error:", error);
+      return { isBanned: false, banReason: null, banTimestamp: null };
+    }
   },
 });
