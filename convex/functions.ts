@@ -1807,9 +1807,9 @@ export const getSidebarStats = query({
       )
       .collect();
 
-    // Get mission progress (level progress)
+    // Get mission progress (lesson progress for Python curriculum)
     const missionProgress = await ctx.db
-      .query("levelProgress")
+      .query("lessonProgress")
       .withIndex("by_user", (q) => q.eq("userId", user._id))
       .collect();
 
@@ -1818,7 +1818,7 @@ export const getSidebarStats = query({
     const totalGameLevels = 20; // Sector A (10) + Sector B (10)
     const optimalLevels = gameProgress.filter(p => p.isOptimal).length;
     
-    const completedMissions = missionProgress.filter(p => p.completed).length;
+    const completedMissions = missionProgress.filter(p => p.status === "completed").length;
     const totalMissions = 30; // Estimate based on curriculum
 
     // LOGIC: Mission Hub progress (0-100%)

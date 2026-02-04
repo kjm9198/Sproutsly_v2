@@ -114,7 +114,7 @@ export default function Sidebar() {
         </div>
 
         {/* Navigation Content */}
-        <div className="flex-1 overflow-y-auto py-6 px-3 space-y-6 scrollbar-thin scrollbar-track-transparent scrollbar-thumb-white/10 flex flex-col">
+        <div className="flex-1 overflow-y-auto py-6 px-3 space-y-6 scrollbar-thin scrollbar-track-transparent scrollbar-thumb-white/10">
             
             {/* Operation Hubs */}
             <SidebarGroup label={t.sidebar.operations}>
@@ -125,8 +125,8 @@ export default function Sidebar() {
               <SidebarLink active={pathname === "/typewriter"} icon={Keyboard} label={t.sidebar.typewriter} href="/typewriter" sm />
             </SidebarGroup>
 
-            {/* System Tools - Bottom of Nav */}
-            <div className="px-3 pt-4 mt-auto border-t border-white/5">
+            {/* System Tools */}
+            <div className="px-3 pt-4 border-t border-white/5">
               <SidebarGroup>
                 <SidebarLink active={pathname === "/settings"} icon={Settings} label={t.sidebar.settings} href="/settings" sm />
                 {isAdmin && (
