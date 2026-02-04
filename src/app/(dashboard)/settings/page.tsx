@@ -6,7 +6,7 @@
 
 import { 
   User, Shield, Eye, EyeOff, Volume2, VolumeX, 
-  Globe, Terminal, Activity
+  Globe, Terminal, Activity, FileText, Scale, ExternalLink
 } from 'lucide-react';
 import { useQuery } from 'convex/react';
 import { api } from '../../../../convex/_generated/api';
@@ -14,6 +14,7 @@ import { TRACKS, type Track } from '@/lib/tracks';
 import { useI18n } from '@/providers/i18n-provider';
 import { LANGUAGES, type InterfaceLanguage } from '@/lib/language-config';
 import { useState, useCallback } from 'react';
+import Link from 'next/link';
 import { DashboardShell, PageHeader, SystemFooter } from '@/components/layout/dashboard-shell';
 import { CyberCard, SectionLabel, StatusIndicator, CyberInput, CyberToggle } from '@/components/ui/cyber-card';
 
@@ -213,6 +214,39 @@ export default function SettingsPage() {
                 Reset
               </button>
             </div>
+          </div>
+        </CyberCard>
+
+        {/* Legal Section */}
+        <CyberCard>
+          <SectionLabel title="Legal & Compliance" icon={<Scale size={14} />} color="purple" />
+          <p className="text-[9px] font-mono text-slate-500 uppercase mt-2 tracking-widest">
+            SYSTEM PROTOCOLS // TERMS OF ENGAGEMENT
+          </p>
+          <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-3">
+            {[
+              { href: '/legal/privacy', icon: Shield, label: 'Privacy Policy', desc: 'Data handling protocols' },
+              { href: '/legal/terms', icon: FileText, label: 'Terms of Service', desc: 'Usage agreements' },
+              { href: '/legal/cookies', icon: Globe, label: 'Cookie Policy', desc: 'Tracking transparency' },
+              { href: '/legal/acceptable-use', icon: Scale, label: 'Acceptable Use', desc: 'Community standards' },
+            ].map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="group flex items-center justify-between p-4 border border-slate-800 rounded-sm bg-slate-900/50 hover:border-purple-400/30 hover:bg-purple-400/5 transition-all"
+              >
+                <div className="flex items-center gap-3">
+                  <item.icon size={16} className="text-slate-500 group-hover:text-purple-400 transition-colors" />
+                  <div>
+                    <p className="text-[10px] font-black text-slate-200 uppercase tracking-wider group-hover:text-purple-400 transition-colors">
+                      {item.label}
+                    </p>
+                    <p className="text-[8px] font-mono text-slate-500 mt-0.5">{item.desc}</p>
+                  </div>
+                </div>
+                <ExternalLink size={12} className="text-slate-600 group-hover:text-purple-400 transition-colors" />
+              </Link>
+            ))}
           </div>
         </CyberCard>
 

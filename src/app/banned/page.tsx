@@ -137,7 +137,7 @@ export default function BannedPage() {
                     <div className="p-4 rounded-xl bg-white/5 border border-white/5">
                       <div className="text-xs text-slate-500 mb-1">Reason</div>
                       <p className="text-sm text-white font-mono">
-                        {banStatus.banReason || "Violation of platform terms"}
+                        {banStatus.reason || "Violation of platform terms"}
                       </p>
                     </div>
 
@@ -148,7 +148,7 @@ export default function BannedPage() {
                         Action Timestamp
                       </div>
                       <p className="text-sm text-white font-mono">
-                        {formatDate(banStatus.banTimestamp)}
+                        {formatDate(Date.now())}
                       </p>
                     </div>
                   </div>

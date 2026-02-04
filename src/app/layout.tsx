@@ -1,5 +1,5 @@
 // Global Application Layout
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { ConvexClientProvider } from "@/providers/convex-clerk-provider";
@@ -16,13 +16,98 @@ const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin", "latin-ext", "vietnamese"],
 });
 
+// Viewport configuration
+export const viewport: Viewport = {
+  themeColor: '#020205',
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 5,
+};
+
 export const metadata: Metadata = {
-  title: "Sproutsly - Master CS & IT Skills",
+  metadataBase: new URL('https://sproutsly.com'),
+  title: {
+    default: "Sproutsly - Master CS & IT Skills",
+    template: "%s | Sproutsly"
+  },
   description:
-    "Web-based learning platform for Computer Science and IT skills with AI-powered exercises and progressive learning paths.",
-  keywords:
-    "coding, programming, computer science, IT skills, interactive lessons, learn to code",
-  authors: [{ name: "Koda Team" }],
+    "Web-based learning platform for Computer Science and IT skills with AI-powered exercises, interactive Python coding, and progressive learning paths. Perfect for ages 10-18.",
+  keywords: [
+    "coding for kids",
+    "learn Python",
+    "computer science education",
+    "IT skills training",
+    "interactive coding",
+    "programming for teenagers",
+    "typing practice",
+    "code playground",
+    "learn to code"
+  ],
+  authors: [{ name: "Sproutsly Team", url: "https://sproutsly.com" }],
+  creator: "Sproutsly",
+  publisher: "Sproutsly",
+  
+  // OpenGraph for social sharing
+  openGraph: {
+    type: 'website',
+    locale: 'en_US',
+    url: 'https://sproutsly.com',
+    siteName: 'Sproutsly',
+    title: 'Sproutsly - Master CS & IT Skills',
+    description: 'Learn Computer Science with AI-powered exercises, interactive Python coding, and gamified learning paths.',
+    images: [
+      {
+        url: '/images/og-image.png',
+        width: 1200,
+        height: 630,
+        alt: 'Sproutsly - Learn CS & IT Skills',
+      },
+    ],
+  },
+  
+  // Twitter Card
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Sproutsly - Master CS & IT Skills',
+    description: 'Learn Computer Science with AI-powered exercises and gamified learning paths.',
+    images: ['/images/og-image.png'],
+    creator: '@sproutsly',
+  },
+  
+  // Favicons & App Icons
+  icons: {
+    icon: [
+      { url: '/favicon.ico' },
+      { url: '/icon.png', type: 'image/png' },
+    ],
+    apple: [
+      { url: '/apple-touch-icon.png' },
+    ],
+  },
+  
+  // App manifest for PWA
+  manifest: '/manifest.json',
+  
+  // Robots
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
+  
+  // Verification
+  verification: {
+    google: 'your-google-verification-code',
+  },
+  
+  // Category
+  category: 'education',
 };
 
 export default function RootLayout({
