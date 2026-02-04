@@ -18,8 +18,8 @@
   --popover: #0f172a;
   --popover-foreground: #e2e8f0;
   
-  /* Primary: Cyan with glow effect */
-  --primary: #22d3ee; /* cyan-400 */
+  /* Primary: Purple (cyber-obsidian theme) */
+  --primary: #a855f7; /* purple-500 */
   --primary-foreground: #020617;
   
   --secondary: #1e293b; /* slate-800 */
@@ -29,14 +29,14 @@
   --muted-foreground: #64748b; /* slate-500 */
   
   --accent: #1e293b;
-  --accent-foreground: #22d3ee;
+  --accent-foreground: #a855f7;
   
   --destructive: #ef4444; /* red-500 */
   --destructive-foreground: #FFFFFF;
 
   --border: #1e293b;
   --input: #0f172a;
-  --ring: #22d3ee;
+  --ring: #a855f7;
   
   --radius: 0.75rem;
 
@@ -44,14 +44,14 @@
   --sidebar: #020617;
   --sidebar-foreground: #e2e8f0;
   --sidebar-border: #1e293b;
-  --sidebar-primary: #22d3ee;
+  --sidebar-primary: #a855f7;
   --sidebar-primary-foreground: #020617;
   --sidebar-accent: #0f172a;
-  --sidebar-accent-foreground: #22d3ee;
-  --sidebar-ring: #6366F1;
+  --sidebar-accent-foreground: #a855f7;
+  --sidebar-ring: #a855f7;
 
   /* Charts */
-  --chart-1: #6366F1;
+  --chart-1: #a855f7;
   --chart-2: #10B981;
   --chart-3: #F59E0B;
   --chart-4: #EC4899;
@@ -565,16 +565,16 @@ body {
   display: none;  /* Chrome, Safari and Opera */
 }
 /* ============================================
-   HARDCORE TERMINAL GLOW EFFECTS
+   HARDCORE TERMINAL GLOW EFFECTS (Purple-centric)
    ============================================ */
 
-/* Cyan glow for active elements */
-.glow-cyan {
-  box-shadow: 0 0 10px rgba(34, 211, 238, 0.5), 0 0 20px rgba(34, 211, 238, 0.3);
+/* Purple glow for active elements */
+.glow-purple {
+  box-shadow: 0 0 10px rgba(168, 85, 247, 0.5), 0 0 20px rgba(168, 85, 247, 0.3);
 }
 
-.glow-cyan-strong {
-  box-shadow: 0 0 15px rgba(34, 211, 238, 0.8), 0 0 30px rgba(34, 211, 238, 0.5), 0 0 45px rgba(34, 211, 238, 0.3);
+.glow-purple-strong {
+  box-shadow: 0 0 15px rgba(168, 85, 247, 0.8), 0 0 30px rgba(168, 85, 247, 0.5), 0 0 45px rgba(168, 85, 247, 0.3);
 }
 
 /* Emerald glow for success states */
@@ -586,7 +586,7 @@ body {
   box-shadow: 0 0 15px rgba(52, 211, 153, 0.8), 0 0 30px rgba(52, 211, 153, 0.5), 0 0 45px rgba(52, 211, 153, 0.3);
 }
 
-/* Terminal scan line effect */
+/* Terminal scan line effect (purple-tinted) */
 @keyframes terminal-scanline {
   0% {
     transform: translateY(-100%);
@@ -608,7 +608,7 @@ body {
   left: 0;
   width: 100%;
   height: 2px;
-  background: linear-gradient(to bottom, transparent, rgba(34, 211, 238, 0.3), transparent);
+  background: linear-gradient(to bottom, transparent, rgba(168, 85, 247, 0.3), transparent);
   animation: terminal-scanline 8s linear infinite;
   pointer-events: none;
   z-index: 9999;
@@ -629,3 +629,231 @@ body {
 .animate-glow-pulse {
   animation: glow-pulse 2s ease-in-out infinite;
 }
+
+/* ============================================
+   CYBER-OBSIDIAN THEME FOUNDATION
+   Unified purple-accent design system
+   ============================================ */
+
+/* Core Cyber-Obsidian Color Tokens */
+@theme inline {
+  /* Base Obsidian Palette */
+  --color-obsidian-950: #050505;
+  --color-obsidian-900: #0a0a0f;
+  --color-obsidian-800: #0f0f1a;
+  --color-obsidian-700: #151520;
+  
+  /* Cyber Accents (Purple-centric) */
+  --color-cyber-purple: #a855f7;
+  --color-cyber-purple-light: #c084fc;
+  --color-cyber-emerald: #10b981;
+  --color-cyber-amber: #f59e0b;
+  
+  /* Glassmorphism Backgrounds */
+  --color-glass-bg: rgba(15, 15, 26, 0.6);
+  --color-glass-border: rgba(255, 255, 255, 0.05);
+  --color-glass-border-hover: rgba(168, 85, 247, 0.3);
+  
+  /* Glow Colors */
+  --glow-purple: 0 0 20px rgba(168, 85, 247, 0.4), 0 0 40px rgba(168, 85, 247, 0.2);
+  --glow-purple-strong: 0 0 30px rgba(168, 85, 247, 0.6), 0 0 60px rgba(168, 85, 247, 0.3);
+  --glow-emerald: 0 0 20px rgba(16, 185, 129, 0.4), 0 0 40px rgba(16, 185, 129, 0.2);
+  --glow-amber: 0 0 20px rgba(245, 158, 11, 0.4), 0 0 40px rgba(245, 158, 11, 0.2);
+  
+  /* Dashboard Layout */
+  --sidebar-width: 280px;
+  --topbar-height: 64px;
+}
+
+/* ============================================
+   GLOW UTILITIES
+   ============================================ */
+
+@utility text-glow-purple {
+  text-shadow: 0 0 10px rgba(168, 85, 247, 0.8), 0 0 20px rgba(168, 85, 247, 0.4);
+}
+
+@utility text-glow-purple-strong {
+  text-shadow: 0 0 15px rgba(168, 85, 247, 1), 0 0 30px rgba(168, 85, 247, 0.6), 0 0 45px rgba(168, 85, 247, 0.3);
+}
+
+@utility text-glow-emerald {
+  text-shadow: 0 0 10px rgba(16, 185, 129, 0.8), 0 0 20px rgba(16, 185, 129, 0.4);
+}
+
+@utility border-glow-purple {
+  box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.3), 0 0 20px rgba(168, 85, 247, 0.2);
+}
+
+@utility border-glow-purple-strong {
+  box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.5), 0 0 30px rgba(168, 85, 247, 0.4), 0 0 60px rgba(168, 85, 247, 0.2);
+}
+
+@utility border-glow-emerald {
+  box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.3), 0 0 20px rgba(16, 185, 129, 0.2);
+}
+
+/* ============================================
+   GLASSMORPHISM UTILITIES
+   ============================================ */
+
+@utility glass-panel {
+  background: rgba(15, 15, 26, 0.6);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+@utility glass-card {
+  background: rgba(15, 23, 42, 0.4);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 0.125rem;
+}
+
+@utility glass-card-hover {
+  background: rgba(15, 23, 42, 0.6);
+  border-color: rgba(168, 85, 247, 0.2);
+  box-shadow: 0 0 30px rgba(168, 85, 247, 0.1);
+}
+
+/* ============================================
+   GRID BACKGROUND PATTERN (Purple-tinted)
+   ============================================ */
+
+@utility cyber-grid {
+  background-image: 
+    linear-gradient(rgba(168, 85, 247, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(168, 85, 247, 0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  background-position: center center;
+}
+
+@utility cyber-grid-dense {
+  background-image: 
+    linear-gradient(rgba(168, 85, 247, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(168, 85, 247, 0.05) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* ============================================
+   SCANLINE EFFECT (layer-based for pseudo-elements)
+   ============================================ */
+
+@layer utilities {
+  .scanline-overlay {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .scanline-overlay::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0, 0, 0, 0.03) 2px,
+      rgba(0, 0, 0, 0.03) 4px
+    );
+    pointer-events: none;
+    z-index: 9999;
+  }
+}
+
+/* ============================================
+   ANIMATED BORDER UTILITIES (layer-based for pseudo-elements)
+   ============================================ */
+
+@property --border-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@layer utilities {
+  .border-animated-purple {
+    position: relative;
+    background: rgba(15, 23, 42, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  .border-animated-purple::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    background: conic-gradient(from var(--border-angle), transparent 80%, rgba(168, 85, 247, 0.6));
+    border-radius: inherit;
+    z-index: -1;
+    animation: rotate-border 3s linear infinite;
+  }
+}
+
+@keyframes rotate-border {
+  to {
+    --border-angle: 360deg;
+  }
+}
+
+/* ============================================
+   CUSTOM SCROLLBAR (Purple hover)
+   ============================================ */
+
+@layer utilities {
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: rgba(15, 23, 42, 0.5);
+  }
+  
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(100, 116, 139, 0.5);
+    border-radius: 3px;
+  }
+  
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: rgba(168, 85, 247, 0.6);
+  }
+  
+  /* Firefox */
+  .custom-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(100, 116, 139, 0.5) rgba(15, 23, 42, 0.5);
+  }
+}
+
+/* ============================================
+   DASHBOARD SHELL LAYOUT UTILITIES
+   ============================================ */
+
+@utility layout-shell {
+  display: grid;
+  grid-template-columns: var(--sidebar-width) 1fr;
+  grid-template-rows: var(--topbar-height) 1fr;
+  grid-template-areas:
+    "sidebar topbar"
+    "sidebar main";
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+@utility layout-shell-no-sidebar {
+  display: grid;
+  grid-template-rows: var(--topbar-height) 1fr;
+  grid-template-areas:
+    "topbar"
+    "main";
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+@utility area-sidebar { grid-area: sidebar; }
+@utility area-topbar { grid-area: topbar; }
+@utility area-main { grid-area: main; }

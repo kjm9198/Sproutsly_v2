@@ -39,10 +39,10 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
       )}
       
       <div 
-        className={`flex-1 w-full max-w-[1920px] mx-auto flex relative min-h-0 transition-all duration-300`}
+        className={`flex-1 w-full flex relative min-h-0 transition-all duration-300`}
         style={{ 
-          paddingLeft: isPinned ? "296px" : "24px",
-          paddingRight: "24px" 
+          paddingLeft: isPinned ? "280px" : "16px",
+          paddingRight: "16px"
         }}
       >
         <Sidebar />
