@@ -16,7 +16,10 @@ const STORAGE_KEY = "sidebar-collapsed";
 function getInitialCollapsed(): boolean {
   if (typeof window !== "undefined") {
     const saved = localStorage.getItem(STORAGE_KEY);
-    return saved === "true";
+    if (saved !== null) return saved === "true";
+    
+    // On mobile, default to collapsed; on desktop, default to uncollapsed
+    return window.innerWidth < 768; // md breakpoint is 768px
   }
   return true; // Default collapsed on mobile-first
 }
@@ -51,6 +54,23 @@ export function SidebarProvider({ children, defaultCollapsed }: SidebarProviderP
     window.addEventListener("storage", handleStorage);
     return () => window.removeEventListener("storage", handleStorage);
   }, []);
+
+  // Handle window resize to adjust sidebar state based on viewport
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const handleResize = () => {
+      const isMobile = window.innerWidth < 768;
+      // On mobile, always keep sidebar collapsed (overlays only)
+      // On desktop, keep current state
+      if (isMobile && !isCollapsed) {
+        setIsCollapsedState(true);
+      }
+    };
+
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, [isCollapsed]);
 
   const setIsCollapsed = useCallback((collapsed: boolean) => {
     setIsCollapsedState(collapsed);

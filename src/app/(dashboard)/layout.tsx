@@ -1,14 +1,32 @@
 "use client";
 
 import { UIProvider, useUI } from "@/context/UIContext";
+import { SidebarProvider } from "@/providers/sidebar-provider";
 import Sidebar from "@/components/layout/sidebar";
+import MobileHeader from "@/components/layout/mobile-header";
+import MobileSidebar from "@/components/layout/mobile-sidebar";
 import { usePathname } from "next/navigation";
 import { SproutBot } from "@/components/missions/interactive/sprout-bot";
 import { BanGuard } from "@/components/BanGuard";
+import { useEffect, useState } from "react";
 
 function DashboardContent({ children }: { children: React.ReactNode }) {
   const { isPinned, scanlineEffect } = useUI();
   const pathname = usePathname();
+  const [isMobile, setIsMobile] = useState(false);
+
+  // Track viewport size for responsive padding
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+
+    // Set initial value
+    handleResize();
+
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   // Show SproutBot ONLY on hub pages for now
   const showBot = pathname === '/missions' || pathname === '/game-hub';
@@ -27,7 +45,13 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
 
   return (
     // h-screen + overflow-hidden = VIEWPORT LOCK (禁止滚动)
-    <div className={`h-screen w-full bg-[#020617] ${isLesson ? "" : "p-4 lg:p-6"} overflow-hidden flex flex-col relative`}>
+    <div className={`h-screen w-full bg-[#020617] overflow-hidden flex flex-col relative`}>
+      {/* Mobile Header - Hidden on desktop */}
+      <MobileHeader />
+      
+      {/* Mobile Sidebar - Hidden on desktop, overlays content */}
+      <MobileSidebar />
+      
       {/* Global Scanline Overlay */}
       {scanlineEffect && (
         <div className="fixed inset-0 pointer-events-none z-[9999] opacity-[0.03] animate-pulse"
@@ -38,14 +62,21 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
         />
       )}
       
+      {/* Content Container - Different layout for mobile vs desktop */}
       <div 
-        className={`flex-1 w-full flex relative min-h-0 transition-all duration-300`}
+        className={`flex-1 flex relative min-h-0 transition-all duration-300 w-full ${!isLesson ? "md:p-4 lg:p-6" : ""}`}
         style={{ 
-          paddingLeft: isPinned ? "280px" : "16px",
-          paddingRight: "16px"
+          // On mobile: no desktop sidebar padding. On desktop: sidebar padding
+          paddingLeft: isMobile ? "16px" : (isPinned ? "280px" : "16px"),
+          paddingRight: "16px",
+          paddingTop: "0",
         }}
       >
-        <Sidebar />
+        {/* Desktop Sidebar - Hidden on mobile */}
+        <div className="hidden md:block">
+          <Sidebar />
+        </div>
+        
         <main
           className={`flex-1 w-full transition-all duration-300 ease-in-out relative flex flex-col min-h-0 overflow-hidden ${isLesson ? "" : "bg-transparent rounded-none border-none"}`}
         >
@@ -66,9 +97,11 @@ export default function DashboardLayout({
 }) {
   return (
     <UIProvider>
-      <BanGuard>
-        <DashboardContent>{children}</DashboardContent>
-      </BanGuard>
+      <SidebarProvider>
+        <BanGuard>
+          <DashboardContent>{children}</DashboardContent>
+        </BanGuard>
+      </SidebarProvider>
     </UIProvider>
   );
 }
