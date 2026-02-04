@@ -21,6 +21,7 @@ const RATE_LIMIT_WINDOW_MS = 60000; // 1 minute window
 const RATE_LIMIT_MAX_REQUESTS = 10; // Max 10 requests per minute
 
 // Rate limiting helper - checks and records action
+// Optimized: Removed cleanup loop to prevent mutation timeouts
 async function checkRateLimit(
   ctx: MutationCtx,
   identifier: string,
@@ -37,16 +38,6 @@ async function checkRateLimit(
     )
     .filter((q) => q.gt(q.field("timestamp"), windowStart))
     .collect();
-
-  // Clean up old entries (older than window)
-  const oldEntries = await ctx.db
-    .query("rateLimits")
-    .withIndex("by_timestamp", (q) => q.lt("timestamp", windowStart))
-    .take(100); // Limit cleanup batch size
-
-  for (const entry of oldEntries) {
-    await ctx.db.delete(entry._id);
-  }
 
   // Check if rate limited
   if (recentActions.length >= RATE_LIMIT_MAX_REQUESTS) {
@@ -94,6 +85,29 @@ function calculateServerAccuracy(
   if (totalChars <= 0) return 0;
   const accuracy = Math.round((correctChars / totalChars) * 100);
   return Math.min(Math.max(accuracy, MIN_ACCURACY), MAX_ACCURACY);
+}
+
+// Server-side Grade Calculation (Modern Precision)
+// Matches frontend logic: S/A/B/C/F
+function calculateServerGrade(wpm: number, accuracy: number, totalChars: number): "S" | "A" | "B" | "C" | "F" {
+  // 1. Non-Participation Rule
+  if (totalChars === 0 || wpm === 0) return "F";
+
+  // 2. Weighted Letter Grading
+  // S: Acc >= 98 && WPM > 80
+  if (wpm > 80 && accuracy >= 98) return "S";
+  
+  // A: Acc >= 95 && WPM > 60
+  if (wpm > 60 && accuracy >= 95) return "A";
+
+  // B: Acc >= 90 && WPM > 40
+  if (wpm > 40 && accuracy >= 90) return "B";
+
+  // C: Acc >= 80 OR WPM > 20
+  if (wpm > 20 || accuracy >= 80) return "C";
+
+  // F: Everything else
+  return "F";
 }
 
 // Validate typing result is physically possible
@@ -166,6 +180,9 @@ export const saveTypingResult = mutation({
     if (!user) {
       throw new Error("User not found");
     }
+    
+    // 1. Get server time immediately to prevent clock drift issues
+    const serverNow = Date.now();
 
     // SECURITY: Rate limiting - prevent bot floods
     const rateCheck = await checkRateLimit(
@@ -173,32 +190,61 @@ export const saveTypingResult = mutation({
       identity.subject,
       "typewriter:save"
     );
-    if (!rateCheck.allowed) {
+     if (!rateCheck.allowed) {
+      // Don't throw - return graceful error to prevent UI freeze
+      // throw new Error(`[RATE_LIMITED]: ...`);
+      console.warn(`[RATE_LIMIT] User ${user.username} hit limit. Reset in ${rateCheck.resetMs}ms`);
+      // We still throw for now to stop execution, but ideally UI handles this
       throw new Error(
         `[RATE_LIMITED]: Neural cooldown active. Try again in ${Math.ceil(rateCheck.resetMs / 1000)}s`
       );
     }
 
+    // SECURITY: Fix "Time Stop" bug by using Server Time
+    // Calculate duration using both clocks and take the safer one
+    const clientDuration = args.endTime - args.startTime;
+    const serverDuration = serverNow - args.startTime;
+    // Use the smaller duration to prevent future-dated exploits or "negative time"
+    const validDuration = Math.min(clientDuration, serverDuration);
+
     // SECURITY: Validate the timing data
     const validation = validateTypingResult({
       startTime: args.startTime,
-      endTime: args.endTime,
+      endTime: args.endTime, // We still pass original for reference
       correctChars: args.correctChars,
       totalChars: args.totalChars,
     });
-
-    if (!validation.valid) {
+    
+    // Override validation duration check if we have a mismatch
+    if (!validation.valid && validation.reason?.includes("Duration")) {
+       // Re-validate with our corrected duration
+       if (validDuration < MIN_DURATION_MS) {
+          throw new Error(`[NEURAL_DISCREPANCY]: Duration too short (${Math.round(validDuration/1000)}s)`);
+       }
+       if (validDuration > MAX_DURATION_MS) {
+          throw new Error(`[NEURAL_DISCREPANCY]: Duration too long`);
+       }
+    } else if (!validation.valid) {
       throw new Error(`[NEURAL_DISCREPANCY]: ${validation.reason}`);
     }
 
     // SECURITY: Server-side calculations
-    const duration = args.endTime - args.startTime;
+    // Use our safe validDuration instead of raw client args
+    const duration = validDuration;
     const wpm = calculateServerWPM(args.correctChars, duration);
     const rawWpm = calculateServerWPM(args.correctChars + args.incorrectChars, duration);
     const accuracy = calculateServerAccuracy(args.correctChars, args.totalChars);
 
+    // Calculate grade for XP penalty logic (True Precision)
+    const grade = calculateServerGrade(wpm, accuracy, args.totalChars);
+
     // Calculate XP server-side (never trust client)
-    const xpEarned = Math.round(wpm * (accuracy / 100) * 2);
+    // XP Penalty: 0 XP for grades lower than C (i.e. F)
+    let xpEarned = Math.round(wpm * (accuracy / 100) * 2);
+
+    if (grade === "F") {
+      xpEarned = 0;
+    }
 
     // Save the typing result
     const resultId = await ctx.db.insert("typingResults", {
@@ -256,23 +302,32 @@ export const saveTypingResult = mutation({
   },
 });
 
-// Helper to calculate user level from XP
+// Helper to calculate user level from XP (Logarithmic/Quadratic)
+const XP_CONSTANT = 100;
+
 function calculateLevelFromXP(totalXP: number): number {
-  const thresholds = [0, 100, 300, 600, 1000, 1500, 2100, 2800, 3600, 4500, 5500, 6600, 7800, 9100, 10500];
-  let level = 1;
-  for (let i = 0; i < thresholds.length; i++) {
-    if (totalXP >= thresholds[i]) {
-      level = i + 1;
-    }
-  }
-  return level;
+  if (totalXP <= 0) return 1;
+  // Formula: Level = SquareRoot(XP / Constant) + 1
+  return Math.floor(Math.sqrt(totalXP / XP_CONSTANT)) + 1;
+}
+
+// Helper: Get XP needed for a specific level
+function getXPForLevel(level: number): number {
+  if (level <= 1) return 0;
+  // Formula: XP = Constant * (Level - 1)^2
+  return XP_CONSTANT * Math.pow(level - 1, 2);
 }
 
 // Get XP thresholds for level progress display
 export const getXPThresholds = query({
-  args: {},
-  handler: async () => {
-    return [0, 100, 300, 600, 1000, 1500, 2100, 2800, 3600, 4500, 5500, 6600, 7800, 9100, 10500];
+  args: { maxLevel: v.optional(v.number()) },
+  handler: async (ctx, args) => {
+    const max = args.maxLevel ?? 20;
+    const thresholds = [];
+    for (let i = 1; i <= max; i++) {
+      thresholds.push(getXPForLevel(i));
+    }
+    return thresholds;
   },
 });
 

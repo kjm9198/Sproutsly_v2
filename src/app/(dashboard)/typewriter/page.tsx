@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, LayoutGroup } from "framer-motion";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/../convex/_generated/api";
 import {
@@ -22,6 +22,7 @@ import {
   Shield,
 } from "lucide-react";
 import confetti from "canvas-confetti";
+import anime from "animejs";
 import {
   generateSession,
   getIndentation,
@@ -54,6 +55,95 @@ interface LineState {
   isComplete: boolean;
   errors: number;
 }
+
+// ============================================
+// Grading Logic (Modern Precision)
+// ============================================
+
+interface GradeResult {
+  grade: "S" | "A" | "B" | "C" | "F";
+  label: string;
+  color: string;
+  shadow: string;
+  ringColor: string;
+  message: string;
+  passed: boolean;
+}
+
+const calculateMissionGrade = (wpm: number, accuracy: number, totalChars: number = 1): GradeResult => {
+  // 1. Non-Participation Rule - If totalChars or wpm is 0, automatic F
+  if (totalChars === 0 || wpm === 0) {
+    return {
+      grade: "F",
+      label: "SYSTEM ERROR",
+      color: "from-red-500 to-rose-600",
+      shadow: "drop-shadow-[0_0_30px_rgba(220,38,38,0.6)]",
+      ringColor: "#ef4444",
+      message: "CONNECTION INTERFERENCE DETECTED",
+      passed: false
+    };
+  }
+
+  // 3. Weighted Letter Grading
+  if (wpm > 80 && accuracy >= 98) {
+    return {
+      grade: "S",
+      label: "LEGENDARY",
+      color: "from-amber-400 via-yellow-300 to-amber-500",
+      shadow: "drop-shadow-[0_0_60px_rgba(251,191,36,0.8)]",
+      ringColor: "#fbbf24",
+      message: "SYSTEM SECURED",
+      passed: true
+    };
+  }
+  
+  if (wpm > 60 && accuracy >= 95) {
+     return {
+      grade: "A",
+      label: "EXCELLENT",
+      color: "from-emerald-400 to-cyan-400",
+      shadow: "drop-shadow-[0_0_40px_rgba(16,185,129,0.6)]",
+      ringColor: "#10b981",
+      message: "LINK ESTABLISHED",
+      passed: true
+    };
+  }
+
+  if (wpm > 40 && accuracy >= 90) {
+    return {
+      grade: "B",
+      label: "GOOD",
+      color: "from-blue-400 to-indigo-500",
+      shadow: "drop-shadow-[0_0_30px_rgba(99,102,241,0.5)]",
+      ringColor: "#6366f1",
+      message: "STABILIZING LINK",
+      passed: true
+    };
+  }
+
+  if (wpm > 20 || accuracy >= 80) {
+     return {
+      grade: "C",
+      label: "PASSING",
+      color: "from-orange-400 to-amber-500",
+      shadow: "drop-shadow-[0_0_20px_rgba(249,115,22,0.5)]",
+      ringColor: "#f97316",
+      message: "WEAK SIGNAL",
+      passed: true
+    };
+  }
+
+  // F Rank
+  return {
+    grade: "F",
+    label: "NEEDS WORK",
+    color: "from-red-500 to-rose-600",
+    shadow: "drop-shadow-[0_0_30px_rgba(220,38,38,0.6)]",
+    ringColor: "#ef4444",
+    message: "SIGNAL UNSTABLE",
+    passed: false
+  };
+};
 
 // ============================================
 // Constants
@@ -346,7 +436,7 @@ const ConsolePanel = ({ outputs, isBooted = false, bootMessages = [] }: {
 };
 
 // ============================================
-// Settings Bar - Fixed Width, Viewport Centered, No Jitter
+// Settings Bar - Premium Glass Track Design
 // ============================================
 const SettingsBar = ({
   mode,
@@ -364,6 +454,7 @@ const SettingsBar = ({
   isMuted,
   toggleMute,
   disabled,
+  onSettingsChange,
 }: {
   mode: TestMode;
   setMode: (m: TestMode) => void;
@@ -380,214 +471,314 @@ const SettingsBar = ({
   isMuted: boolean;
   toggleMute: () => void;
   disabled: boolean;
+  onSettingsChange?: () => void;
 }) => {
-  // Handler functions to ensure state actually changes
+  // Kinetic feedback on selection change
+  const flashTimerDisplay = useCallback(() => {
+    anime({
+      targets: '.timer-display',
+      opacity: [0.5, 1],
+      scale: [1.1, 1],
+      duration: 300,
+      easing: 'easeOutExpo'
+    });
+  }, []);
+
+  // Handler functions with kinetic feedback
   const handleDifficultyChange = useCallback((d: Difficulty) => {
     if (!disabled && d !== difficulty) {
       setDifficulty(d);
+      onSettingsChange?.();
+      flashTimerDisplay();
     }
-  }, [disabled, difficulty, setDifficulty]);
+  }, [disabled, difficulty, setDifficulty, onSettingsChange, flashTimerDisplay]);
 
   const handleModeChange = useCallback((m: TestMode) => {
     if (!disabled && m !== mode) {
       setMode(m);
+      onSettingsChange?.();
+      flashTimerDisplay();
     }
-  }, [disabled, mode, setMode]);
+  }, [disabled, mode, setMode, onSettingsChange, flashTimerDisplay]);
+
+  const handleTimeChange = useCallback((val: TimeOption) => {
+    if (!disabled && val !== timeValue) {
+      setTimeValue(val);
+      onSettingsChange?.();
+      flashTimerDisplay();
+    }
+  }, [disabled, timeValue, setTimeValue, onSettingsChange, flashTimerDisplay]);
+
+  const handleLineChange = useCallback((val: LineOption) => {
+    if (!disabled && val !== lineValue) {
+      setLineValue(val);
+      onSettingsChange?.();
+      flashTimerDisplay();
+    }
+  }, [disabled, lineValue, setLineValue, onSettingsChange, flashTimerDisplay]);
 
   return (
     // Fixed position centering - uses viewport center, ignores sidebar
     <div className="fixed top-16 left-1/2 -translate-x-1/2 z-40">
-      <div className="bg-slate-950/95 backdrop-blur-xl border border-slate-800/80 rounded-xl shadow-2xl shadow-black/50">
-        {/* Fixed width container - NEVER changes size */}
+      <div className="bg-slate-950/80 backdrop-blur-2xl border border-white/[0.08] rounded-2xl">
+        {/* Fixed width container */}
         <div className="w-[900px] h-14 px-6 flex items-center justify-between">
           
-          {/* SECTOR Toggle Group - Fixed Width */}
-          <div className="flex items-center gap-2">
-            <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-400 mr-2">
-              SECTOR
-            </span>
-            <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-900/80 border border-slate-800">
-              {(["beginner", "intermediate", "advanced"] as Difficulty[]).map((d) => (
-                <button
-                  key={d}
-                  onClick={() => handleDifficultyChange(d)}
-                  disabled={disabled}
-                  className={`w-[100px] py-1.5 rounded-md text-xs font-mono font-bold uppercase tracking-wider transition-all duration-200 ${
-                    difficulty === d
-                      ? "bg-emerald-500/30 text-emerald-400 border-2 border-emerald-400 shadow-[0_0_15px_rgba(16,185,129,0.4)]"
-                      : "text-slate-500 hover:text-slate-200 hover:bg-slate-800/50 border-2 border-transparent"
-                  } ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
-                >
-                  {d === "beginner" ? "ALPHA" : d === "intermediate" ? "BETA" : "GAMMA"}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Vertical Divider */}
-          <div className="h-8 w-px bg-slate-700" />
-
-          {/* Mode Toggle Group - Fixed Width */}
-          <div className="flex items-center gap-2">
-            <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-400 mr-2">
-              MODE
-            </span>
-            <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-900/80 border border-slate-800">
-              <button
-                onClick={() => handleModeChange("time")}
-                disabled={disabled}
-                className={`w-[70px] flex items-center justify-center gap-1.5 py-1.5 rounded-md text-xs font-mono font-bold uppercase tracking-wider transition-all duration-200 ${
-                  mode === "time"
-                    ? "bg-cyan-500/30 text-cyan-400 border-2 border-cyan-400 shadow-[0_0_15px_rgba(34,211,238,0.4)]"
-                    : "text-slate-500 hover:text-slate-200 hover:bg-slate-800/50 border-2 border-transparent"
-                } ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
-              >
-                <Clock className="w-3.5 h-3.5" />
-                TIME
-              </button>
-              <button
-                onClick={() => handleModeChange("lines")}
-                disabled={disabled}
-                className={`w-[70px] flex items-center justify-center gap-1.5 py-1.5 rounded-md text-xs font-mono font-bold uppercase tracking-wider transition-all duration-200 ${
-                  mode === "lines"
-                    ? "bg-cyan-500/30 text-cyan-400 border-2 border-cyan-400 shadow-[0_0_15px_rgba(34,211,238,0.4)]"
-                    : "text-slate-500 hover:text-slate-200 hover:bg-slate-800/50 border-2 border-transparent"
-                } ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
-              >
-                <Hash className="w-3.5 h-3.5" />
-                LINES
-              </button>
-            </div>
-          </div>
-
-          {/* Vertical Divider */}
-          <div className="h-8 w-px bg-slate-700" />
-
-          {/* Value Toggle Group - FIXED WIDTH regardless of mode */}
-          <div className="flex items-center gap-2">
-            {/* Fixed width label container so it doesn't shift */}
-            <div className="w-[70px]">
-              <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-400">
-                {mode === "time" ? "SECONDS" : "LINES"}
+          {/* SECTOR Toggle Group - Glass Track */}
+          <LayoutGroup id="sector">
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-slate-500 mr-2">
+                SECTOR
               </span>
-            </div>
-            {/* Fixed width button container */}
-            <div className="w-[220px] flex items-center gap-1 p-1 rounded-lg bg-slate-900/80 border border-slate-800">
-              {mode === "time" ? (
-                <>
-                  {[30, 60, 120].map((val) => (
-                    <button
-                      key={val}
-                      onClick={() => !disabled && setTimeValue(val as TimeOption)}
-                      disabled={disabled}
-                      className={`w-[52px] py-1.5 rounded-md text-xs font-mono font-bold transition-all duration-200 ${
-                        timeValue === val
-                          ? "bg-amber-500/30 text-amber-400 border-2 border-amber-400 shadow-[0_0_15px_rgba(245,158,11,0.4)]"
-                          : "text-slate-500 hover:text-slate-200 hover:bg-slate-800/50 border-2 border-transparent"
-                      } ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
-                    >
-                      {val}
-                    </button>
-                  ))}
-                  <button
-                    onClick={() => !disabled && setTimeValue("custom")}
+              <div className="flex items-center gap-0.5 p-1 rounded-xl bg-slate-900/60 border border-white/[0.06]">
+                {(["beginner", "intermediate", "advanced"] as Difficulty[]).map((d) => (
+                  <motion.button
+                    key={d}
+                    onClick={() => handleDifficultyChange(d)}
                     disabled={disabled}
-                    className={`w-[36px] flex items-center justify-center py-1.5 rounded-md transition-all duration-200 ${
-                      timeValue === "custom"
-                        ? "bg-amber-500/30 text-amber-400 border-2 border-amber-400 shadow-[0_0_15px_rgba(245,158,11,0.4)]"
-                        : "text-slate-500 hover:text-slate-200 hover:bg-slate-800/50 border-2 border-transparent"
+                    whileHover={{ scale: disabled ? 1 : 1.02 }}
+                    whileTap={{ scale: disabled ? 1 : 0.98 }}
+                    className={`relative w-[90px] py-1.5 rounded-lg text-[11px] font-mono font-semibold uppercase tracking-wider transition-colors duration-200 ${
+                      difficulty === d
+                        ? "text-white"
+                        : "text-slate-500 hover:text-slate-300"
                     } ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
                   >
-                    <Settings className="w-3.5 h-3.5" />
-                  </button>
-                </>
-              ) : (
-                <>
-                  {[5, 10, 15, 25].map((val) => (
-                    <button
-                      key={val}
-                      onClick={() => !disabled && setLineValue(val as LineOption)}
-                      disabled={disabled}
-                      className={`w-[42px] py-1.5 rounded-md text-xs font-mono font-bold transition-all duration-200 ${
-                        lineValue === val
-                          ? "bg-amber-500/30 text-amber-400 border-2 border-amber-400 shadow-[0_0_15px_rgba(245,158,11,0.4)]"
-                          : "text-slate-500 hover:text-slate-200 hover:bg-slate-800/50 border-2 border-transparent"
-                      } ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
-                    >
-                      {val}
-                    </button>
-                  ))}
-                  <button
-                    onClick={() => !disabled && setLineValue("custom")}
+                    {difficulty === d && (
+                      <motion.div
+                        layoutId="sector-indicator"
+                        className="absolute inset-0 bg-emerald-500/20 border border-emerald-500/50 rounded-lg"
+                        transition={{ type: "spring", stiffness: 500, damping: 35 }}
+                      />
+                    )}
+                    <span className="relative z-10">
+                      {d === "beginner" ? "ALPHA" : d === "intermediate" ? "BETA" : "GAMMA"}
+                    </span>
+                  </motion.button>
+                ))}
+              </div>
+            </div>
+          </LayoutGroup>
+
+          {/* Subtle Divider */}
+          <div className="h-6 w-px bg-white/[0.06]" />
+
+          {/* Mode Toggle Group - Glass Track */}
+          <LayoutGroup id="mode">
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-slate-500 mr-2">
+                MODE
+              </span>
+              <div className="flex items-center gap-0.5 p-1 rounded-xl bg-slate-900/60 border border-white/[0.06]">
+                {(["time", "lines"] as TestMode[]).map((m) => (
+                  <motion.button
+                    key={m}
+                    onClick={() => handleModeChange(m)}
                     disabled={disabled}
-                    className={`w-[32px] flex items-center justify-center py-1.5 rounded-md transition-all duration-200 ${
-                      lineValue === "custom"
-                        ? "bg-amber-500/30 text-amber-400 border-2 border-amber-400 shadow-[0_0_15px_rgba(245,158,11,0.4)]"
-                        : "text-slate-500 hover:text-slate-200 hover:bg-slate-800/50 border-2 border-transparent"
+                    whileHover={{ scale: disabled ? 1 : 1.02 }}
+                    whileTap={{ scale: disabled ? 1 : 0.98 }}
+                    className={`relative w-[70px] flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-[11px] font-mono font-semibold uppercase tracking-wider transition-colors duration-200 ${
+                      mode === m
+                        ? "text-white"
+                        : "text-slate-500 hover:text-slate-300"
                     } ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
                   >
-                    <Settings className="w-3.5 h-3.5" />
-                  </button>
-                </>
-              )}
+                    {mode === m && (
+                      <motion.div
+                        layoutId="mode-indicator"
+                        className="absolute inset-0 bg-slate-500/20 border border-slate-400/30 rounded-lg"
+                        transition={{ type: "spring", stiffness: 500, damping: 35 }}
+                      />
+                    )}
+                    <span className="relative z-10 flex items-center gap-1.5">
+                      {m === "time" ? <Clock className="w-3 h-3" /> : <Hash className="w-3 h-3" />}
+                      {m === "time" ? "TIME" : "LINES"}
+                    </span>
+                  </motion.button>
+                ))}
+              </div>
             </div>
-          </div>
+          </LayoutGroup>
 
-          {/* Vertical Divider */}
-          <div className="h-8 w-px bg-slate-700" />
+          {/* Subtle Divider */}
+          <div className="h-6 w-px bg-white/[0.06]" />
 
-          {/* Sound Toggle - Fixed Width */}
-          <button
+          {/* Value Toggle Group - Glass Track with Sliding Pill */}
+          <LayoutGroup id="value">
+            <div className="flex items-center gap-2">
+              <div className="w-[60px]">
+                <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-slate-500">
+                  {mode === "time" ? "SECONDS" : "LINES"}
+                </span>
+              </div>
+              <div className="w-[210px] flex items-center gap-0.5 p-1 rounded-xl bg-slate-900/60 border border-white/[0.06]">
+                {mode === "time" ? (
+                  <>
+                    {([30, 60, 120] as const).map((val) => (
+                      <motion.button
+                        key={val}
+                        onClick={() => handleTimeChange(val)}
+                        disabled={disabled}
+                        whileHover={{ scale: disabled ? 1 : 1.05 }}
+                        whileTap={{ scale: disabled ? 1 : 0.95 }}
+                        className={`relative w-[50px] py-1.5 rounded-lg text-[11px] font-mono font-bold transition-colors duration-200 ${
+                          timeValue === val
+                            ? "text-white"
+                            : "text-slate-500 hover:text-slate-300"
+                        } ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
+                      >
+                        {timeValue === val && (
+                          <motion.div
+                            layoutId="value-indicator"
+                            className="absolute inset-0 bg-purple-500/25 border border-purple-400/40 rounded-lg"
+                            transition={{ type: "spring", stiffness: 500, damping: 35 }}
+                          />
+                        )}
+                        <span className="relative z-10">{val}</span>
+                      </motion.button>
+                    ))}
+                    <motion.button
+                      onClick={() => handleTimeChange("custom")}
+                      disabled={disabled}
+                      whileHover={{ scale: disabled ? 1 : 1.05 }}
+                      whileTap={{ scale: disabled ? 1 : 0.95 }}
+                      className={`relative w-[36px] flex items-center justify-center py-1.5 rounded-lg transition-colors duration-200 ${
+                        timeValue === "custom"
+                          ? "text-white"
+                          : "text-slate-500 hover:text-slate-300"
+                      } ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
+                    >
+                      {timeValue === "custom" && (
+                        <motion.div
+                          layoutId="value-indicator"
+                          className="absolute inset-0 bg-purple-500/25 border border-purple-400/40 rounded-lg"
+                          transition={{ type: "spring", stiffness: 500, damping: 35 }}
+                        />
+                      )}
+                      <Settings className="relative z-10 w-3.5 h-3.5" />
+                    </motion.button>
+                  </>
+                ) : (
+                  <>
+                    {([5, 10, 15, 25] as const).map((val) => (
+                      <motion.button
+                        key={val}
+                        onClick={() => handleLineChange(val)}
+                        disabled={disabled}
+                        whileHover={{ scale: disabled ? 1 : 1.05 }}
+                        whileTap={{ scale: disabled ? 1 : 0.95 }}
+                        className={`relative w-[40px] py-1.5 rounded-lg text-[11px] font-mono font-bold transition-colors duration-200 ${
+                          lineValue === val
+                            ? "text-white"
+                            : "text-slate-500 hover:text-slate-300"
+                        } ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
+                      >
+                        {lineValue === val && (
+                          <motion.div
+                            layoutId="value-indicator"
+                            className="absolute inset-0 bg-purple-500/25 border border-purple-400/40 rounded-lg"
+                            transition={{ type: "spring", stiffness: 500, damping: 35 }}
+                          />
+                        )}
+                        <span className="relative z-10">{val}</span>
+                      </motion.button>
+                    ))}
+                    <motion.button
+                      onClick={() => handleLineChange("custom")}
+                      disabled={disabled}
+                      whileHover={{ scale: disabled ? 1 : 1.05 }}
+                      whileTap={{ scale: disabled ? 1 : 0.95 }}
+                      className={`relative w-[30px] flex items-center justify-center py-1.5 rounded-lg transition-colors duration-200 ${
+                        lineValue === "custom"
+                          ? "text-white"
+                          : "text-slate-500 hover:text-slate-300"
+                      } ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
+                    >
+                      {lineValue === "custom" && (
+                        <motion.div
+                          layoutId="value-indicator"
+                          className="absolute inset-0 bg-purple-500/25 border border-purple-400/40 rounded-lg"
+                          transition={{ type: "spring", stiffness: 500, damping: 35 }}
+                        />
+                      )}
+                      <Settings className="relative z-10 w-3.5 h-3.5" />
+                    </motion.button>
+                  </>
+                )}
+              </div>
+            </div>
+          </LayoutGroup>
+
+          {/* Subtle Divider */}
+          <div className="h-6 w-px bg-white/[0.06]" />
+
+          {/* Sound Toggle - Minimal */}
+          <motion.button
             onClick={toggleMute}
             disabled={disabled}
-            className={`w-[60px] flex items-center justify-center gap-1.5 py-1.5 rounded-lg transition-all duration-200 border-2 ${
+            whileHover={{ scale: disabled ? 1 : 1.05 }}
+            whileTap={{ scale: disabled ? 1 : 0.95 }}
+            className={`w-[50px] flex items-center justify-center gap-1 py-1.5 rounded-xl transition-all duration-200 border ${
               !isMuted
-                ? "bg-cyan-500/30 text-cyan-400 border-cyan-400 shadow-[0_0_15px_rgba(34,211,238,0.4)]"
-                : "bg-slate-900/80 text-slate-500 border-transparent hover:text-slate-200 hover:border-slate-700"
+                ? "bg-slate-500/20 text-white border-slate-400/30"
+                : "bg-transparent text-slate-500 border-transparent hover:text-slate-300 hover:border-white/[0.06]"
             } ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
           >
-            {isMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
-            <span className="font-mono text-xs font-bold uppercase">
-              {isMuted ? "OFF" : "ON"}
-            </span>
-          </button>
+            {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+          </motion.button>
         </div>
 
-        {/* Custom Input Row - Only shows when custom is selected */}
-        {(timeValue === "custom" || lineValue === "custom") && (
-          <div className="w-[900px] h-10 px-6 flex items-center justify-center border-t border-slate-800/50 bg-slate-900/50">
-            {mode === "time" && timeValue === "custom" && (
-              <div className="flex items-center gap-3">
-                <span className="text-xs font-mono uppercase tracking-wider text-slate-400">CUSTOM DURATION:</span>
-                <input
-                  type="number"
-                  min={10}
-                  max={300}
-                  value={customTime}
-                  onChange={(e) => setCustomTime(Math.max(10, Math.min(300, parseInt(e.target.value) || 30)))}
-                  disabled={disabled}
-                  className="w-20 px-3 py-1.5 bg-slate-800 border-2 border-amber-500/50 rounded-md text-sm text-amber-400 text-center font-mono font-bold focus:outline-none focus:border-amber-400"
-                />
-                <span className="text-xs font-mono text-slate-500">SEC (10-300)</span>
+        {/* Custom Input Row - Refined */}
+        <AnimatePresence>
+          {(timeValue === "custom" || lineValue === "custom") && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 44, opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="overflow-hidden"
+            >
+              <div className="w-[900px] h-11 px-6 flex items-center justify-center border-t border-white/[0.04] bg-slate-900/30">
+                {mode === "time" && timeValue === "custom" && (
+                  <div className="flex items-center gap-3">
+                    <span className="text-[10px] font-mono uppercase tracking-widest text-slate-500">CUSTOM:</span>
+                    <input
+                      type="number"
+                      min={10}
+                      max={300}
+                      value={customTime}
+                      onChange={(e) => {
+                        setCustomTime(Math.max(10, Math.min(300, parseInt(e.target.value) || 30)));
+                        onSettingsChange?.();
+                      }}
+                      disabled={disabled}
+                      className="w-20 px-3 py-1.5 bg-slate-800/50 border border-white/[0.08] rounded-lg text-sm text-white text-center font-mono font-medium focus:outline-none focus:border-purple-400/50 transition-colors"
+                    />
+                    <span className="text-[10px] font-mono text-slate-600">SEC</span>
+                  </div>
+                )}
+                {mode === "lines" && lineValue === "custom" && (
+                  <div className="flex items-center gap-3">
+                    <span className="text-[10px] font-mono uppercase tracking-widest text-slate-500">CUSTOM:</span>
+                    <input
+                      type="number"
+                      min={3}
+                      max={50}
+                      value={customLines}
+                      onChange={(e) => {
+                        setCustomLines(Math.max(3, Math.min(50, parseInt(e.target.value) || 10)));
+                        onSettingsChange?.();
+                      }}
+                      disabled={disabled}
+                      className="w-20 px-3 py-1.5 bg-slate-800/50 border border-white/[0.08] rounded-lg text-sm text-white text-center font-mono font-medium focus:outline-none focus:border-purple-400/50 transition-colors"
+                    />
+                    <span className="text-[10px] font-mono text-slate-600">LINES</span>
+                  </div>
+                )}
               </div>
-            )}
-            {mode === "lines" && lineValue === "custom" && (
-              <div className="flex items-center gap-3">
-                <span className="text-xs font-mono uppercase tracking-wider text-slate-400">CUSTOM LINES:</span>
-                <input
-                  type="number"
-                  min={3}
-                  max={50}
-                  value={customLines}
-                  onChange={(e) => setCustomLines(Math.max(3, Math.min(50, parseInt(e.target.value) || 10)))}
-                  disabled={disabled}
-                  className="w-20 px-3 py-1.5 bg-slate-800 border-2 border-amber-500/50 rounded-md text-sm text-amber-400 text-center font-mono font-bold focus:outline-none focus:border-amber-400"
-                />
-                <span className="text-xs font-mono text-slate-500">LINES (3-50)</span>
-              </div>
-            )}
-          </div>
-        )}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </div>
   );
@@ -859,147 +1050,129 @@ const TacticalGraph = ({ data, delay = 0.5 }: { data: number[]; delay?: number }
 };
 
 // ============================================
-// Grade Rank Component
+// Grade Rank Component - Premium "Slam" Animation
 // ============================================
-const GradeRank = ({ wpm, accuracy }: { wpm: number; accuracy: number }) => {
-  // Humanized scoring system: Speed + Accuracy
-  // 95%+ accuracy = Gold tier (A/S ranks)
-  // 85-94% accuracy = Success tier (B/C ranks) 
-  // Below 85% = Needs improvement (D/F ranks)
+const GradeRank = ({ wpm, accuracy, totalChars = 100 }: { wpm: number; accuracy: number; totalChars?: number }) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const gradeRef = useRef<HTMLDivElement>(null);
   
-  let grade: string;
-  let gradeColor: string;
-  let gradeShadow: string;
-  let gradeLabel: string;
-  let ringColor: string;
-  let statusMessage: string;
+  // Use unified grading logic
+  const { grade, color: gradeColor, label: gradeLabel, ringColor, message: statusMessage, passed } = calculateMissionGrade(wpm, accuracy, totalChars);
   
-  // Grade based on accuracy thresholds (more forgiving)
-  if (accuracy >= 95 && wpm >= 40) {
-    grade = "S";
-    gradeColor = "from-amber-400 via-yellow-300 to-amber-500";
-    gradeShadow = "drop-shadow-[0_0_60px_rgba(251,191,36,0.8)]";
-    gradeLabel = "LEGENDARY";
-    statusMessage = "SYSTEM SECURED";
-    ringColor = "#fbbf24";
-  } else if (accuracy >= 95 && wpm >= 25) {
-    grade = "A";
-    gradeColor = "from-emerald-400 to-cyan-400";
-    gradeShadow = "drop-shadow-[0_0_40px_rgba(16,185,129,0.6)]";
-    gradeLabel = "EXCELLENT";
-    statusMessage = "LINK ESTABLISHED";
-    ringColor = "#10b981";
-  } else if (accuracy >= 90) {
-    grade = "A";
-    gradeColor = "from-emerald-400 to-cyan-400";
-    gradeShadow = "drop-shadow-[0_0_40px_rgba(16,185,129,0.6)]";
-    gradeLabel = "EXCELLENT";
-    statusMessage = "LINK ESTABLISHED";
-    ringColor = "#10b981";
-  } else if (accuracy >= 85) {
-    grade = "B";
-    gradeColor = "from-blue-400 to-indigo-500";
-    gradeShadow = "drop-shadow-[0_0_30px_rgba(99,102,241,0.5)]";
-    gradeLabel = "GOOD";
-    statusMessage = "STABILIZING LINK";
-    ringColor = "#6366f1";
-  } else if (accuracy >= 75) {
-    grade = "C";
-    gradeColor = "from-orange-400 to-amber-500";
-    gradeShadow = "drop-shadow-[0_0_20px_rgba(249,115,22,0.5)]";
-    gradeLabel = "PASSING";
-    statusMessage = "WEAK SIGNAL";
-    ringColor = "#f97316";
-  } else if (accuracy >= 60) {
-    grade = "D";
-    gradeColor = "from-slate-400 to-slate-500";
-    gradeShadow = "drop-shadow-[0_0_15px_rgba(148,163,184,0.4)]";
-    gradeLabel = "NEEDS WORK";
-    statusMessage = "SIGNAL UNSTABLE";
-    ringColor = "#94a3b8";
-  } else {
-    grade = "F";
-    gradeColor = "from-red-500 to-rose-600";
-    gradeShadow = "drop-shadow-[0_0_20px_rgba(239,68,68,0.5)]";
-    gradeLabel = "TRY AGAIN";
-    statusMessage = "CONNECTION LOST";
-    ringColor = "#ef4444";
-  }
-
   const scorePercent = Math.min(accuracy, 100);
   const circumference = 2 * Math.PI * 85;
   const strokeDashoffset = circumference - (scorePercent / 100) * circumference;
+
+  // Anime.js "Slam" effect on mount
+  useEffect(() => {
+    if (gradeRef.current && containerRef.current) {
+      // Grade letter slam animation
+      anime({
+        targets: gradeRef.current,
+        scale: [5, 1],
+        opacity: [0, 1],
+        rotate: [15, 0],
+        duration: 600,
+        delay: 400,
+        easing: 'easeOutExpo',
+      });
+      
+      // Screen shake on slam (only for passing grades)
+      if (passed) {
+        anime({
+          targets: containerRef.current,
+          translateX: [
+            { value: -4, duration: 50 },
+            { value: 4, duration: 50 },
+            { value: -3, duration: 50 },
+            { value: 3, duration: 50 },
+            { value: 0, duration: 50 },
+          ],
+          translateY: [
+            { value: -2, duration: 50 },
+            { value: 2, duration: 50 },
+            { value: -1, duration: 50 },
+            { value: 1, duration: 50 },
+            { value: 0, duration: 50 },
+          ],
+          delay: 400,
+          easing: 'easeOutQuad',
+        });
+      }
+    }
+  }, [passed]);
   
   return (
     <motion.div
-      initial={{ scale: 0.5, opacity: 0 }}
-      animate={{ scale: 1, opacity: 1 }}
-      transition={{ 
-        type: "spring", 
-        stiffness: 200, 
-        damping: 15,
-        delay: 0.3 
-      }}
+      ref={containerRef}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.3 }}
       className="relative flex items-center justify-center"
     >
-      {/* Circular Score Ring */}
+      {/* SVG Ring with path drawing animation */}
       <svg width="220" height="220" className="absolute -rotate-90">
-        {/* Background ring */}
+        {/* Background ring - subtle */}
         <circle
           cx="110"
           cy="110"
           r="85"
           fill="none"
           stroke="#1e293b"
-          strokeWidth="8"
+          strokeWidth="4"
         />
-        {/* Score progress ring */}
+        {/* Progress ring - SVG path drawing */}
         <motion.circle
           cx="110"
           cy="110"
           r="85"
           fill="none"
           stroke={ringColor}
-          strokeWidth="8"
+          strokeWidth="6"
           strokeLinecap="round"
           strokeDasharray={circumference}
           initial={{ strokeDashoffset: circumference }}
           animate={{ strokeDashoffset }}
-          transition={{ duration: 1.5, delay: 0.5, ease: "easeOut" }}
-          style={{ filter: `drop-shadow(0 0 10px ${ringColor})` }}
+          transition={{ duration: 1.2, ease: "easeOut", delay: 0.6 }}
+          style={{ filter: `drop-shadow(0 0 8px ${ringColor}40)` }}
         />
       </svg>
       
-      {/* Grade Letter */}
-      <div className="relative z-10 flex flex-col items-center">
-        <div className={`text-[100px] font-black bg-gradient-to-br ${gradeColor} bg-clip-text text-transparent ${gradeShadow} leading-none select-none`}>
+      {/* Inner Content - Glass morphism */}
+      <div className="relative z-10 flex flex-col items-center justify-center w-[160px] h-[160px] rounded-full bg-slate-900/40 backdrop-blur-xl border border-white/[0.08]">
+        {/* Grade Letter with slam animation ref */}
+        <div 
+          ref={gradeRef}
+          className={`text-7xl md:text-8xl font-black bg-clip-text text-transparent bg-gradient-to-br ${gradeColor} select-none`}
+          style={{ opacity: 0 }}
+        >
           {grade}
         </div>
         
         {/* Grade Label */}
         <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.8 }}
+          initial={{ y: 10, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ delay: 1 }}
+          className="text-center mt-1"
         >
-          <span className={`text-[10px] font-black uppercase tracking-[0.25em] bg-gradient-to-r ${gradeColor} bg-clip-text text-transparent`}>
+          <p 
+            className="text-[10px] md:text-xs font-semibold tracking-[0.2em] uppercase"
+            style={{ color: ringColor }}
+          >
             {gradeLabel}
-          </span>
-        </motion.div>
-        
-        {/* Status message */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.2 }}
-          className="mt-2 flex flex-col items-center gap-1"
-        >
-          <span className={`text-[9px] font-mono uppercase tracking-widest bg-gradient-to-r ${gradeColor} bg-clip-text text-transparent`}>
-            {statusMessage}
-          </span>
-          <span className="text-[9px] text-slate-500">{accuracy}% Accuracy</span>
+          </p>
         </motion.div>
       </div>
+      
+      {/* Subtle ambient glow - NOT cheap box-shadow */}
+      <div 
+        className="absolute inset-0 rounded-full opacity-10 pointer-events-none"
+        style={{ 
+          background: `radial-gradient(circle, ${ringColor} 0%, transparent 70%)`,
+          filter: 'blur(40px)'
+        }}
+      />
     </motion.div>
   );
 };
@@ -1137,6 +1310,7 @@ const MissionReport = ({
   newTotalXP = 0,
   newLevel = 1,
   leveledUp = false,
+  totalChars = 0,
 }: {
   wpm: number;
   accuracy: number;
@@ -1153,9 +1327,17 @@ const MissionReport = ({
   newTotalXP?: number;
   newLevel?: number;
   leveledUp?: boolean;
+  totalChars?: number;
 }) => {
   const isNewRecord = wpm > personalBest && personalBest > 0;
-  const calculatedXP = xpEarned || Math.round(wpm * (accuracy / 100) * 2) + (isNewRecord ? 50 : 0);
+  
+  // Calculate grade for fallback XP logic
+  const { grade } = calculateMissionGrade(wpm, accuracy, totalChars);
+  
+  // Client-side XP estimation (fallback) - Includes Grade F penalty
+  const estimatedXP = grade === 'F' ? 0 : Math.round(wpm * (accuracy / 100) * 2);
+  const calculatedXP = xpEarned || estimatedXP + (isNewRecord ? 50 : 0);
+  
   const [showElements, setShowElements] = useState(false);
   const [screenShake, setScreenShake] = useState(true);
 
@@ -1233,7 +1415,7 @@ const MissionReport = ({
             
             {/* Left Column - Grade */}
             <div className="flex justify-center lg:justify-end">
-              <GradeRank wpm={wpm} accuracy={accuracy} />
+              <GradeRank wpm={wpm} accuracy={accuracy} totalChars={totalChars} />
             </div>
             
             {/* Right Column - Stats */}
@@ -1863,7 +2045,7 @@ export default function TypewriterPage() {
         }
       `}</style>
 
-      {/* Settings Bar - Shadcn Style */}
+      {/* Settings Bar - Premium Glass Design */}
       <SettingsBar
         mode={mode}
         setMode={setMode}
@@ -1880,6 +2062,7 @@ export default function TypewriterPage() {
         isMuted={isMuted}
         toggleMute={toggleMute}
         disabled={isActive}
+        onSettingsChange={initSession}
       />
 
       {/* Main Content Area - Full Height with padding for fixed settings bar */}
@@ -1898,14 +2081,14 @@ export default function TypewriterPage() {
         {/* Stats Bar */}
         <div className="w-full max-w-5xl px-8 py-4 flex items-center justify-center gap-8 text-sm font-mono">
           {mode === "time" ? (
-            <span className={`flex items-center gap-2 ${
+            <span className={`timer-display flex items-center gap-2 ${
               timeLeft <= 10 ? "text-red-400 animate-pulse" : "text-slate-500"
             }`}>
               <Clock className="w-4 h-4" />
               <span className="text-2xl font-bold">{timeLeft}</span>
             </span>
           ) : (
-            <span className="flex items-center gap-2 text-slate-500">
+            <span className="timer-display flex items-center gap-2 text-slate-500">
               <Hash className="w-4 h-4" />
               <span className="text-2xl font-bold">{linesCompleted}/{effectiveLines}</span>
             </span>
@@ -2069,6 +2252,7 @@ export default function TypewriterPage() {
             personalBest={personalBest}
             wpmHistory={wpmHistory}
             totalErrors={totalErrors}
+            totalChars={totalCorrect + totalErrors}
             xpEarned={xpResult?.xpEarned ?? 0}
             newTotalXP={xpResult?.newTotalXP ?? 0}
             newLevel={xpResult?.newLevel ?? 1}
