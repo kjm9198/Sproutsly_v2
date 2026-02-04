@@ -4,6 +4,7 @@ import { UIProvider, useUI } from "@/context/UIContext";
 import Sidebar from "@/components/layout/sidebar";
 import { usePathname } from "next/navigation";
 import { SproutBot } from "@/components/missions/interactive/sprout-bot";
+import { BanGuard } from "@/components/BanGuard";
 
 function DashboardContent({ children }: { children: React.ReactNode }) {
   const { isPinned, scanlineEffect } = useUI();
@@ -65,7 +66,9 @@ export default function DashboardLayout({
 }) {
   return (
     <UIProvider>
-      <DashboardContent>{children}</DashboardContent>
+      <BanGuard>
+        <DashboardContent>{children}</DashboardContent>
+      </BanGuard>
     </UIProvider>
   );
 }

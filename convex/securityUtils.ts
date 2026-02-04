@@ -25,7 +25,7 @@ import { QueryCtx, MutationCtx } from "./_generated/server";
 // Add your Clerk user ID here (found in Clerk Dashboard > Users)
 const AUTHORIZED_ADMIN_IDS: string[] = [
   // Primary admin - replace with your actual Clerk ID
-  "user_2pXXXXXXXXXXXXXXXXXXXXXXX", // kjm9198 - REPLACE WITH ACTUAL ID
+  "user_36oMWkqUs2bZZ4WADYkOJPhnYaB", // kjm9198 - REPLACE WITH ACTUAL ID
   
   // You can add backup admin IDs here if needed
   // "user_2qXXXXXXXXXXXXXXXXXXXXXXX",

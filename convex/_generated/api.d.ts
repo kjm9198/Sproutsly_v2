@@ -21,6 +21,7 @@ import type * as seedCourses from "../seedCourses.js";
 import type * as seedPythonCurriculum from "../seedPythonCurriculum.js";
 import type * as subscriptions from "../subscriptions.js";
 import type * as typewriter from "../typewriter.js";
+import type * as users from "../users.js";
 
 import type {
   ApiFromModules,
@@ -42,6 +43,7 @@ declare const fullApi: ApiFromModules<{
   seedPythonCurriculum: typeof seedPythonCurriculum;
   subscriptions: typeof subscriptions;
   typewriter: typeof typewriter;
+  users: typeof users;
 }>;
 
 /**

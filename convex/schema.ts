@@ -32,6 +32,13 @@ export default defineSchema({
     // Interface language preference
     interfaceLanguage: v.union(v.literal("en"), v.literal("vi"), v.literal("pl")),
     
+    // 🛡️ ADMIN COMMAND CENTER - Moderation Fields
+    isBanned: v.optional(v.boolean()),           // Account banned
+    banReason: v.optional(v.string()),           // Why banned
+    banTimestamp: v.optional(v.number()),        // When banned
+    bannedBy: v.optional(v.id("users")),         // Admin who banned
+    isStealth: v.optional(v.boolean()),          // Hidden from leaderboards
+    
     // Subscription status (Stripe integration)
     subscription: v.object({
       status: v.union(

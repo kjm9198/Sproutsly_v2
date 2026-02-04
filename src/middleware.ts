@@ -6,6 +6,7 @@ const isPublicRoute = createRouteMatcher([
   '/auth/sign-in(.*)',
   '/auth/sign-up(.*)',
   '/api/webhook/clerk(.*)',
+  '/banned',  // Allow banned users to see their ban page
 ]);
 
 export default clerkMiddleware(async (auth, request) => {
