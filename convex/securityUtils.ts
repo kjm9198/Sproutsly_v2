@@ -136,12 +136,21 @@ export async function validateSuperAdminStrict(
 
 /**
  * Verify ADMIN_SECRET_KEY is configured
- * Returns 500 SYSTEM_LOCKED if missing
+ * In development, logs warning but allows through
+ * In production, throws error if missing
  */
 export function requireSystemLock(): void {
   const secretKey = process.env.ADMIN_SECRET_KEY;
+  const isDev = process.env.NODE_ENV !== 'production';
   
   if (!secretKey) {
+    if (isDev) {
+      // In development, warn but allow through
+      console.warn(
+        "[DEV_WARNING]: ADMIN_SECRET_KEY not configured. Set it in Convex dashboard for production."
+      );
+      return;
+    }
     throw new Error(
       "[500_SYSTEM_LOCKED]: ADMIN_SECRET_KEY not configured. Admin functions are disabled until environment is properly secured."
     );

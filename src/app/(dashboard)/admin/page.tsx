@@ -36,7 +36,8 @@ function AdminContent() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 p-6 md:p-8 space-y-8 font-sans">
+    <div className="flex-1 h-full overflow-y-auto overflow-x-hidden">
+      <div className="min-h-full bg-slate-950 text-slate-100 p-6 md:p-8 space-y-8 font-sans">
       
       {/* Header Section */}
       <motion.div 
@@ -153,6 +154,7 @@ function AdminContent() {
         <UserTable />
       </motion.div>
 
+      </div>
     </div>
   );
 }

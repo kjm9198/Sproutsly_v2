@@ -382,34 +382,56 @@ export const getUserDetail = query({
 /**
  * Check if a user is banned (for middleware)
  * Returns safe defaults if user is not found or not authenticated
+ * ULTRA-DEFENSIVE: Never throws, always returns safe default
  */
 export const checkBanStatus = query({
   args: {},
   async handler(ctx) {
+    // Safe default response
+    const safeDefault = { isBanned: false, banReason: null, banTimestamp: null };
+    
     try {
-      const identity = await ctx.auth.getUserIdentity();
-      if (!identity || !identity.subject) {
-        return { isBanned: false, banReason: null, banTimestamp: null };
+      // Safely get identity
+      let identity;
+      try {
+        identity = await ctx.auth.getUserIdentity();
+      } catch {
+        // Auth failed - return safe default
+        return safeDefault;
+      }
+      
+      // No identity or no subject
+      if (!identity?.subject) {
+        return safeDefault;
       }
 
-      const user = await ctx.db
-        .query("users")
-        .withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
-        .first();
+      // Safely query user
+      let user;
+      try {
+        user = await ctx.db
+          .query("users")
+          .withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
+          .first();
+      } catch {
+        // Database query failed - return safe default
+        return safeDefault;
+      }
 
+      // No user found
       if (!user) {
-        return { isBanned: false, banReason: null, banTimestamp: null };
+        return safeDefault;
       }
 
+      // Return actual ban status
       return {
-        isBanned: user.isBanned === true,
+        isBanned: Boolean(user.isBanned),
         banReason: user.banReason ?? null,
         banTimestamp: user.banTimestamp ?? null,
       };
     } catch (error) {
-      // Fail safe - don't block users if there's an error
-      console.error("[checkBanStatus] Error:", error);
-      return { isBanned: false, banReason: null, banTimestamp: null };
+      // Ultimate fallback - never throw
+      console.error("[checkBanStatus] Unexpected error:", error);
+      return safeDefault;
     }
   },
 });
