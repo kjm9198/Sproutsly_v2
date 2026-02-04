@@ -148,24 +148,41 @@ export const updateUserOperational = mutation({
       // XP OPERATION
       // ========================================
       case "xp": {
+        const defaultProgress = {
+          currentLevel: 1,
+          totalXP: 0,
+          currentStreak: 0,
+          longestStreak: 0,
+          lastActiveDate: new Date().toISOString(),
+        };
+
+        // SAFELY extract existing progress to avoid spreading invalid legacy fields
+        // that might cause schema validation errors during patch
+        const existing = targetUser.progress || {};
+        
+        // Calculate new XP
+        const currentXP = (typeof existing.totalXP === 'number') ? existing.totalXP : 0;
         let newXP: number;
-        const currentXP = targetUser.progress?.totalXP || 0;
 
         if (args.data?.xpAbsolute !== undefined) {
-          // Set to absolute value
           newXP = Math.max(0, args.data.xpAbsolute);
         } else if (args.data?.xpAmount !== undefined) {
-          // Add/subtract from current
           newXP = Math.max(0, currentXP + args.data.xpAmount);
         } else {
           throw new Error("No XP value provided");
         }
 
+        // Construct STRICT progress object ensuring no extra fields are passed
+        const safeProgress = {
+          currentLevel: (typeof existing.currentLevel === 'number') ? existing.currentLevel : defaultProgress.currentLevel,
+          totalXP: newXP,
+          currentStreak: (typeof existing.currentStreak === 'number') ? existing.currentStreak : defaultProgress.currentStreak,
+          longestStreak: (typeof existing.longestStreak === 'number') ? existing.longestStreak : defaultProgress.longestStreak,
+          lastActiveDate: (typeof existing.lastActiveDate === 'string') ? existing.lastActiveDate : defaultProgress.lastActiveDate,
+        };
+
         await ctx.db.patch(args.userId, {
-          progress: {
-            ...targetUser.progress,
-            totalXP: newXP,
-          },
+          progress: safeProgress,
         });
 
         return {
@@ -393,7 +410,7 @@ export const checkBanStatus = query({
     
     // 1. If not logged in, they obviously aren't banned yet.
     if (!identity) {
-      return { isBanned: false, reason: null, banReason: null, banTimestamp: null };
+      return { isBanned: false, reason: null };
     }
 
     // 2. Fetch the user safely.
@@ -404,19 +421,14 @@ export const checkBanStatus = query({
 
     // 3. If user doesn't exist in DB yet, they aren't banned.
     if (!user) {
-      return { isBanned: false, reason: null, banReason: null, banTimestamp: null };
+      return { isBanned: false, reason: null };
     }
 
     // 4. Return the actual status. 
     // We use "?? false" to handle old user records that don't have the field yet.
-    const isBanned = user.isBanned ?? false;
-    const banReasonText = user.banReason ?? "Violation of System Protocols";
-    
     return {
-      isBanned,
-      reason: isBanned ? banReasonText : null,
-      banReason: isBanned ? banReasonText : null,
-      banTimestamp: isBanned ? (user.banTimestamp ?? null) : null,
+      isBanned: user.isBanned ?? false,
+      reason: user.banReason ?? "Violation of System Protocols",
     };
   },
 });

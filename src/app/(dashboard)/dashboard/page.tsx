@@ -12,7 +12,7 @@ import { motion } from 'framer-motion';
 import { useI18n } from '@/providers/i18n-provider';
 import { Skeleton } from '@/components/ui/skeleton';
 import { DashboardShell } from '@/components/layout/dashboard-shell';
-import { HubCard, DailyChallenge, QuickStatBar } from '@/components/dashboard/hub-card';
+import { HubCard } from '@/components/dashboard/hub-card';
 import { useEffect, useRef, useState } from 'react';
 import anime from 'animejs';
 
@@ -208,7 +208,7 @@ export default function CommandDashboard() {
       <div className="absolute inset-0 bg-[linear-gradient(rgba(168,85,247,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(168,85,247,0.03)_1px,transparent_1px)] bg-[size:40px_40px] pointer-events-none" />
       <div className="absolute inset-0 pointer-events-none opacity-[0.02]" style={{ backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(168,85,247,0.5) 2px, rgba(168,85,247,0.5) 4px)' }} />
       
-      <div className="relative z-10 flex flex-col min-h-screen w-full px-10 py-3">
+      <div className="relative z-10 flex flex-col h-screen w-full pl-16 pr-8 py-4 overflow-hidden">
         {/* 1. Compact Header */}
         <header 
           ref={headerRef}
@@ -225,26 +225,16 @@ export default function CommandDashboard() {
             {t.commandCenter.title.split(' ')[0]}{' '}
             <span className="text-purple-500">{t.commandCenter.title.split(' ').slice(1).join(' ')}</span>
           </h1>
-          
-          {/* Quick Stats Bar */}
-          <QuickStatBar
-            stats={[
-              { icon: Zap, label: "XP", value: currentXP, color: "purple" },
-              { icon: Flame, label: "STREAK", value: `${streak}d`, color: "orange" },
-              { icon: Star, label: "NODES", value: totalStars, color: "emerald" },
-              { icon: Shield, label: "RANK", value: globalRank, color: "emerald" },
-            ]}
-          />
         </header>
 
         {/* 2. Dynamic Bento Box Grid - Hero Mission Hub */}
         <div 
           ref={gridRef}
-          className="flex-1 grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-4 gap-6 auto-rows-min"
+          className="flex-1 grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-4 gap-6 grid-rows-[1fr_1fr_auto]"
         >
           
           {/* Mission Hub - HERO CARD (2x2 span) */}
-          <div className="hub-card dashboard-card 2xl:col-span-2 2xl:row-span-2 min-h-[500px]" style={{ opacity: animationReady ? 1 : 0 }}>
+          <div className="hub-card dashboard-card 2xl:col-span-2 2xl:row-span-2 h-full" style={{ opacity: animationReady ? 1 : 0 }}>
             <HubCard
               title="MISSION HUB"
               subtitle="Training Protocols"
@@ -268,7 +258,7 @@ export default function CommandDashboard() {
           </div>
 
           {/* Game Hub */}
-          <div className="hub-card dashboard-card min-h-[240px]" style={{ opacity: animationReady ? 1 : 0 }}>
+          <div className="hub-card dashboard-card h-full" style={{ opacity: animationReady ? 1 : 0 }}>
             <HubCard
               title="GAME HUB"
               subtitle="Code Playground"
@@ -291,7 +281,7 @@ export default function CommandDashboard() {
           </div>
 
           {/* Typewriter */}
-          <div className="hub-card dashboard-card min-h-[240px]" style={{ opacity: animationReady ? 1 : 0 }}>
+          <div className="hub-card dashboard-card h-full" style={{ opacity: animationReady ? 1 : 0 }}>
             <HubCard
               title="TYPEWRITER"
               subtitle="Typing Training"
@@ -327,7 +317,7 @@ export default function CommandDashboard() {
           </div>
 
           {/* Playground */}
-          <div className="hub-card dashboard-card min-h-[240px]" style={{ opacity: animationReady ? 1 : 0 }}>
+          <div className="hub-card dashboard-card h-full 2xl:col-span-2" style={{ opacity: animationReady ? 1 : 0 }}>
             <HubCard
               title="PLAYGROUND"
               subtitle="Code Experiments"
@@ -357,7 +347,7 @@ export default function CommandDashboard() {
           </div>
 
           {/* Daily Challenge - Single Card */}
-          <div className="hub-card dashboard-card min-h-[240px]" ref={challengeRef} style={{ opacity: animationReady ? 1 : 0 }}>
+          <div className="hub-card dashboard-card h-full 2xl:col-span-4" ref={challengeRef} style={{ opacity: animationReady ? 1 : 0 }}>
             <Link href={dailyLevel.id ? `/game-hub/${dailyLevel.id}` : "/game-hub"} className="block h-full group">
               <div className="relative h-full flex flex-col overflow-hidden rounded-sm border border-purple-500/30 bg-gradient-to-br from-purple-950/40 via-slate-900/60 to-slate-900/40 backdrop-blur-xl transition-all duration-300 hover:border-purple-500/50">
                 <div className="absolute top-0 right-0 w-40 h-40 blur-[80px] rounded-full bg-purple-500/10 transition-all duration-500 group-hover:bg-purple-500/20" />
