@@ -11,6 +11,7 @@
 import type * as admin from "../admin.js";
 import type * as adminSetup from "../adminSetup.js";
 import type * as auth from "../auth.js";
+import type * as bootstrap from "../bootstrap.js";
 import type * as functions from "../functions.js";
 import type * as game from "../game.js";
 import type * as http from "../http.js";
@@ -33,6 +34,7 @@ declare const fullApi: ApiFromModules<{
   admin: typeof admin;
   adminSetup: typeof adminSetup;
   auth: typeof auth;
+  bootstrap: typeof bootstrap;
   functions: typeof functions;
   game: typeof game;
   http: typeof http;

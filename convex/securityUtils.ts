@@ -151,6 +151,7 @@ export function requireSystemLock(): void {
       );
       return;
     }
+    // In production without key, throw error
     throw new Error(
       "[500_SYSTEM_LOCKED]: ADMIN_SECRET_KEY not configured. Admin functions are disabled until environment is properly secured."
     );
