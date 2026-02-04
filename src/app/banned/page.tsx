@@ -59,7 +59,7 @@ export default function BannedPage() {
         <SystemInterferenceOverlay
           isActive={showOverlay}
           type="ACCESS_DENIED"
-          message={banStatus?.banReason || "Your access to Sproutsly has been revoked."}
+          message={banStatus?.reason || "Your access to Sproutsly has been revoked."}
           cooldownSeconds={3}
           onDismiss={() => setShowOverlay(false)}
           autoHide={true}

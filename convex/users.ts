@@ -393,7 +393,7 @@ export const checkBanStatus = query({
     
     // 1. If not logged in, they obviously aren't banned yet.
     if (!identity) {
-      return { isBanned: false, reason: null };
+      return { isBanned: false, reason: null, banReason: null, banTimestamp: null };
     }
 
     // 2. Fetch the user safely.
@@ -404,14 +404,19 @@ export const checkBanStatus = query({
 
     // 3. If user doesn't exist in DB yet, they aren't banned.
     if (!user) {
-      return { isBanned: false, reason: null };
+      return { isBanned: false, reason: null, banReason: null, banTimestamp: null };
     }
 
     // 4. Return the actual status. 
     // We use "?? false" to handle old user records that don't have the field yet.
+    const isBanned = user.isBanned ?? false;
+    const banReasonText = user.banReason ?? "Violation of System Protocols";
+    
     return {
-      isBanned: user.isBanned ?? false,
-      reason: user.banReason ?? "Violation of System Protocols",
+      isBanned,
+      reason: isBanned ? banReasonText : null,
+      banReason: isBanned ? banReasonText : null,
+      banTimestamp: isBanned ? (user.banTimestamp ?? null) : null,
     };
   },
 });
