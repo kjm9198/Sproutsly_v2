@@ -63,7 +63,7 @@ function OdometerCounter({ value, label, icon: Icon, color }: {
     <motion.div 
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      className={`p-3 border rounded-none ${colorClasses[color]}`}
+      className={`p-3 border rounded-sm ${colorClasses[color]}`}
     >
       <div className="flex items-center gap-2 mb-2">
         <Icon size={14} className={iconColorClasses[color]} />
@@ -110,7 +110,7 @@ export function PlaygroundConstruct({
   const codeProgress = Math.min(100, (linesCompiled / 1000) * 100);
 
   return (
-    <div className="bg-slate-900/60 border border-white/5 p-5 h-full">
+    <div className="bg-slate-900/50 border border-white/5 rounded-sm backdrop-blur-xl p-5 h-full">
       {/* Header */}
       <div className="flex items-center gap-2 mb-4">
         <div className="w-2 h-2 rounded-none bg-cyan-500 animate-pulse" />
@@ -120,7 +120,7 @@ export function PlaygroundConstruct({
       </div>
 
       {/* Main Counter (Lines of Code) */}
-      <div className="bg-slate-800/50 border border-cyan-500/10 p-4 mb-4">
+      <div className="bg-slate-800/50 border border-cyan-500/10 rounded-sm p-4 mb-4">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
             <Terminal size={16} className="text-cyan-400" />
@@ -176,7 +176,7 @@ export function PlaygroundConstruct({
           </div>
         </div>
         {/* Mini progress bar */}
-        <div className="h-1 bg-slate-800 rounded-full mt-2 overflow-hidden">
+        <div className="h-1 bg-slate-800 rounded-sm mt-2 overflow-hidden">
           <motion.div 
             initial={{ width: 0 }}
             animate={{ width: `${(algorithmsCleared / 37) * 100}%` }}

@@ -12,13 +12,15 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { useI18n } from '@/providers/i18n-provider';
 import { Skeleton } from '@/components/ui/skeleton';
+import { DashboardShell, PageHeader } from '@/components/layout/dashboard-shell';
+import { CyberCard, SectionLabel } from '@/components/ui/cyber-card';
 
 // ============================================
 // SKELETON LOADERS
 // ============================================
 
 const DashboardSkeleton = () => (
-  <div className="flex-1 w-full p-4 lg:p-8 max-w-7xl mx-auto">
+  <DashboardShell>
     <div className="flex flex-col items-center pt-6 pb-8">
       <Skeleton className="h-4 w-48 mb-4 bg-slate-800" />
       <Skeleton className="h-12 w-96 mb-6 bg-slate-800" />
@@ -41,7 +43,7 @@ const DashboardSkeleton = () => (
         <Skeleton className="h-48 w-full bg-slate-800/50" />
       </div>
     </div>
-  </div>
+  </DashboardShell>
 );
 
 // ============================================
@@ -246,12 +248,12 @@ const ServiceRecordCard = ({ user, progress, rank, typingStats, gameStats }: {
   const topSpec = typingCount > playgroundCount ? "PYTHON TYPIST" : "CODE ENGINEER";
 
   return (
-    <div className="bg-slate-900/60 border border-white/5 p-6 space-y-6">
+    <CyberCard className="space-y-6">
       <div className="flex items-start gap-4">
         {user?.avatar ? (
-          <img src={user.avatar} alt="Avatar" className="w-14 h-14 rounded-none border border-white/10" />
+          <img src={user.avatar} alt="Avatar" className="w-14 h-14 rounded-sm border border-white/10" />
         ) : (
-          <div className="w-14 h-14 rounded-none bg-slate-800 border border-white/10 flex items-center justify-center text-xl font-black text-white">
+          <div className="w-14 h-14 rounded-sm bg-slate-800 border border-white/10 flex items-center justify-center text-xl font-black text-white">
             {user?.displayName?.[0] || "U"}
           </div>
         )}
@@ -267,23 +269,23 @@ const ServiceRecordCard = ({ user, progress, rank, typingStats, gameStats }: {
           <span className="text-slate-500">LEVEL {currentLevel}</span>
           <span className="text-purple-400">{totalXP} / {nextThreshold} XP</span>
         </div>
-        <div className="h-2 bg-slate-800 rounded-none overflow-hidden">
+        <div className="h-2 bg-slate-800 rounded-sm overflow-hidden">
           <motion.div initial={{ width: 0 }} animate={{ width: `${Math.min(xpProgress, 100)}%` }} className="h-full bg-purple-500 shadow-[0_0_10px_#a855f7]" />
         </div>
       </div>
 
       <div className="grid grid-cols-3 gap-3">
-        <div className="text-center p-3 bg-slate-800/50 border border-white/5">
+        <div className="text-center p-3 bg-slate-800/50 border border-white/5 rounded-sm">
           <Flame size={18} className="mx-auto mb-1 text-orange-400" />
           <p className="text-lg font-black text-white">{progress?.currentStreak || 0}d</p>
           <p className="text-[9px] font-mono text-slate-500 uppercase">STREAK</p>
         </div>
-        <div className="text-center p-3 bg-slate-800/50 border border-white/5">
+        <div className="text-center p-3 bg-slate-800/50 border border-white/5 rounded-sm">
           <Star size={18} className="mx-auto mb-1 text-emerald-400" />
           <p className="text-lg font-black text-white">{gameStats?.stats?.totalStars || 0}</p>
           <p className="text-[9px] font-mono text-slate-500 uppercase">NODES</p>
         </div>
-        <div className="text-center p-3 bg-slate-800/50 border border-white/5">
+        <div className="text-center p-3 bg-slate-800/50 border border-white/5 rounded-sm">
           <Award size={18} className="mx-auto mb-1 text-emerald-400" />
           <p className="text-lg font-black text-white">{gameStats?.achievements?.length || 0}</p>
           <p className="text-[9px] font-mono text-slate-500 uppercase">MEDALS</p>
@@ -298,10 +300,10 @@ const ServiceRecordCard = ({ user, progress, rank, typingStats, gameStats }: {
         </div>
       </div>
 
-      <Link href="/profile" className="block w-full py-3 text-center bg-white/5 border border-white/10 hover:bg-purple-500/10 hover:border-purple-500/30 transition-all text-xs font-bold uppercase tracking-widest text-slate-400 hover:text-purple-400">
+      <Link href="/profile" className="block w-full py-3 text-center bg-white/5 border border-white/10 hover:bg-purple-500/10 hover:border-purple-500/30 transition-all text-xs font-bold uppercase tracking-widest text-slate-400 hover:text-purple-400 rounded-sm">
         VIEW SERVICE RECORD
       </Link>
-    </div>
+    </CyberCard>
   );
 };
 
@@ -348,7 +350,7 @@ export default function CommandDashboard() {
   }
 
   return (
-    <div className="flex-1 w-full p-4 lg:p-8 max-w-7xl mx-auto">
+    <DashboardShell>
       
       {/* 1. System Header */}
       <header className="flex flex-col items-center pt-4 pb-8">
@@ -379,12 +381,9 @@ export default function CommandDashboard() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             
             {/* Widget A: Typewriter Telemetry */}
-            <div className="bg-slate-900/60 border border-white/5 p-6">
+            <CyberCard>
               <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-2">
-                  <Keyboard size={18} className="text-purple-400" />
-                  <span className="text-xs font-mono text-purple-400 uppercase tracking-widest">TYPEWRITER TELEMETRY</span>
-                </div>
+                <SectionLabel title="TYPEWRITER TELEMETRY" icon={<Keyboard size={18} />} color="purple" />
                 <Link href="/typewriter" className="text-[10px] font-bold text-slate-500 hover:text-purple-400 uppercase tracking-widest transition-colors">
                   OPEN →
                 </Link>
@@ -410,16 +409,13 @@ export default function CommandDashboard() {
                   <p className="text-[9px] font-mono text-slate-500 uppercase">CHARS</p>
                 </div>
               </div>
-            </div>
+            </CyberCard>
 
             {/* Widget B: Accuracy Gauge */}
-            <div className="bg-slate-900/60 border border-white/5 p-6">
-              <div className="flex items-center gap-2 mb-4">
-                <Activity size={18} className="text-emerald-400" />
-                <span className="text-xs font-mono text-emerald-400 uppercase tracking-widest">SYSTEM ACCURACY</span>
-              </div>
+            <CyberCard>
+              <SectionLabel title="SYSTEM ACCURACY" icon={<Activity size={18} />} color="emerald" />
               
-              <div className="flex items-center justify-center gap-6">
+              <div className="flex items-center justify-center gap-6 mt-4">
                 <AccuracyGauge value={typingStats?.averageAccuracy || 0} />
                 <div className="space-y-3">
                   <div>
@@ -434,19 +430,16 @@ export default function CommandDashboard() {
                   </div>
                 </div>
               </div>
-            </div>
+            </CyberCard>
           </div>
 
           {/* Row 2: Sector Progress + Playground Activity */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             
             {/* Widget C: Sector Progress */}
-            <div className="bg-slate-900/60 border border-white/5 p-6">
+            <CyberCard>
               <div className="flex items-center justify-between mb-6">
-                <div className="flex items-center gap-2">
-                  <Target size={18} className="text-orange-400" />
-                  <span className="text-xs font-mono text-orange-400 uppercase tracking-widest">SECTOR STATUS</span>
-                </div>
+                <SectionLabel title="SECTOR STATUS" icon={<Target size={18} />} color="orange" />
                 <span className="text-sm font-black text-white">{completedLevels}/30</span>
               </div>
               
@@ -456,18 +449,15 @@ export default function CommandDashboard() {
                 <SectorProgressBar name="SECTOR GAMMA" progress={sectorGammaProgress} status={sectorGammaProgress > 0 ? "in-progress" : sectorBetaProgress >= 100 ? "active" : "locked"} color="emerald" delay={0.4} />
               </div>
               
-              <Link href="/missions" className="mt-6 flex items-center justify-center gap-2 py-3 bg-white/5 border border-white/10 hover:bg-orange-500/10 hover:border-orange-500/30 transition-all text-xs font-bold uppercase tracking-widest text-slate-400 hover:text-orange-400">
+              <Link href="/missions" className="mt-6 flex items-center justify-center gap-2 py-3 bg-white/5 border border-white/10 hover:bg-orange-500/10 hover:border-orange-500/30 transition-all text-xs font-bold uppercase tracking-widest text-slate-400 hover:text-orange-400 rounded-sm">
                 <Play size={12} fill="currentColor" /> ACCESS MISSIONS
               </Link>
-            </div>
+            </CyberCard>
 
             {/* Widget D: Playground Activity */}
-            <div className="bg-slate-900/60 border border-white/5 p-6">
+            <CyberCard>
               <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-2">
-                  <Terminal size={18} className="text-cyan-400" />
-                  <span className="text-xs font-mono text-cyan-400 uppercase tracking-widest">RECENT OPS</span>
-                </div>
+                <SectionLabel title="RECENT OPS" icon={<Terminal size={18} />} color="cyan" />
                 <Link href="/playground" className="text-[10px] font-bold text-slate-500 hover:text-cyan-400 uppercase tracking-widest transition-colors">
                   PLAYGROUND →
                 </Link>
@@ -497,45 +487,49 @@ export default function CommandDashboard() {
               
               {/* Quick Stats */}
               <div className="grid grid-cols-2 gap-3 pt-4 border-t border-white/5">
-                <div className="text-center py-2 bg-slate-800/50">
+                <div className="text-center py-2 bg-slate-800/50 rounded-sm">
                   <p className="text-lg font-black text-white">{gameStats?.stats?.totalAttempts || 0}</p>
                   <p className="text-[9px] font-mono text-slate-500 uppercase">ATTEMPTS</p>
                 </div>
-                <div className="text-center py-2 bg-slate-800/50">
+                <div className="text-center py-2 bg-slate-800/50 rounded-sm">
                   <p className="text-lg font-black text-white">{gameStats?.stats?.perfectLevels || 0}</p>
                   <p className="text-[9px] font-mono text-slate-500 uppercase">PERFECT</p>
                 </div>
               </div>
-            </div>
+            </CyberCard>
           </div>
 
           {/* Row 3: Quick Access Hubs */}
           <div className="grid grid-cols-2 gap-4">
             <Link href="/game-hub" className="group">
-              <div className="relative bg-gradient-to-br from-emerald-900/30 via-slate-900/50 to-slate-900/30 border border-emerald-500/20 hover:border-emerald-500/40 p-6 transition-all overflow-hidden">
-                <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/10 blur-[60px] group-hover:scale-150 transition-all" />
-                <div className="relative z-10 flex items-center gap-4">
-                  <Gamepad2 size={32} className="text-emerald-400" />
-                  <div>
-                    <p className="text-lg font-black text-white uppercase">{t.commandCenter.gameHub}</p>
-                    <p className="text-xs font-mono text-emerald-400">{completedLevels}/37 CLEARED</p>
+              <CyberCard variant="gradient-emerald" noPadding hover animate={false}>
+                <div className="relative p-6 overflow-hidden">
+                  <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/10 blur-[60px] group-hover:scale-150 transition-all" />
+                  <div className="relative z-10 flex items-center gap-4">
+                    <Gamepad2 size={32} className="text-emerald-400" />
+                    <div>
+                      <p className="text-lg font-black text-white uppercase">{t.commandCenter.gameHub}</p>
+                      <p className="text-xs font-mono text-emerald-400">{completedLevels}/37 CLEARED</p>
+                    </div>
+                    <ChevronRight size={20} className="ml-auto text-emerald-400/50 group-hover:translate-x-1 transition-transform" />
                   </div>
-                  <ChevronRight size={20} className="ml-auto text-emerald-400/50 group-hover:translate-x-1 transition-transform" />
                 </div>
-              </div>
+              </CyberCard>
             </Link>
             <Link href="/typewriter" className="group">
-              <div className="relative bg-gradient-to-br from-purple-900/30 via-slate-900/50 to-slate-900/30 border border-purple-500/20 hover:border-purple-500/40 p-6 transition-all overflow-hidden">
-                <div className="absolute top-0 right-0 w-32 h-32 bg-purple-500/10 blur-[60px] group-hover:scale-150 transition-all" />
-                <div className="relative z-10 flex items-center gap-4">
-                  <Keyboard size={32} className="text-purple-400" />
-                  <div>
-                    <p className="text-lg font-black text-white uppercase">TYPEWRITER</p>
-                    <p className="text-xs font-mono text-purple-400">{typingStats?.averageWpm || 0} AVG WPM</p>
+              <CyberCard variant="gradient-purple" noPadding hover animate={false}>
+                <div className="relative p-6 overflow-hidden">
+                  <div className="absolute top-0 right-0 w-32 h-32 bg-purple-500/10 blur-[60px] group-hover:scale-150 transition-all" />
+                  <div className="relative z-10 flex items-center gap-4">
+                    <Keyboard size={32} className="text-purple-400" />
+                    <div>
+                      <p className="text-lg font-black text-white uppercase">TYPEWRITER</p>
+                      <p className="text-xs font-mono text-purple-400">{typingStats?.averageWpm || 0} AVG WPM</p>
+                    </div>
+                    <ChevronRight size={20} className="ml-auto text-purple-400/50 group-hover:translate-x-1 transition-transform" />
                   </div>
-                  <ChevronRight size={20} className="ml-auto text-purple-400/50 group-hover:translate-x-1 transition-transform" />
                 </div>
-              </div>
+              </CyberCard>
             </Link>
           </div>
         </div>
@@ -547,38 +541,37 @@ export default function CommandDashboard() {
           <ServiceRecordCard user={user} progress={progress} rank={globalRank} typingStats={typingStats} gameStats={gameStats} />
 
           {/* Next Objective */}
-          <div className="bg-gradient-to-br from-orange-900/20 via-slate-900/40 to-slate-900/20 border border-orange-500/20 p-6">
-            <div className="flex items-center gap-2 mb-3">
-              <span className="w-2 h-2 rounded-none bg-orange-500 animate-pulse" />
-              <p className="text-[10px] font-mono text-orange-400 tracking-[0.2em] uppercase">PRIORITY OBJECTIVE</p>
+          <CyberCard variant="glow-orange" noPadding>
+            <div className="p-6">
+              <div className="flex items-center gap-2 mb-3">
+                <span className="w-2 h-2 rounded-none bg-orange-500 animate-pulse" />
+                <p className="text-[10px] font-mono text-orange-400 tracking-[0.2em] uppercase">PRIORITY OBJECTIVE</p>
+              </div>
+              <h4 className="text-xl font-black text-white uppercase mb-2">{t.commandCenter.nextObjective}</h4>
+              <p className="text-xs font-mono text-slate-500 mb-4">
+                {completedLevels < 10 ? "Complete SECTOR ALPHA training" : completedLevels < 20 ? "Advance to SECTOR BETA protocols" : "Master SECTOR GAMMA algorithms"}
+              </p>
+              <div className="flex items-center gap-4 mb-4">
+                <span className="text-xs font-mono text-purple-400">+200 XP</span>
+                <span className="text-xs font-mono text-slate-600">EST: 15 min</span>
+              </div>
+              <Link href="/missions" className="block w-full py-3 text-center bg-orange-600 hover:bg-orange-500 text-white font-bold text-xs uppercase tracking-widest transition-all shadow-[0_0_20px_rgba(249,115,22,0.3)] rounded-sm">
+                INITIALIZE →
+              </Link>
             </div>
-            <h4 className="text-xl font-black text-white uppercase mb-2">{t.commandCenter.nextObjective}</h4>
-            <p className="text-xs font-mono text-slate-500 mb-4">
-              {completedLevels < 10 ? "Complete SECTOR ALPHA training" : completedLevels < 20 ? "Advance to SECTOR BETA protocols" : "Master SECTOR GAMMA algorithms"}
-            </p>
-            <div className="flex items-center gap-4 mb-4">
-              <span className="text-xs font-mono text-purple-400">+200 XP</span>
-              <span className="text-xs font-mono text-slate-600">EST: 15 min</span>
-            </div>
-            <Link href="/missions" className="block w-full py-3 text-center bg-orange-600 hover:bg-orange-500 text-white font-bold text-xs uppercase tracking-widest transition-all shadow-[0_0_20px_rgba(249,115,22,0.3)]">
-              INITIALIZE →
-            </Link>
-          </div>
+          </CyberCard>
 
           {/* Achievements Preview */}
-          <div className="bg-slate-900/60 border border-white/5 p-6">
+          <CyberCard>
             <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2">
-                <Award size={18} className="text-yellow-400" />
-                <span className="text-xs font-mono text-yellow-400 uppercase tracking-widest">MEDALS</span>
-              </div>
+              <SectionLabel title="MEDALS" icon={<Award size={18} />} color="yellow" />
               <span className="text-sm font-black text-white">{gameStats?.achievements?.length || 0}/{gameStats?.allAchievements?.length || 0}</span>
             </div>
             
             {/* Achievement Pills */}
             <div className="flex flex-wrap gap-2">
               {(gameStats?.achievements || []).slice(0, 4).map((a: any, i: number) => (
-                <div key={i} className="px-3 py-1.5 bg-emerald-500/10 border border-emerald-500/30 text-[10px] font-bold text-emerald-400 uppercase tracking-wider">
+                <div key={i} className="px-3 py-1.5 bg-emerald-500/10 border border-emerald-500/30 text-[10px] font-bold text-emerald-400 uppercase tracking-wider rounded-sm">
                   ◉ {a.achievementId?.replace(/-/g, ' ') || 'MEDAL'}
                 </div>
               ))}
@@ -590,9 +583,9 @@ export default function CommandDashboard() {
             <Link href="/profile" className="mt-4 block text-center text-[10px] font-bold text-slate-500 hover:text-yellow-400 uppercase tracking-widest transition-colors">
               VIEW ALL MEDALS →
             </Link>
-          </div>
+          </CyberCard>
         </div>
       </div>
-    </div>
+    </DashboardShell>
   );
 }

@@ -20,7 +20,7 @@ export default defineSchema({
     email: v.string(),
     username: v.string(),
     displayName: v.string(),
-    role: v.union(v.literal("student"), v.literal("admin")),
+    role: v.union(v.literal("student"), v.literal("moderator"), v.literal("admin")),
     avatar: v.optional(v.string()),
     createdAt: v.number(),
     

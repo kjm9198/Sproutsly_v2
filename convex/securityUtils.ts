@@ -7,25 +7,37 @@
  * ║  LOCK 1: Identity Whitelisting (AUTHORIZED_ADMIN_IDS)        ║
  * ║  LOCK 2: Server-Side Verification (validateSuperAdmin)       ║
  * ║  LOCK 3: Environment Variable Guard (ADMIN_SECRET_KEY)       ║
+ * ║  LOCK 4: INVINCIBLE_OWNER Protection (Cannot be modified)    ║
  * ╚══════════════════════════════════════════════════════════════╝
  * 
- * USAGE:
- * import { validateSuperAdmin, requireSystemLock } from "./securityUtils";
+ * ROLE HIERARCHY:
+ * - INVINCIBLE_OWNER: Can do EVERYTHING, cannot be demoted by anyone
+ * - admin: Full admin powers, can promote/demote moderators
+ * - moderator: Can ban, change XP, grant subscriptions, but NOT roles
+ * - student: Regular user
  * 
- * // In any admin mutation:
- * await validateSuperAdmin(ctx);
+ * USAGE:
+ * import { validateSuperAdmin, requireSystemLock, isInvincibleOwner } from "./securityUtils";
  */
 
 import { QueryCtx, MutationCtx } from "./_generated/server";
 
 // ============================================
+// 🔒 INVINCIBLE OWNER - CANNOT BE MODIFIED
+// ============================================
+// This Clerk ID is HARDCODED and PROTECTED at the code level.
+// No one - not even other admins - can strip this account of admin rights.
+// To change ownership, you MUST modify this code and redeploy.
+const INVINCIBLE_OWNER_CLERK_ID = "user_36oMWkqUs2bZZ4WADYkOJPhnYaB";
+const INVINCIBLE_OWNER_EMAIL = "kgm9197@gmail.com";
+
+// ============================================
 // 🔐 LOCK 1: IDENTITY WHITELISTING
 // ============================================
 // Only these Clerk IDs can perform SUPER_ADMIN operations
-// Add your Clerk user ID here (found in Clerk Dashboard > Users)
+// The INVINCIBLE_OWNER is automatically included
 const AUTHORIZED_ADMIN_IDS: string[] = [
-  // Primary admin - replace with your actual Clerk ID
-  "user_36oMWkqUs2bZZ4WADYkOJPhnYaB", // kjm9198 - REPLACE WITH ACTUAL ID
+  INVINCIBLE_OWNER_CLERK_ID, // 🛡️ INVINCIBLE - Cannot be removed
   
   // You can add backup admin IDs here if needed
   // "user_2qXXXXXXXXXXXXXXXXXXXXXXX",
@@ -33,11 +45,67 @@ const AUTHORIZED_ADMIN_IDS: string[] = [
 
 // Email-based fallback whitelist (for redundancy)
 const AUTHORIZED_ADMIN_EMAILS: string[] = [
-  "kgm9197@gmail.com",
+  INVINCIBLE_OWNER_EMAIL, // 🛡️ INVINCIBLE
 ];
 
 // ============================================
-// 🔐 LOCK 2: SERVER-SIDE VERIFICATION
+// �️ INVINCIBLE OWNER PROTECTION FUNCTIONS
+// ============================================
+
+/**
+ * Check if a Clerk ID belongs to the INVINCIBLE_OWNER
+ * This account CANNOT be modified by anyone
+ */
+export function isInvincibleOwner(clerkId: string): boolean {
+  return clerkId === INVINCIBLE_OWNER_CLERK_ID;
+}
+
+/**
+ * Check if the current user IS the invincible owner
+ */
+export async function isCurrentUserInvincibleOwner(
+  ctx: QueryCtx | MutationCtx
+): Promise<boolean> {
+  const identity = await ctx.auth.getUserIdentity();
+  if (!identity) return false;
+  return isInvincibleOwner(identity.subject);
+}
+
+/**
+ * FATAL CHECK: Prevent any modification to the INVINCIBLE_OWNER
+ * Call this before any operation that could modify admin/role status
+ */
+export async function protectInvincibleOwner(
+  ctx: QueryCtx | MutationCtx,
+  targetClerkId: string,
+  operation: string
+): Promise<void> {
+  if (isInvincibleOwner(targetClerkId)) {
+    const identity = await ctx.auth.getUserIdentity();
+    const attackerEmail = identity?.email || "unknown";
+    
+    console.error(`[INVINCIBLE_OWNER_PROTECTION] 🛡️ BLOCKED ATTACK:
+      Operation: ${operation}
+      Target: INVINCIBLE_OWNER (${INVINCIBLE_OWNER_EMAIL})
+      Attacker: ${attackerEmail}
+      Timestamp: ${new Date().toISOString()}
+    `);
+    
+    throw new Error(
+      `[INVINCIBLE_OWNER_PROTECTION]: The owner account cannot be modified. This attempt has been logged.`
+    );
+  }
+}
+
+/**
+ * Get the invincible owner's Clerk ID (for audit purposes only)
+ */
+export function getInvincibleOwnerClerkId(): string {
+  return INVINCIBLE_OWNER_CLERK_ID;
+}
+
+// ============================================
+// �🔐 LOCK 2: SERVER-SIDE VERIFICATION
 // ============================================
 
 /**

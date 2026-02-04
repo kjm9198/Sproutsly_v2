@@ -13,6 +13,8 @@ import { SkillMastery } from "@/components/profile/skill-mastery";
 import { AgentFrame } from "@/components/profile/agent-frame";
 import { TypewriterTelemetry } from "@/components/profile/typewriter-telemetry";
 import { PlaygroundConstruct } from "@/components/profile/playground-construct";
+import { DashboardShell } from "@/components/layout/dashboard-shell";
+import { CyberCard, SectionLabel } from "@/components/ui/cyber-card";
 
 // ============================================
 // ACHIEVEMENT CHIP DEFINITIONS
@@ -75,7 +77,7 @@ function AchievementChip({ achievement, unlocked }: { achievement: AchievementDe
             whileHover={{ scale: 1.05, y: -2 }}
             className={`
               relative w-14 h-14 flex items-center justify-center
-              border rounded-lg cursor-pointer transition-all
+              border rounded-sm cursor-pointer transition-all
               ${unlocked 
                 ? 'bg-gradient-to-br from-purple-900/30 to-slate-900/50 border-purple-500/40 shadow-[0_0_15px_rgba(168,85,247,0.2)]' 
                 : 'bg-slate-900/30 border-white/5 grayscale opacity-50'}
@@ -86,13 +88,13 @@ function AchievementChip({ achievement, unlocked }: { achievement: AchievementDe
               className={`w-6 h-6 ${unlocked ? 'text-purple-400' : 'text-slate-600'}`} 
             />
             {!unlocked && (
-              <div className="absolute inset-0 flex items-center justify-center bg-slate-900/60 rounded-lg">
+              <div className="absolute inset-0 flex items-center justify-center bg-slate-900/60 rounded-sm">
                 <Lock size={12} className="text-slate-600" />
               </div>
             )}
             {/* Glow effect for unlocked */}
             {unlocked && (
-              <div className="absolute inset-0 rounded-lg bg-purple-500/10 animate-pulse pointer-events-none" />
+              <div className="absolute inset-0 rounded-sm bg-purple-500/10 animate-pulse pointer-events-none" />
             )}
           </motion.div>
         </TooltipTrigger>
@@ -204,18 +206,20 @@ export default function ProfilePage() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-slate-950">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-purple-500 mx-auto mb-3"></div>
-          <p className="text-slate-400 text-base">{t.common.loading}</p>
+      <DashboardShell>
+        <div className="flex items-center justify-center min-h-[80vh]">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-purple-500 mx-auto mb-3"></div>
+            <p className="text-slate-400 text-base">{t.common.loading}</p>
+          </div>
         </div>
-      </div>
+      </DashboardShell>
     );
   }
 
   return (
-    <main className="min-h-screen w-full p-4 lg:p-8 overflow-y-auto custom-scrollbar">
-      <div className="max-w-7xl mx-auto w-full flex flex-col gap-6">
+    <DashboardShell>
+      <div className="flex flex-col gap-6">
         
         {/* ============================================ */}
         {/* HEADER: Avatar Frame + Identity + Rank */}
@@ -245,7 +249,7 @@ export default function ProfilePage() {
                 <span>XP: {userStats.totalXP}</span>
                 <span>NEXT: {(userStats.currentLevel) * 1000}</span>
               </div>
-              <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
+              <div className="h-2 bg-slate-800 rounded-sm overflow-hidden">
                 <motion.div 
                   initial={{ width: 0 }}
                   animate={{ width: `${(userStats.totalXP % 1000) / 10}%` }}
@@ -275,14 +279,13 @@ export default function ProfilePage() {
           {/* Row 1: Stats Widgets (Full Width on Mobile, 3 cols each on Desktop) */}
           
           {/* Skill Matrix (Radar Chart) - 4 cols */}
-          <div className="lg:col-span-4 bg-slate-900/40 border border-white/5 p-5">
-            <div className="flex items-center gap-2 mb-4">
-              <div className="w-2 h-2 rounded-none bg-orange-500" />
-              <span className="text-[10px] font-mono text-orange-400 tracking-[0.2em] uppercase">NEURAL MATRIX</span>
-            </div>
-            <div className="h-[220px]">
-              <SkillMastery skills={skills} />
-            </div>
+          <div className="lg:col-span-4">
+            <CyberCard className="h-full">
+              <SectionLabel title="NEURAL MATRIX" icon={null} color="orange" />
+              <div className="h-[220px] mt-4">
+                <SkillMastery skills={skills} />
+              </div>
+            </CyberCard>
           </div>
 
           {/* Typewriter Telemetry - 4 cols */}
@@ -312,12 +315,9 @@ export default function ProfilePage() {
         {/* ============================================ */}
         {/* ACHIEVEMENTS RIBBON */}
         {/* ============================================ */}
-        <div className="bg-slate-900/40 border border-white/5 p-5">
+        <CyberCard>
           <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2">
-              <Award size={18} className="text-yellow-400" />
-              <span className="text-[10px] font-mono text-yellow-400 tracking-[0.2em] uppercase">PROTOCOL TROPHIES</span>
-            </div>
+            <SectionLabel title="PROTOCOL TROPHIES" icon={<Award size={18} />} color="yellow" />
             <Link 
               href="/achievements" 
               className="flex items-center gap-1 text-[10px] font-bold text-slate-500 hover:text-purple-400 uppercase tracking-widest transition-colors"
@@ -339,7 +339,7 @@ export default function ProfilePage() {
             {/* Placeholder for more */}
             <Link 
               href="/achievements"
-              className="w-14 h-14 flex items-center justify-center border border-dashed border-white/10 rounded-lg text-slate-600 hover:text-purple-400 hover:border-purple-500/30 transition-colors"
+              className="w-14 h-14 flex items-center justify-center border border-dashed border-white/10 rounded-sm text-slate-600 hover:text-purple-400 hover:border-purple-500/30 transition-colors"
             >
               <span className="text-lg font-bold">+{Math.max(0, 12 - ACHIEVEMENT_CHIPS.length)}</span>
             </Link>
@@ -351,7 +351,7 @@ export default function ProfilePage() {
               COLLECTION: {unlockedAchievements.size}/{ACHIEVEMENT_CHIPS.length + 12}
             </span>
             <div className="flex items-center gap-2">
-              <div className="h-1 w-32 bg-slate-800 rounded-full overflow-hidden">
+              <div className="h-1 w-32 bg-slate-800 rounded-sm overflow-hidden">
                 <motion.div 
                   initial={{ width: 0 }}
                   animate={{ width: `${(unlockedAchievements.size / (ACHIEVEMENT_CHIPS.length + 12)) * 100}%` }}
@@ -363,9 +363,9 @@ export default function ProfilePage() {
               </span>
             </div>
           </div>
-        </div>
+        </CyberCard>
 
       </div>
-    </main>
+    </DashboardShell>
   );
 }

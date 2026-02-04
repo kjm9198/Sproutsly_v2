@@ -10,10 +10,17 @@
  * 3. Verify resource ownership before mutations
  * 4. Log admin actions for audit trail
  * 5. 🛡️ IRON VAULT: Super admin operations require whitelist verification
+ * 6. 🛡️ INVINCIBLE_OWNER: Cannot be modified by anyone
+ * 
+ * ROLE HIERARCHY:
+ * - INVINCIBLE_OWNER: God mode, cannot be demoted
+ * - admin: Full admin powers, can manage moderators
+ * - moderator: Can ban, change XP, grant subscriptions (NOT roles)
+ * - student: Regular user
  */
 
 import { QueryCtx, MutationCtx } from "./_generated/server";
-import { validateSuperAdmin, validateSuperAdminStrict, requireSystemLock } from "./securityUtils";
+import { validateSuperAdmin, validateSuperAdminStrict, requireSystemLock, isInvincibleOwner, isCurrentUserInvincibleOwner } from "./securityUtils";
 
 /**
  * Get the currently authenticated user from the database.
@@ -45,6 +52,27 @@ export async function getCurrentAuthUser(
 }
 
 /**
+ * Require moderator OR admin role for the current user.
+ * Moderators can: ban, change XP, grant subscriptions, change nicknames
+ * Moderators CANNOT: change roles
+ * 
+ * @example
+ * const mod = await requireModerator(ctx);
+ * // Moderator-level logic here
+ */
+export async function requireModerator(
+  ctx: QueryCtx | MutationCtx
+) {
+  const user = await getCurrentAuthUser(ctx);
+
+  if (user.role !== "moderator" && user.role !== "admin") {
+    throw new Error("Forbidden: Moderator or Admin access required");
+  }
+
+  return user;
+}
+
+/**
  * Require admin role for the current user.
  * Throws if user is not authenticated or not an admin.
  * 
@@ -67,6 +95,29 @@ export async function requireAdmin(
   }
 
   return user;
+}
+
+/**
+ * 🛡️ INVINCIBLE OWNER ONLY
+ * Require the current user to be the INVINCIBLE_OWNER
+ * Used for: Creating admins, demoting admins, emergency operations
+ * 
+ * @example
+ * await requireInvincibleOwner(ctx);
+ * // Only the owner can run this code
+ */
+export async function requireInvincibleOwner(
+  ctx: QueryCtx | MutationCtx
+) {
+  const isOwner = await isCurrentUserInvincibleOwner(ctx);
+  
+  if (!isOwner) {
+    const identity = await ctx.auth.getUserIdentity();
+    console.error(`[INVINCIBLE_OWNER_GATE] Access denied for: ${identity?.email || "unknown"}`);
+    throw new Error("Forbidden: Only the platform owner can perform this action");
+  }
+  
+  return await getCurrentAuthUser(ctx);
 }
 
 /**

@@ -67,6 +67,8 @@ export default function Sidebar() {
   const sidebarStats = useQuery(api.functions.getSidebarStats);
 
   const isAdmin = user?.role === "admin";
+  const isModerator = user?.role === "moderator";
+  const hasModPowers = isAdmin || isModerator;
 
   // Use sidebar stats if available, otherwise fallback to 0
   const logicProgress = sidebarStats?.logic ?? 0;
@@ -132,34 +134,8 @@ export default function Sidebar() {
             <div className="px-3 pt-4 border-t border-white/5">
               <SidebarGroup>
                 <SidebarLink active={pathname === "/settings"} icon={Settings} label={t.sidebar.settings} href="/settings" sm />
-                {isAdmin && (
-                  <>
-                    <SidebarLink active={pathname === "/admin"} icon={ShieldAlert} label={t.sidebar.adminConsole} href="/admin" sm />
-                    <button
-                      onClick={() => {
-                        const allLevelIds = [
-                          'u1-m01', 'u1-m02', 'u1-m03', 'u1-m04', 'u1-m05',
-                          'u1-m06', 'u1-m07', 'u1-m08', 'u1-m09', 'u1-m10'
-                        ];
-                        const legacyIds = ['a-3', 'a-4'];
-                        const progress: Record<string, any> = {};
-                        [...allLevelIds, ...legacyIds].forEach(id => {
-                          progress[id] = {
-                            stars: 3,
-                            completed: true,
-                            xpAwarded: 100,
-                            completedAt: new Date().toISOString()
-                          };
-                        });
-                        localStorage.setItem("sproutly-game-progress", JSON.stringify(progress));
-                        window.location.reload();
-                      }}
-                      className="w-full flex items-center gap-5 px-5 py-2.5 mx-3 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 transition-all text-left group"
-                    >
-                      <Zap size={20} className="text-amber-400 group-hover:scale-110 transition-transform" />
-                      <span className="text-sm font-bold uppercase tracking-widest">Unlock Missions</span>
-                    </button>
-                  </>
+                {hasModPowers && (
+                  <SidebarLink active={pathname === "/admin"} icon={ShieldAlert} label={isAdmin ? t.sidebar.adminConsole : "MODERATOR"} href="/admin" sm />
                 )}  
               </SidebarGroup>
             </div>

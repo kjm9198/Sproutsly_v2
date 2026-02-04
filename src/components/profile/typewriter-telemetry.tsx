@@ -123,7 +123,7 @@ export function TypewriterTelemetry({
   const totalSessions = heatmapData.reduce((sum, d) => sum + d.count, 0);
 
   return (
-    <div className="bg-slate-900/60 border border-white/5 p-5 h-full">
+    <div className="bg-slate-900/50 border border-white/5 rounded-sm backdrop-blur-xl p-5 h-full">
       {/* Header */}
       <div className="flex items-center gap-2 mb-4">
         <div className="w-2 h-2 rounded-none bg-purple-500 animate-pulse" />
@@ -135,7 +135,7 @@ export function TypewriterTelemetry({
       {/* Main Stats Grid */}
       <div className="grid grid-cols-3 gap-3 mb-4">
         {/* Burst Speed */}
-        <div className="bg-slate-800/50 p-3 border border-white/5">
+        <div className="bg-slate-800/50 p-3 border border-white/5 rounded-sm">
           <div className="flex items-center gap-1 mb-1">
             <Zap size={12} className="text-yellow-400" />
             <span className="text-[8px] font-mono text-slate-500 uppercase">BURST</span>
@@ -145,7 +145,7 @@ export function TypewriterTelemetry({
         </div>
 
         {/* Average Speed */}
-        <div className="bg-slate-800/50 p-3 border border-white/5">
+        <div className="bg-slate-800/50 p-3 border border-white/5 rounded-sm">
           <div className="flex items-center gap-1 mb-1">
             <Activity size={12} className="text-cyan-400" />
             <span className="text-[8px] font-mono text-slate-500 uppercase">AVG</span>
