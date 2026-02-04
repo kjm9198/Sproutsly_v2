@@ -1760,3 +1760,103 @@ export const getLeaderboard = query({
   },
 });
 
+// ============================================
+// Sidebar Live Telemetry
+// ============================================
+
+/**
+ * Get sidebar statistics for real-time progress tracking
+ * Returns aggregated stats for LOGIC, SYNTAX, SPEED/LOOPS
+ */
+export const getSidebarStats = query({
+  args: {},
+  async handler(ctx) {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) {
+      return {
+        logic: 0,      // Mission Hub completion
+        syntax: 0,     // Game Hub levels cleared
+        speed: 0,      // Typewriter WPM or optimal completion
+        rank: "#-",
+        streak: 0,
+        neuralSync: 0,
+      };
+    }
+
+    const user = await ctx.db
+      .query("users")
+      .withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
+      .first();
+
+    if (!user) {
+      return {
+        logic: 0,
+        syntax: 0,
+        speed: 0,
+        rank: "#-",
+        streak: 0,
+        neuralSync: 0,
+      };
+    }
+
+    // Get all game progress for Game Hub
+    const gameProgress = await ctx.db
+      .query("gameLevelProgress")
+      .withIndex("by_user_game", (q) => 
+        q.eq("userId", user._id).eq("gameId", "basic-movement")
+      )
+      .collect();
+
+    // Get mission progress (level progress)
+    const missionProgress = await ctx.db
+      .query("levelProgress")
+      .withIndex("by_user", (q) => q.eq("userId", user._id))
+      .collect();
+
+    // Calculate stats
+    const completedGameLevels = gameProgress.filter(p => p.completed).length;
+    const totalGameLevels = 20; // Sector A (10) + Sector B (10)
+    const optimalLevels = gameProgress.filter(p => p.isOptimal).length;
+    
+    const completedMissions = missionProgress.filter(p => p.completed).length;
+    const totalMissions = 30; // Estimate based on curriculum
+
+    // LOGIC: Mission Hub progress (0-100%)
+    const logic = totalMissions > 0 
+      ? Math.min(100, Math.round((completedMissions / totalMissions) * 100))
+      : 0;
+
+    // SYNTAX: Game Hub completion rate (0-100%)
+    const syntax = totalGameLevels > 0 
+      ? Math.min(100, Math.round((completedGameLevels / totalGameLevels) * 100))
+      : 0;
+
+    // SPEED/LOOPS: Optimal solution rate (0-100%)
+    const speed = completedGameLevels > 0
+      ? Math.min(100, Math.round((optimalLevels / completedGameLevels) * 100))
+      : 0;
+
+    // Neural Sync: Average of all three metrics
+    const neuralSync = Math.round((logic + syntax + speed) / 3);
+
+    // Get global rank
+    const allUsers = await ctx.db.query("users").collect();
+    const sortedUsers = allUsers
+      .filter(u => u.progress && u.progress.totalXP > 0)
+      .sort((a, b) => (b.progress?.totalXP || 0) - (a.progress?.totalXP || 0));
+    
+    const userRank = sortedUsers.findIndex(u => u._id === user._id);
+    const rank = userRank >= 0 ? `#${userRank + 1}` : "#-";
+
+    return {
+      logic,
+      syntax,
+      speed,
+      rank,
+      streak: user.progress?.currentStreak || 0,
+      neuralSync,
+    };
+  },
+});
+
+

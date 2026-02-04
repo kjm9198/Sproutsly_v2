@@ -60,26 +60,21 @@ export default function Sidebar() {
   const { t, locale, setLocale } = useI18n();
   const pathname = usePathname();
   
-  // Fetch real game stats for sector progress
-  const gameStats = useQuery(api.functions.getUserGameStats, { gameId: "code-playground" });
-  const leaderboard = useQuery(api.functions.getLeaderboard, { limit: 10000 });
-
-  // Calculate real sector progress (same as dashboard)
-  const completedLevels = gameStats?.stats?.completedLevels ?? 0;
-  const totalLevels = 30;
-  const sectorProgress = totalLevels > 0 ? Math.min(Math.round((completedLevels / totalLevels) * 100), 100) : 0;
+  // Fetch real sidebar stats using dedicated query
+  const sidebarStats = useQuery(api.functions.getSidebarStats);
 
   const isAdmin = user?.role === "admin";
 
-  const logicProgress = sectorProgress;
-  const syntaxProgress = Math.min(100, gameStats?.stats?.avgScore ?? 0);
-  const loopsProgress = completedLevels > 0
-    ? Math.min(100, Math.round(((gameStats?.stats?.optimalLevels ?? 0) / completedLevels) * 100))
-    : 0;
-  const neuralSync = Math.min(100, gameStats?.stats?.avgScore ?? 0);
+  // Use sidebar stats if available, otherwise fallback to 0
+  const logicProgress = sidebarStats?.logic ?? 0;
+  const syntaxProgress = sidebarStats?.syntax ?? 0;
+  const loopsProgress = sidebarStats?.speed ?? 0;
+  const neuralSync = sidebarStats?.neuralSync ?? 0;
+  const globalRank = sidebarStats?.rank ?? "#-";
+  const currentStreak = sidebarStats?.streak ?? 0;
 
-  const userRank = leaderboard?.findIndex(p => p.userId === user?._id) ?? -1;
-  const globalRank = userRank >= 0 ? `#${userRank + 1}` : "#-";
+  // Sector progress (for top bar) - use syntax progress as it represents game hub
+  const sectorProgress = syntaxProgress;
 
   // The sidebar is "active" (visible) if it's either hovered OR pinned
   const isVisible = isHovered || isPinned;
@@ -223,7 +218,7 @@ export default function Sidebar() {
                  <div className="pt-2 border-t border-white/5 flex gap-4">
                    <div className="text-center">
                      <p className="text-[9px] font-bold uppercase tracking-widest text-slate-500">Streak</p>
-                     <p className="text-sm font-bold text-orange-400">{user?.progress?.currentStreak ?? 0}D</p>
+                     <p className="text-sm font-bold text-orange-400">{currentStreak}D</p>
                    </div>
                    <div className="text-center">
                      <p className="text-[9px] font-bold uppercase tracking-widest text-slate-500">Rank</p>
@@ -285,12 +280,21 @@ const SkillBar = ({ label, progress, color }: { label: string; progress: number;
   </div>
 );
 
-const SkillBarCompact = ({ label, progress, color }: { label: string; progress: number; color: string }) => (
-  <div className="flex items-center gap-2">
-    <span className="text-[9px] font-bold uppercase tracking-wider text-slate-500 w-12">{label}</span>
-    <div className="flex-1 h-1.5 bg-white/5 overflow-hidden rounded-full">
-      <div className={`h-full ${color} transition-all duration-1000`} style={{ width: `${progress}%` }} />
+const SkillBarCompact = ({ label, progress, color }: { label: string; progress: number; color: string }) => {
+  // Dynamic color based on progress
+  const getProgressColor = () => {
+    if (progress < 30) return "bg-slate-600"; // Dim when low
+    if (progress < 80) return color; // Use provided color
+    return `${color} animate-pulse shadow-[0_0_10px_currentColor]`; // Pulse when high
+  };
+
+  return (
+    <div className="flex items-center gap-2">
+      <span className="text-[9px] font-bold uppercase tracking-wider text-slate-500 w-12">{label}</span>
+      <div className="flex-1 h-1.5 bg-white/5 overflow-hidden rounded-full">
+        <div className={`h-full ${getProgressColor()} transition-all duration-1000`} style={{ width: `${progress}%` }} />
+      </div>
+      <span className="text-[9px] font-bold text-slate-400 w-8 text-right">{progress}%</span>
     </div>
-    <span className="text-[9px] font-bold text-slate-400 w-8 text-right">{progress}%</span>
-  </div>
-);
+  );
+};
