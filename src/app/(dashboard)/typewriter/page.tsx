@@ -438,6 +438,9 @@ const ConsolePanel = ({ outputs, isBooted = false, bootMessages = [] }: {
 // ============================================
 // Settings Bar - Premium Glass Track Design
 // ============================================
+import { useUI } from '@/context/UIContext';
+import { useSidebar } from '@/providers/sidebar-provider';
+
 const SettingsBar = ({
   mode,
   setMode,
@@ -517,9 +520,17 @@ const SettingsBar = ({
     }
   }, [disabled, lineValue, setLineValue, onSettingsChange, flashTimerDisplay]);
 
+  // Position relative to content center - shift when sidebar is visible/pinned
+  const { isPinned } = useUI();
+  const { isCollapsed } = useSidebar();
+  // When sidebar is open and pinned, it occupies 280px; content center shifts by half (140px)
+  const sidebarShift = !isCollapsed && isPinned ? 140 : 0;
+
   return (
-    // Fixed position centering - uses viewport center, ignores sidebar
-    <div className="fixed top-16 left-1/2 -translate-x-1/2 z-40">
+    <div
+      className="fixed top-16 -translate-x-1/2 z-40"
+      style={{ left: `calc(50% + ${sidebarShift}px)` }}
+    >
       <div className="bg-slate-950/80 backdrop-blur-2xl border border-white/[0.08] rounded-2xl">
         {/* Fixed width container */}
         <div className="w-[900px] h-14 px-6 flex items-center justify-between">
@@ -1057,7 +1068,7 @@ const GradeRank = ({ wpm, accuracy, totalChars = 100 }: { wpm: number; accuracy:
   const gradeRef = useRef<HTMLDivElement>(null);
   
   // Use unified grading logic
-  const { grade, color: gradeColor, label: gradeLabel, ringColor, message: statusMessage, passed } = calculateMissionGrade(wpm, accuracy, totalChars);
+  const { grade, color: gradeColor, label: gradeLabel, ringColor, passed } = calculateMissionGrade(wpm, accuracy, totalChars);
   
   const scorePercent = Math.min(accuracy, 100);
   const circumference = 2 * Math.PI * 85;
