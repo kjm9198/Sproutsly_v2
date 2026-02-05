@@ -119,6 +119,34 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <head>
         {/* Flaticon uicons */}
+        {/*
+          Inline pre-hydration scrubber:
+          Some browser extensions or injected scripts add attributes like
+          `bis_skin_checked`, `bis_register` or `__processed_*` which differ
+          between SSR and the hydrated client and cause React hydration
+          warnings. We remove those attributes as early as possible before
+          React hydrates to avoid noisy console errors during development.
+        */}
+        <script dangerouslySetInnerHTML={{ __html: `
+          (function(){
+            try {
+              // Run synchronously to clean DOM before hydration
+              var els = document.getElementsByTagName('*');
+              for (var i = 0; i < els.length; i++) {
+                var attrs = els[i].attributes;
+                // copy attribute names to avoid live collection issues
+                var names = [];
+                for (var j = 0; j < attrs.length; j++) names.push(attrs[j].name);
+                for (var k = 0; k < names.length; k++) {
+                  var n = names[k];
+                  if (n && (n.indexOf('bis_') === 0 || n.indexOf('__processed_') === 0 || n === 'bis_register')) {
+                    try { els[i].removeAttribute(n); } catch(e){}
+                  }
+                }
+              }
+            } catch(e) { /* noop */ }
+          })();
+        ` }} />
         <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/2.6.0/uicons-regular-rounded/css/uicons-regular-rounded.css" />
         <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/2.6.0/uicons-solid-rounded/css/uicons-solid-rounded.css" />
         <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/2.6.0/uicons-bold-rounded/css/uicons-bold-rounded.css" />
