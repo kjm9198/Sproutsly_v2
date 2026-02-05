@@ -135,12 +135,12 @@ export default function GameHubPage() {
         }}
       />
 
-      {/* MAIN CONTENT - Removed overflow-y-auto to lock scroll, added centering */}
-      <main className="flex-1 flex flex-col pt-4 lg:pt-8 pb-24 px-3 lg:px-8 max-w-[1920px] mx-auto w-full relative">
+      {/* MAIN CONTENT AREA */}
+      <div className="flex-1 flex flex-col max-w-[1600px] mx-auto w-full relative min-h-0 pb-20 lg:pb-24">
         
         {/* Top Header Bar */}
-        <div className="z-50 bg-[#020617]/95 backdrop-blur-sm border-b border-white/5 rounded-lg p-2 lg:p-4 mb-4">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 lg:gap-0">
+        <div className="z-50 bg-[#020617]/95 backdrop-blur-sm border-b border-white/5 rounded-lg p-2 lg:p-3 mb-2 lg:mb-4">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2 lg:gap-0">
             {/* Left Side: Title */}
             <div className="flex flex-col lg:flex-row gap-4 lg:gap-6 lg:items-center">
               <h1 className="text-2xl lg:text-3xl font-black tracking-tighter text-white uppercase">
@@ -172,7 +172,7 @@ export default function GameHubPage() {
         </div>
 
         {/* Level Grid - Centered in remaining space */}
-        <section className="flex-1 flex items-center justify-center relative z-10 w-full mb-16">
+        <section className="flex-1 flex items-center justify-center relative z-10 w-full min-h-0">
           <AnimatePresence mode="wait">
             <motion.div 
               key={selectedSector}
@@ -180,9 +180,10 @@ export default function GameHubPage() {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 1.05 }}
               transition={{ duration: 0.3 }}
-              className="w-full flex flex-wrap items-center justify-center gap-4 lg:gap-8 max-w-[1400px] mx-auto"
+              // Enforce 5x2 matrix to prevent wrapping and ensure all 10 levels are visible without scrolling
+              className="w-full grid grid-cols-5 gap-3 md:gap-4 lg:gap-6 max-w-[1200px] mx-auto items-center justify-items-center"
             >
-              {levels.map((level, idx) => {
+              {levels.map((level) => {
                 const levelTitle = `Level ${selectedSector + 1}-${level.level}`;
                 
                 return (
@@ -191,7 +192,7 @@ export default function GameHubPage() {
                     onClick={() => !level.isLocked && handleSelectLevel(level.id)}
                     disabled={level.isLocked}
                     className={`
-                      w-36 h-48 lg:w-44 lg:h-52 rounded-lg bg-slate-900/80 border border-white/10 
+                      w-full h-28 sm:h-36 md:h-40 lg:h-44 xl:h-48 rounded-lg bg-slate-900/80 border border-white/10 
                       flex flex-col items-center justify-center group cursor-pointer relative
                       transition-all duration-300 overflow-hidden backdrop-blur-md
                       ${
@@ -209,19 +210,19 @@ export default function GameHubPage() {
                     </div>
 
                     {/* Center Icon */}
-                    <div className="flex-1 flex flex-col items-center justify-center pt-6 relative w-full group-hover:scale-110 transition-transform duration-500">
+                    <div className="flex-1 flex flex-col items-center justify-center pt-4 lg:pt-6 relative w-full group-hover:scale-110 transition-transform duration-500">
                       <div className="absolute inset-0 bg-radial-gradient from-indigo-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                       
                       {level.isPremium ? (
-                        <Crown className="w-8 h-8 lg:w-10 lg:h-10 text-amber-500 drop-shadow-[0_0_10px_rgba(245,158,11,0.6)] relative z-10" />
+                        <Crown className="w-6 h-6 lg:w-8 lg:h-8 text-amber-500 drop-shadow-[0_0_10px_rgba(245,158,11,0.6)] relative z-10" />
                       ) : level.isLocked ? (
-                        <Lock className="w-6 h-6 lg:w-8 lg:h-8 text-slate-600 relative z-10" />
+                        <Lock className="w-5 h-5 lg:w-7 lg:h-7 text-slate-600 relative z-10" />
                       ) : (
-                        <Target className="w-8 h-8 lg:w-10 lg:h-10 text-indigo-400 drop-shadow-[0_0_8px_rgba(99,102,241,0.6)] relative z-10" />
+                        <Target className="w-6 h-6 lg:w-8 lg:h-8 text-indigo-400 drop-shadow-[0_0_8px_rgba(99,102,241,0.6)] relative z-10" />
                       )}
                       
-                      <div className="mt-3 px-4 text-center relative z-10">
-                        <span className="text-[9px] lg:text-[10px] font-black text-white/80 uppercase italic tracking-tighter leading-none group-hover:text-white transition-colors">
+                      <div className="mt-2 lg:mt-3 px-4 text-center relative z-10">
+                        <span className="text-[8px] lg:text-[10px] font-black text-white/80 uppercase italic tracking-tighter leading-none group-hover:text-white transition-colors">
                           {SECTORS[selectedSector].title}
                         </span>
                       </div>
@@ -229,12 +230,12 @@ export default function GameHubPage() {
 
                     {/* Nodes Secured indicator (Bottom) */}
                     {isCompleted(level.id) && (
-                      <div className="absolute bottom-3 left-0 right-0 flex flex-col items-center gap-1">
+                      <div className="absolute bottom-2 left-0 right-0 flex flex-col items-center gap-0.5">
                         <div className="flex justify-center gap-1">
                           {[1, 2, 3].map((i) => (
                             <div 
                               key={i} 
-                              className={`w-2 h-2 rounded-full ${
+                              className={`w-1.5 h-1.5 lg:w-2 lg:h-2 rounded-full ${
                                 i <= getNodesCollected(level.id)
                                   ? 'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.8)]'
                                   : 'bg-slate-600/50'
@@ -242,7 +243,7 @@ export default function GameHubPage() {
                             />
                           ))}
                         </div>
-                        <span className="text-[7px] font-mono text-emerald-400/80 uppercase tracking-wider">NODES SECURED</span>
+                        <span className="text-[6px] lg:text-[7px] font-mono text-emerald-400/80 uppercase tracking-wider">NODES SECURED</span>
                       </div>
                     )}
                     
@@ -290,7 +291,7 @@ export default function GameHubPage() {
             </button>
           ))}
         </footer>
-      </main>
+      </div>
     </div>
   );
 }

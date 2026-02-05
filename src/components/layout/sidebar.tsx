@@ -104,7 +104,7 @@ export default function Sidebar() {
         }}
         onMouseLeave={() => setIsHovered(false)}
         transition={{ type: "spring", stiffness: 300, damping: 30 }}
-        className="fixed inset-y-0 left-0 flex flex-col border-none bg-slate-950/95 backdrop-blur-3xl shadow-2xl shrink-0 z-[100] overflow-hidden"
+        className="fixed left-4 top-4 bottom-4 flex flex-col border border-white/5 bg-slate-950/95 backdrop-blur-3xl shadow-2xl shrink-0 z-[100] overflow-hidden rounded-2xl"
       >
         {/* Brand & Pin Toggle */}
         <div className="flex items-center justify-between h-16 px-6 border-none shrink-0">

@@ -70,12 +70,11 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
       <div 
         className={`flex-1 flex relative min-h-0 transition-all duration-300 w-full ${!isLesson ? "md:p-4 lg:p-6" : ""}`}
         style={{ 
-          // Keep content full-width so inner pages can center themselves relative to the
-          // viewport. Sidebar is fixed and overlays the left edge; we avoid shifting the
-          // entire content area which made centered grids appear off-center.
-          paddingLeft: "16px",
+          // On mobile: standard 16px padding.
+          // On desktop pinned: 16px (edge) + 280px (sidebar) + 16px (gap) = 312px.
+          // On desktop unpinned: 16px (standard edge padding)
+          paddingLeft: isMobile ? "16px" : (isPinned ? "312px" : "16px"),
           paddingRight: "16px",
-          paddingTop: "0",
         }}
       >
         {/* Desktop Sidebar - Hidden on mobile */}

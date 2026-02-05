@@ -208,7 +208,7 @@ export default function CommandDashboard() {
       <div className="absolute inset-0 bg-[linear-gradient(rgba(168,85,247,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(168,85,247,0.03)_1px,transparent_1px)] bg-[size:40px_40px] pointer-events-none" />
       <div className="absolute inset-0 pointer-events-none opacity-[0.02]" style={{ backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(168,85,247,0.5) 2px, rgba(168,85,247,0.5) 4px)' }} />
       
-      <div className="relative z-10 flex flex-col h-screen w-full pl-16 pr-8 py-4 overflow-hidden">
+      <div className="relative z-10 flex flex-col h-full w-full overflow-hidden">
         {/* 1. Compact Header */}
         <header 
           ref={headerRef}
