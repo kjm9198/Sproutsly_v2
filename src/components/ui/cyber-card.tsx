@@ -601,8 +601,8 @@ export function CyberInput({
   onChange,
 }: CyberInputProps) {
   return (
-    <div className="space-y-2">
-      <label className="text-[9px] font-mono text-slate-500 uppercase tracking-widest block">
+    <div className="space-y-1.5 flex-1">
+      <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest block ml-1">
         {label}
       </label>
       <input
@@ -610,7 +610,7 @@ export function CyberInput({
         value={value}
         readOnly={readOnly}
         onChange={onChange ? (e) => onChange(e.target.value) : undefined}
-        className="w-full px-4 py-3 bg-slate-800/50 border border-slate-700 rounded-sm text-slate-300 text-sm font-mono focus:border-purple-400/50 focus:outline-none transition-colors"
+        className="w-full px-4 py-3 bg-slate-950/40 border border-white/5 rounded-lg text-slate-200 text-sm font-medium focus:border-purple-500/50 focus:ring-1 focus:ring-purple-500/20 focus:outline-none transition-all"
       />
     </div>
   );
@@ -641,40 +641,41 @@ export function CyberToggle({
   iconOff,
 }: CyberToggleProps) {
   return (
-    <div className="flex items-center justify-between p-4 border border-slate-800 rounded-sm bg-slate-900/30 hover:border-slate-700 transition-colors">
+    <div className="flex items-center justify-between p-5 hover:bg-white/[0.02] transition-colors group">
       <div className="flex items-center gap-4">
-        <div
-          className={cn(
-            "p-2 rounded-sm border",
-            enabled
-              ? "bg-purple-400/10 border-purple-400/30 text-purple-400"
-              : "bg-slate-800/50 border-slate-700 text-slate-500"
-          )}
-        >
-          {enabled ? iconOn : iconOff}
-        </div>
+        {(iconOn || iconOff) && (
+          <div
+            className={cn(
+              "p-2.5 rounded-lg border transition-all",
+              enabled
+                ? "bg-purple-500/10 border-purple-500/30 text-purple-400 shadow-[0_0_10px_rgba(168,85,247,0.1)]"
+                : "bg-slate-900 border-white/5 text-slate-500"
+            )}
+          >
+            {enabled ? iconOn : iconOff || iconOn}
+          </div>
+        )}
         <div>
-          <p className="text-[10px] font-black text-slate-200 uppercase tracking-wider">
+          <h3 className="text-xs font-bold text-white uppercase tracking-wider group-hover:text-purple-400 transition-colors">
             {label}
-          </p>
-          <p className="text-[9px] font-mono text-slate-500 mt-0.5">
+          </h3>
+          <p className="text-[10px] text-slate-500 font-medium leading-tight mt-1 uppercase tracking-tight">
             {description}
           </p>
         </div>
       </div>
+      
       <button
         onClick={onToggle}
         className={cn(
-          "w-12 h-6 rounded-sm relative transition-all",
-          enabled
-            ? "bg-purple-400 shadow-[0_0_15px_rgba(168,85,247,0.4)]"
-            : "bg-slate-800 border border-slate-700"
+          "relative inline-flex h-6 w-11 items-center rounded-full transition-all focus:outline-none focus:ring-2 focus:ring-purple-500/20",
+          enabled ? "bg-purple-600 shadow-[0_0_15px_rgba(168,85,247,0.4)]" : "bg-slate-800"
         )}
       >
-        <div
+        <span
           className={cn(
-            "absolute top-1 w-4 h-4 bg-slate-950 rounded-sm transition-transform",
-            enabled ? "left-7" : "left-1"
+            "inline-block h-4 w-4 transform rounded-full bg-white transition-transform duration-200 ease-in-out",
+            enabled ? "translate-x-6" : "translate-x-1"
           )}
         />
       </button>
