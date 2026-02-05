@@ -45,7 +45,11 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
 
   return (
     // h-screen + overflow-hidden = VIEWPORT LOCK (禁止滚动)
-    <div className={`h-screen w-full bg-[#020617] overflow-hidden flex flex-col relative`}>
+    // suppressHydrationWarning prevents React from logging mismatches caused by
+    // browser extensions or client-only attribute injections that differ from
+    // the SSR HTML. We still strive to minimize mismatches by keeping client
+    // logic in client components.
+    <div suppressHydrationWarning={true} className={`h-screen w-full bg-[#020617] overflow-hidden flex flex-col relative`}>
       {/* Mobile Header - Hidden on desktop */}
       <MobileHeader />
       
