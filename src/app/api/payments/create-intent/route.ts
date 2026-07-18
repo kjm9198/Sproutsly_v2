@@ -7,8 +7,13 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { auth } from '@clerk/nextjs/server';
+import { auth, currentUser } from '@clerk/nextjs/server';
 import Stripe from 'stripe';
+
+const PRODUCT_CATALOG = {
+  monthly: { name: 'Sproutsly Monthly Access', amountPLN: 49 },
+  annual: { name: 'Sproutsly Annual Access', amountPLN: 499 },
+} as const;
 
 // SECURITY: Lazy initialization - fail at runtime if key missing
 function getStripe(): Stripe {
@@ -17,7 +22,7 @@ function getStripe(): Stripe {
     throw new Error("[CRITICAL] STRIPE_SECRET_KEY not configured");
   }
   return new Stripe(key, {
-    apiVersion: '2025-12-15.clover',
+    apiVersion: '2026-02-25.clover',
   });
 }
 
@@ -36,30 +41,22 @@ export async function POST(request: NextRequest) {
     const stripe = getStripe();
 
     const body = await request.json();
-    const { 
-      amount, 
-      customerEmail, 
-      customerName, 
-      productName,
-      metadata = {} 
-    } = body;
-
-    // Validate required fields
-    if (!amount || !customerEmail || !customerName || !productName) {
+    const productId = body?.productId as keyof typeof PRODUCT_CATALOG;
+    const product = PRODUCT_CATALOG[productId];
+    if (!product) {
       return NextResponse.json(
-        { error: 'Missing required fields: amount, customerEmail, customerName, productName' },
+        { error: 'Invalid product' },
         { status: 400 }
       );
     }
 
-    // Validate amount (must be positive and in grosze - smallest PLN unit)
-    const amountInGrosze = Math.round(amount * 100);
-    if (amountInGrosze < 100) { // Minimum 1 PLN
-      return NextResponse.json(
-        { error: 'Amount must be at least 1.00 PLN' },
-        { status: 400 }
-      );
+    const clerkUser = await currentUser();
+    const customerEmail = clerkUser?.primaryEmailAddress?.emailAddress;
+    if (!customerEmail) {
+      return NextResponse.json({ error: 'Verified email required' }, { status: 400 });
     }
+    const customerName = clerkUser?.fullName || clerkUser?.username || 'Sproutsly customer';
+    const amountInGrosze = Math.round(product.amountPLN * 100);
 
     // Create Payment Intent with P24 (Przelewy24/BLIK) enabled
     const paymentIntent = await stripe.paymentIntents.create({
@@ -70,20 +67,21 @@ export async function POST(request: NextRequest) {
       metadata: {
         customer_name: customerName,
         customer_email: customerEmail,
-        product_name: productName,
+        product_name: product.name,
+        product_id: productId,
+        clerk_user_id: userId,
         platform: 'sproutsly',
         tax_year: new Date().getFullYear().toString(),
-        ...metadata,
       },
       receipt_email: customerEmail,
-      description: `Sproutsly - ${productName}`,
+      description: `Sproutsly - ${product.name}`,
       statement_descriptor_suffix: 'SPROUTSLY',
     });
 
     return NextResponse.json({
       clientSecret: paymentIntent.client_secret,
       paymentIntentId: paymentIntent.id,
-      amount: amount,
+      amount: product.amountPLN,
       currency: 'PLN',
     });
 

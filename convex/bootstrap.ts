@@ -7,7 +7,7 @@
  * ╚══════════════════════════════════════════════════════════════╝
  */
 
-import { mutation } from "./_generated/server";
+import { internalMutation } from "./_generated/server";
 
 /**
  * EMERGENCY ADMIN BOOTSTRAP
@@ -23,7 +23,7 @@ import { mutation } from "./_generated/server";
  * 
  * IMPORTANT: Comment out or delete this file after using it!
  */
-export const grantMeAdmin = mutation({
+export const grantMeAdmin = internalMutation({
   args: {},
   async handler(ctx) {
     // Get current authenticated user

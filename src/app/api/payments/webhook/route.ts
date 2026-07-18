@@ -20,7 +20,7 @@ function getStripe(): Stripe {
     throw new Error("[CRITICAL] STRIPE_SECRET_KEY not configured");
   }
   return new Stripe(key, {
-    apiVersion: '2025-12-15.clover',
+    apiVersion: '2026-02-25.clover',
   });
 }
 
