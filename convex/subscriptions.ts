@@ -1,4 +1,4 @@
-import { query, mutation } from "./_generated/server";
+import { query, mutation, internalMutation } from "./_generated/server";
 import { v } from "convex/values";
 import { validateSuperAdmin, requireSystemLock } from "./securityUtils";
 
@@ -347,7 +347,7 @@ export const completeLessonProgress = mutation({
 // Subscription Mutations
 // ============================================
 
-export const updateSubscription = mutation({
+export const updateSubscription = internalMutation({
   args: {
     stripeCustomerId: v.string(),
     stripeSubscriptionId: v.string(),
